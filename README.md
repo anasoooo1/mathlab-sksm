@@ -13,3 +13,7 @@ Laman Panitia Matematik SK Seri Mendapat, Merlimau, Melaka.
    `{ act: "klinik", src: "gambar/klinik-1.jpg", cap: "Kapsyen" },`
 
 Jangan letak data murid dalam repository ini. Semua fail boleh dibaca oleh sesiapa.
+
+## Kemas kini tanpa coding
+Kandungan laman (tetapan, pasukan, program, acara, takwim, sasaran, pautan, galeri, catatan, penyokong, topik) dibaca dari Google Sheet panitia.
+Ubah Sheet itu, dan laman akan menunjukkan perubahan apabila dibuka semula. Jika Sheet tidak dapat dibaca, laman memaparkan kandungan asal dalam `index.html`.
