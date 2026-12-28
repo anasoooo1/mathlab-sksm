@@ -1,5 +1,5 @@
 /**
- * MathLab SK Seri Mendapat · perkhidmatan muat naik
+ * MathSemenda SK Seri Mendapat · perkhidmatan muat naik
  * Tampal kod ini dalam Sheet "MathLab SK Seri Mendapat · Kandungan Laman 2027"
  * melalui Sambungan > Apps Script. Lihat PANDUAN.md untuk langkah penuh.
  */
@@ -26,7 +26,7 @@ const DOC_TYPES = IMG_TYPES.concat([
 const MAX_B64 = 14 * 1024 * 1024; // kira-kira 10 MB setiap fail
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu("MathLab")
+  SpreadsheetApp.getUi().createMenu("MathSemenda")
     .addItem("1. Sediakan Sheet dan folder", "setup")
     .addItem("2. Jana kod guru", "janaKod")
     .addItem("Lihat kod guru", "lihatKod")
@@ -38,7 +38,7 @@ function setup() {
   siapkanTab_();
   folder_("gambar");
   folder_("sumber");
-  tunjuk_("Siap. Sheet dan folder MathLab sudah disediakan. Seterusnya pilih MathLab > 2. Jana kod guru.");
+  tunjuk_("Siap. Sheet dan folder MathSemenda sudah disediakan. Seterusnya pilih MathSemenda > 2. Jana kod guru.");
 }
 
 // Pastikan setiap tab dan tajuk lajur yang diperlukan wujud (dipanggil juga sebelum setiap simpanan).
@@ -77,7 +77,7 @@ function folder_(kind) {
   const key = "FOLDER_" + kind;
   const id = props.getProperty(key);
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  const f = DriveApp.createFolder("MathLab " + (kind === "gambar" ? "Gambar" : "Sumber"));
+  const f = DriveApp.createFolder("MathSemenda " + (kind === "gambar" ? "Gambar" : "Sumber"));
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   props.setProperty(key, f.getId());
   return f;
@@ -137,7 +137,7 @@ function save_(file, kind, allowed, who) {
   const blob = Utilities.newBlob(Utilities.base64Decode(file.data), type, name);
   const f = folder_(kind).createFile(blob);
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  f.setDescription("Dimuat naik oleh Cikgu " + who + " melalui laman MathLab");
+  f.setDescription("Dimuat naik oleh Cikgu " + who + " melalui laman MathSemenda");
   return f;
 }
 function imgUrl_(f) { return "https://lh3.googleusercontent.com/d/" + f.getId(); }

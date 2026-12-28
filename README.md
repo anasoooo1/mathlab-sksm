@@ -1,4 +1,4 @@
-# MathLab · Panitia Matematik SK Seri Mendapat 2027
+# MathSemenda · Panitia Matematik SK Seri Mendapat 2027
 
 Laman Panitia Matematik SK Seri Mendapat, Merlimau, Melaka.
 

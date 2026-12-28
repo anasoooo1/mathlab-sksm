@@ -10,5 +10,5 @@ window.GALERI = [
 
 // Catatan / laporan ringkas setiap aktiviti
 window.CATATAN = {
-  // mesyuarat: { tarikh: "13 Jan 2027", catatan: "Mesyuarat Panitia Bil. 1. Pelancaran MathLab." },
+  // mesyuarat: { tarikh: "13 Jan 2027", catatan: "Mesyuarat Panitia Bil. 1. Pelancaran MathSemenda." },
 };
