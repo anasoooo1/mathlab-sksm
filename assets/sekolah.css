@@ -438,3 +438,4 @@ footer a{color:#fff}
 .crew .p{flex-basis:clamp(96px,10.5vw,150px)}
 .crew .p.lead{flex-basis:clamp(130px,12.2vw,175px)}
 @media(max-width:640px){.crew .p{flex-basis:98px;margin:0 -12px}.crew .p.lead{flex-basis:140px}}
+.floor .rooms span{flex:0 0 auto;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
