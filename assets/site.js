@@ -48,6 +48,7 @@ function render(){
  $("events").innerHTML=ev.map((e,i)=>{const id=g(e,"ID aktiviti").trim(),more=[g(e,"Masa"),g(e,"Tempat")].filter(Boolean).join(" · ");return `<div class="ev"><div class="d">${esc(g(e,"Tarikh"))}<small>${esc(g(e,"Hari"))}</small></div><div><b>${i+1}. ${esc(g(e,"Acara"))}</b>${more?`<div class="note">${esc(more)}</div>`:""}${g(e,"Butiran")?`<div class="note">${esc(g(e,"Butiran"))}</div>`:""}</div>${id?`<button class="btn ghost sm" data-go="${esc(id)}">Gambar</button>`:""}</div>`}).join("");
  drawPcp();
  if($("bengkel"))drawBengkel();
+ if($("alatan"))drawAlatan();
  $("stats").innerHTML=tab("Statistik").map(s=>`<div class="stat"><div class="n">${esc(g(s,"Angka"))}</div>${esc(g(s,"Penerangan"))}</div>`).join("");
  $("yrs").innerHTML=tab("Sasaran").map(y=>{const b=(v,c,tc)=>v===""||isNaN(+v)?"":`<span><i style="width:${Math.max(0,Math.min(100,+v))}%;background:${c};color:${tc}">${esc(v)}%</i></span>`;return `<div class="yr"><b>Tahun ${esc(g(y,"Tahun"))}</b><div class="b">${b(g(y,"TOV %"),"#9fb2ec","#141b3d")}${b(g(y,"ETR %"),"#1f3fbf","#fff")}${b(g(y,"AR1 %"),"#ffe14d","#141b3d")}</div></div>`}).join("");
  $("links").innerHTML=tab("Pautan").map(l=>{const on=g(l,"Aktif").trim().toUpperCase()==="YA";let u=g(l,"Pautan").trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;const ok=on&&/^https:\/\//i.test(u);return ok?`${esc(g(l,"Nama"))}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(g(l,"Pautan").replace(/^https?:\/\//i,""))}</a>`:`${esc(g(l,"Nama"))}: <code>${esc(g(l,"Pautan"))}</code> <span style="opacity:.8">(belum aktif)</span>`}).join(" · ");
@@ -194,6 +195,53 @@ if($("bengkel")){
  $("f-batal").addEventListener("submit",e=>{e.preventDefault();send({action:"batalTempahan",id:$("bt-id").value},"bt-msg",e.target).then(ok=>{if(ok)$("bt-info").textContent="Tempahan dibatalkan."})});
  $("f-tugas").addEventListener("submit",async e=>{e.preventDefault();const m=$("tg-msg");if(!$("tg-nama").value.trim()){m.className="msg err";m.textContent="Isi nama panggilan murid.";return}const f=$("tg-file").files[0];m.className="msg";m.textContent=f?"Menyediakan gambar…":"";
   send({action:"bertugas",hari:$("tg-hari").value,nama:$("tg-nama").value.trim(),kelas:$("tg-kelas").value.trim(),file:f?await toB64(f,true):null},"tg-msg",e.target)});
+}
+
+/* Pinjaman alatan bengkel dengan QR (hanya laman yang ada #alatan) */
+const qAlat=(new URLSearchParams(location.search).get("alat")||"").trim().toUpperCase();let alatBuka=false,alCari="";
+const alatList=()=>tab("Alatan").filter(r=>g(r,"Nama alatan").trim());
+const pinjamLuar=()=>tab("Pinjaman").filter(r=>g(r,"ID").trim()&&!g(r,"Dipulangkan").trim());
+const n1=v=>{const x=parseInt(String(v||"").replace(/[^0-9]/g,""),10);return isNaN(x)?0:x};
+const tkh=v=>{const i=isoOf(v);return i?i.split("-").reverse().join("/"):""};
+function adaAlat(r){const id=g(r,"ID").trim();const keluar=pinjamLuar().filter(p=>g(p,"ID alatan").trim()===id).reduce((a,p)=>a+(n1(g(p,"Kuantiti"))||1),0);const jum=n1(g(r,"Kuantiti"))||1;return{jum,keluar,ada:Math.max(0,jum-keluar)}}
+function lewat(p){const j=isoOf(g(p,"Jangka pulang"));return j&&j<iso(new Date())}
+function barisPinjam(p,denganNama){const lw=lewat(p);const li=el("div",{className:"lnr"+(lw?" late":"")},[el("div",{},[el("b",{textContent:(denganNama?g(p,"Alatan")+" ":"")+"× "+(n1(g(p,"Kuantiti"))||1)}),el("span",{textContent:"Cikgu "+g(p,"Guru")+" · sejak "+g(p,"Dipinjam")+(g(p,"Tujuan")?" · "+g(p,"Tujuan"):"")}),el("small",{textContent:lw?"Lewat: sepatutnya dipulangkan "+tkh(g(p,"Jangka pulang")):(g(p,"Jangka pulang")?"Pulang sebelum "+tkh(g(p,"Jangka pulang")):"Tiada tarikh pulang")})])]);
+ const b=el("button",{type:"button",className:"btn ghost sm",textContent:"Pulangkan"});b.onclick=()=>bukaPulang(p);li.append(b);return li}
+function drawAlatan(){
+ const A=alatList(),L=pinjamLuar();
+ const unit=L.reduce((a,p)=>a+(n1(g(p,"Kuantiti"))||1),0),lw=L.filter(lewat).length;
+ $("al-sum").replaceChildren(...[[A.length,"jenis alatan"],[unit,"unit sedang dipinjam"],[lw,"pinjaman lewat"]].map(([n,t],i)=>el("div",{className:"als"+(i===2&&n?" late":"")},[el("b",{textContent:n}),document.createTextNode(t)])));
+ $("al-luar").replaceChildren(...(L.length?L.map(p=>barisPinjam(p,true)):[el("p",{className:"empty",textContent:"Tiada alatan sedang dipinjam."})]));
+ const q=alCari.toLowerCase();const S=A.filter(r=>!q||[g(r,"Nama alatan"),g(r,"Kategori"),g(r,"ID"),g(r,"Lokasi")].join(" ").toLowerCase().includes(q));
+ $("al-grid").replaceChildren(...(S.length?S.map(r=>{const id=g(r,"ID").trim(),nm=g(r,"Nama alatan").trim(),u=okImg(g(r,"Gambar")),st=adaAlat(r);
+  const c=el("article",{className:"alc"},[u?el("img",{src:u,alt:nm,loading:"lazy"}):el("div",{className:"alph",textContent:nm.charAt(0).toUpperCase()}),el("div",{className:"alb"},[el("b",{textContent:nm}),el("small",{textContent:[id,g(r,"Kategori"),g(r,"Lokasi")].filter(Boolean).join(" · ")}),el("span",{className:"alst "+(st.ada?"ok":"no"),textContent:st.ada?"Ada "+st.ada+" daripada "+st.jum:"Semua sedang dipinjam"})])]);
+  if(id){const a=el("div",{className:"alact"});const pb=el("button",{type:"button",className:"btn red sm",textContent:"Pinjam / pulang"});pb.onclick=()=>bukaAlat(r);const qb=el("button",{type:"button",className:"btn ghost sm",textContent:"QR"});qb.onclick=()=>cetakQR([r]);a.append(pb,qb);c.append(a)}
+  else c.append(el("small",{className:"alno",textContent:"Belum ada kod. Ketua Panitia boleh menjana kod melalui menu 4 dalam Google Sheet."}));return c}):[el("p",{className:"empty",textContent:A.length?"Tiada alatan sepadan dengan carian.":"Belum ada alatan. Guru boleh menambahnya di Ruang Guru, Tambah alatan."})]));
+ $("al-note").textContent=API_URL?"":"Pinjaman dibuka selepas Ruang Guru disambungkan.";
+ if(qAlat&&!alatBuka){const r=A.find(x=>g(x,"ID").trim().toUpperCase()===qAlat);if(r){alatBuka=true;bukaAlat(r)}}
+}
+function bukaAlat(r){bukaForm("f-pinjam");$("gdlg-t").textContent="Pinjam atau pulang alatan";const st=adaAlat(r),id=g(r,"ID").trim();$("pj-id").value=id;
+ $("pj-info").textContent=g(r,"Nama alatan")+" ("+id+") · ada "+st.ada+" daripada "+st.jum+(g(r,"Lokasi")?" · "+g(r,"Lokasi"):"");
+ $("pj-qty").max=Math.max(1,st.ada);$("pj-qty").value=1;$("pj-go").disabled=!st.ada;$("pj-go").textContent=st.ada?"Pinjam alatan":"Semua unit sedang dipinjam";
+ const L=pinjamLuar().filter(p=>g(p,"ID alatan").trim()===id);$("pj-luar").replaceChildren(...(L.length?[el("b",{textContent:"Sedang dipinjam. Tekan Pulangkan apabila alatan sudah kembali."}),...L.map(p=>barisPinjam(p,false))]:[]));
+ ($("g-kod").value?$("pj-tujuan"):$("g-kod")).focus()}
+function bukaPulang(p){bukaForm("f-pulang");$("gdlg-t").textContent="Pulangkan alatan";$("pl-id").value=g(p,"ID");$("pl-info").textContent=g(p,"Alatan")+" × "+(n1(g(p,"Kuantiti"))||1)+" · dipinjam oleh Cikgu "+g(p,"Guru")+" · "+g(p,"Dipinjam");$("f-pulang").querySelector("button[type=submit]").focus()}
+let qrLib=null;function muatQR(){if(window.qrcode)return Promise.resolve();if(qrLib)return qrLib;qrLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/assets/qrcode.js?v=1";s.onload=ok;s.onerror=no;document.head.append(s)});return qrLib}
+async function cetakQR(rows){rows=rows.filter(r=>g(r,"ID").trim());if(!rows.length){alert("Belum ada alatan yang berkod.");return}
+ const w=window.open("","_blank");try{await muatQR()}catch(e){if(w)w.close();alert("Kod QR tidak dapat dimuatkan. Cuba lagi.");return}if(!w){alert("Benarkan tetingkap timbul untuk mencetak label QR.");return}
+ const base=location.origin+location.pathname;
+ const lab=rows.map(r=>{const id=g(r,"ID").trim(),u=base+"?alat="+encodeURIComponent(id);const q=qrcode(0,"M");q.addData(u);q.make();return `<div class="lb">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<b>${esc(g(r,"Nama alatan"))}</b><span>${esc(id)}${g(r,"Lokasi")?" · "+esc(g(r,"Lokasi")):""}</span><small>Imbas untuk pinjam atau pulang · ${esc(P.brand||"")}</small></div>`}).join("");
+ w.document.write(`<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Label QR alatan · ${esc(P.brand||"")}</title><style>body{font-family:system-ui,sans-serif;margin:24px;color:#141b3d}.bar{display:flex;gap:12px;align-items:center;margin-bottom:18px}.bar button{font:700 15px system-ui;padding:10px 18px;border-radius:12px;border:0;background:#e5352b;color:#fff;cursor:pointer}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6cm,1fr));gap:10px}.lb{border:2px dashed #b9c1dd;border-radius:12px;padding:10px;text-align:center;break-inside:avoid;display:grid;gap:3px}.lb svg{width:4cm;height:4cm;margin:0 auto}.lb b{font-size:15px}.lb span{font-size:13px}.lb small{font-size:10px;color:#4a5275}@media print{.bar{display:none}body{margin:8mm}}</style></head><body><div class="bar"><button onclick="print()">Cetak label</button><span>${rows.length} label. Gunting dan lekatkan pada alatan atau raknya.</span></div><div class="g">${lab}</div></body></html>`);w.document.close()}
+if($("alatan")){
+ $("al-cari").addEventListener("input",e=>{alCari=e.target.value.trim();drawAlatan()});
+ $("al-qr").onclick=()=>cetakQR(alatList());
+ $("f-pinjam").addEventListener("submit",e=>{e.preventDefault();const id=$("pj-id").value,r=alatList().find(x=>g(x,"ID").trim()===id),m=$("pj-msg"),q=n1($("pj-qty").value)||1,j=$("pj-jangka").value;m.className="msg";
+  if(r){const st=adaAlat(r);if(q>st.ada){m.textContent=st.ada?"Hanya "+st.ada+" unit ada sekarang.":"Semua unit sedang dipinjam.";m.classList.add("err");return}}
+  if(j&&j<iso(new Date())){m.textContent="Tarikh pulang sudah lepas.";m.classList.add("err");return}
+  send({action:"pinjam",id,kuantiti:q,tujuan:$("pj-tujuan").value.trim(),jangka:j},"pj-msg",e.target).then(ok=>{if(ok){$("pj-id").value=id;$("pj-go").disabled=true;$("pj-go").textContent="Sudah dipinjam"}})});
+ $("f-pulang").addEventListener("submit",e=>{e.preventDefault();const id=$("pl-id").value;send({action:"pulang",id},"pl-msg",e.target).then(ok=>{if(ok)$("pl-info").textContent="Pemulangan direkodkan. Terima kasih."})});
+ $("f-alat").addEventListener("submit",async e=>{e.preventDefault();const m=$("al-msg");if(!$("al-nama").value.trim()){m.className="msg err";m.textContent="Isi nama alatan.";return}const f=$("al-file").files[0];m.className="msg";m.textContent=f?"Menyediakan gambar…":"";
+  send({action:"alatan",nama:$("al-nama").value.trim(),kategori:$("al-kat").value.trim(),kuantiti:n1($("al-qty").value)||1,lokasi:$("al-lok").value.trim(),file:f?await toB64(f,true):null},"al-msg",e.target)});
 }
 
 /* Ruang Guru */

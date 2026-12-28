@@ -369,3 +369,29 @@ body.guruonly #panduan .btn{display:none}
 .bkkey{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--soft)}
 .bkkey span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 .bkkey .k1::before{border:2px dashed var(--line)}.bkkey .k2::before{background:#ffe0dd}
+
+/* Pinjaman alatan */
+.alsum{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.als{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:700;color:var(--soft);font-size:14px;display:flex;align-items:baseline;gap:8px}
+.als b{font:800 26px "Baloo 2",sans-serif;color:var(--ink)}.als.late{border-color:var(--red)}.als.late b{color:var(--red)}
+.alluar{display:grid;gap:8px;margin-top:12px}
+.lnr{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:14px;padding:10px 14px}
+.lnr div{display:grid;gap:2px}.lnr span{font-size:13px;color:var(--soft)}.lnr small{font-size:12px;font-weight:700;color:var(--soft)}
+.lnr.late{border-left-color:var(--red)}.lnr.late small{color:var(--red)}
+.lnr .btn{flex:none}
+.altool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.altool input{flex:1 1 240px;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font:inherit}
+.algrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.alc{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.alc:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--line)}
+.alc img,.alph{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.alph{display:grid;place-items:center;background:var(--blue);color:var(--yel);font:800 48px "Baloo 2",sans-serif}
+.alb{display:grid;gap:4px;padding:12px 14px 6px}.alb small{color:var(--soft);font-size:12px}
+.alst{justify-self:start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;margin-top:2px}
+.alst.ok{background:rgba(22,163,90,.14);color:var(--grn)}.alst.no{background:#ffe0dd;color:#b4231a}
+.alact{display:flex;gap:8px;padding:8px 14px 14px;margin-top:auto}
+.alno{padding:6px 14px 14px;color:var(--soft);font-size:12px}
+.pjluar{display:grid;gap:8px}.pjluar:empty{display:none}.pjluar>b{color:#dfe5ff;font-size:14px}
+.pjluar .lnr{background:rgba(255,255,255,.95);color:#141b3d}
+@media(max-width:560px){.lnr{flex-direction:column;align-items:stretch}.lnr .btn{align-self:flex-start}}
+#alatan .empty{border-color:var(--line);color:var(--soft);grid-column:1/-1}

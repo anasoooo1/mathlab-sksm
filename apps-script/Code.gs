@@ -35,7 +35,9 @@ const TABS = {
 // Tab tambahan yang dibuat hanya apabila digunakan (contoh: Bengkel RBT).
 const TABS_LAIN = {
   Tempahan: ["ID", "Tarikh", "Slot", "Guru", "Kelas", "Tujuan", "Dihantar"],
-  Bertugas: ["Hari", "Nama", "Kelas", "Gambar", "Dimuat naik oleh"]
+  Bertugas: ["Hari", "Nama", "Kelas", "Gambar", "Dimuat naik oleh"],
+  Alatan: ["ID", "Nama alatan", "Kategori", "Kuantiti", "Lokasi", "Gambar", "Ditambah oleh"],
+  Pinjaman: ["ID", "ID alatan", "Alatan", "Kuantiti", "Guru", "Tujuan", "Dipinjam", "Jangka pulang", "Dipulangkan", "Dipulangkan oleh"]
 };
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const DOC_TYPES = IMG_TYPES.concat([
@@ -55,6 +57,7 @@ function onOpen() {
     .addItem("2. Jana kod guru", "janaKod")
     .addItem("Lihat kod guru", "lihatKod")
     .addItem("3. Uji AI untuk draf OPR", "ujiAI")
+    .addItem("4. Sediakan alatan bengkel (QR)", "sediakanAlatan")
     .addToUi();
 }
 
@@ -180,6 +183,63 @@ function nilai_(perkara) {
   if (!sh || sh.getLastRow() < 2) return "";
   const r = sh.getRange(1, 1, sh.getLastRow(), 2).getDisplayValues().filter(function (x) { return String(x[0]).trim().toLowerCase() === perkara.toLowerCase(); })[0];
   return r ? String(r[1]).trim() : "";
+}
+
+// ---------- Pinjaman alatan bengkel dengan QR ----------
+// Alatan boleh ditambah melalui Ruang Guru, atau ditaip terus dalam tab Alatan.
+// Baris tanpa ID akan diberi kod (A001, A002 ...) apabila menu 4 dijalankan atau semasa pinjaman.
+function sediakanAlatan() {
+  siapkanTab_({ Alatan: TABS_LAIN.Alatan, Pinjaman: TABS_LAIN.Pinjaman });
+  const n = isiIdAlatan_();
+  tunjuk_("Tab Alatan dan Pinjaman sudah sedia." + (n ? " " + n + " alatan baharu diberi kod." : "") +
+    " Tambah alatan di Ruang Guru (Tambah alatan) atau taip dalam tab Alatan, kemudian cetak label QR di laman.");
+}
+
+function lajur_(sh) { return sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (x) { return String(x).trim(); }); }
+
+function isiIdAlatan_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Alatan");
+  if (!sh || sh.getLastRow() < 2) return 0;
+  const h = lajur_(sh), iD = h.indexOf("ID"), iN = h.indexOf("Nama alatan");
+  if (iD < 0 || iN < 0) return 0;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
+  let max = 0, n = 0;
+  rows.forEach(function (r) { const m = String(r[iD]).trim().match(/^A(\d+)$/i); if (m) max = Math.max(max, +m[1]); });
+  rows.forEach(function (r, i) {
+    if (String(r[iN]).trim() && !String(r[iD]).trim()) { max++; n++; sh.getRange(i + 2, iD + 1).setValue("A" + ("00" + max).slice(-3)); }
+  });
+  return n;
+}
+
+function idAlatanBaru_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Alatan");
+  let max = 0;
+  if (sh && sh.getLastRow() > 1) {
+    const iD = lajur_(sh).indexOf("ID");
+    sh.getRange(2, iD + 1, sh.getLastRow() - 1, 1).getDisplayValues().forEach(function (r) { const m = String(r[0]).trim().match(/^A(\d+)$/i); if (m) max = Math.max(max, +m[1]); });
+  }
+  return "A" + ("00" + (max + 1)).slice(-3);
+}
+
+function cariAlatan_(id) {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Alatan");
+  if (!sh || sh.getLastRow() < 2) return null;
+  const h = lajur_(sh), rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
+  const r = rows.filter(function (x) { return String(x[h.indexOf("ID")]).trim().toUpperCase() === String(id || "").trim().toUpperCase() && id; })[0];
+  if (!r) return null;
+  const q = parseInt(String(r[h.indexOf("Kuantiti")] || "").replace(/[^0-9]/g, ""), 10);
+  return { id: String(r[h.indexOf("ID")]).trim(), nama: String(r[h.indexOf("Nama alatan")]).trim(), kuantiti: isNaN(q) || q < 1 ? 1 : q };
+}
+
+function unitDipinjam_(id) {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Pinjaman");
+  if (!sh || sh.getLastRow() < 2) return 0;
+  const h = lajur_(sh), rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
+  const iA = h.indexOf("ID alatan"), iQ = h.indexOf("Kuantiti"), iR = h.indexOf("Dipulangkan");
+  return rows.reduce(function (a, r) {
+    if (String(r[iA]).trim().toUpperCase() !== id.toUpperCase() || String(r[iR]).trim()) return a;
+    const q = parseInt(String(r[iQ]).replace(/[^0-9]/g, ""), 10); return a + (isNaN(q) || q < 1 ? 1 : q);
+  }, 0);
 }
 
 function imgUrl_(f) { return "https://lh3.googleusercontent.com/d/" + f.getId(); }
@@ -356,6 +416,53 @@ function doPost(e) {
       const f = b.file ? save_(b.file, "gambar", IMG_TYPES, who) : null;
       append_("Bertugas", { "Hari": hari, "Nama": t_(b.nama, 40), "Kelas": t_(b.kelas, 40), "Gambar": f ? imgUrl_(f) : "", "Dimuat naik oleh": who });
       return out_({ ok: true, msg: "Murid bertugas ditambah." });
+    }
+
+    if (b.action === "alatan") {
+      const nama = t_(b.nama, 80).trim();
+      if (!nama) throw new Error("Isi nama alatan.");
+      const qty = Math.max(1, Math.min(999, parseInt(b.kuantiti, 10) || 1));
+      siapkanTab_({ Alatan: TABS_LAIN.Alatan, Pinjaman: TABS_LAIN.Pinjaman });
+      isiIdAlatan_();
+      const f = b.file ? save_(b.file, "gambar", IMG_TYPES, who) : null;
+      const id = idAlatanBaru_();
+      append_("Alatan", { "ID": id, "Nama alatan": nama, "Kategori": t_(b.kategori, 40), "Kuantiti": qty, "Lokasi": t_(b.lokasi, 60), "Gambar": f ? imgUrl_(f) : "", "Ditambah oleh": who });
+      return out_({ ok: true, msg: "Alatan ditambah dengan kod " + id + ". Cetak label QR di bahagian Pinjaman alatan.", id: id });
+    }
+
+    if (b.action === "pinjam") {
+      siapkanTab_({ Alatan: TABS_LAIN.Alatan, Pinjaman: TABS_LAIN.Pinjaman });
+      isiIdAlatan_();
+      const al = cariAlatan_(b.id);
+      if (!al) throw new Error("Alatan tidak dijumpai. Muat semula laman.");
+      const qty = Math.max(1, Math.min(999, parseInt(b.kuantiti, 10) || 1));
+      const ada = al.kuantiti - unitDipinjam_(al.id);
+      if (qty > ada) throw new Error(ada > 0 ? "Hanya " + ada + " unit " + al.nama + " ada sekarang." : "Semua unit " + al.nama + " sedang dipinjam.");
+      const jangka = tarikhIso_(b.jangka);
+      const hariIni = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd");
+      if (jangka && jangka < hariIni) throw new Error("Tarikh pulang sudah lepas.");
+      const id = "P" + Date.now().toString(36).toUpperCase();
+      append_("Pinjaman", { "ID": id, "ID alatan": al.id, "Alatan": al.nama, "Kuantiti": qty, "Guru": who, "Tujuan": t_(b.tujuan, 200), "Dipinjam": now, "Jangka pulang": jangka ? "'" + jangka : "", "Dipulangkan": "", "Dipulangkan oleh": "" });
+      return out_({ ok: true, msg: "Dipinjam: " + al.nama + " × " + qty + "." + (jangka ? " Pulangkan sebelum " + jangka.split("-").reverse().join("/") + "." : "") });
+    }
+
+    if (b.action === "pulang") {
+      const sh = SpreadsheetApp.getActive().getSheetByName("Pinjaman");
+      if (!sh || sh.getLastRow() < 2) throw new Error("Pinjaman tidak dijumpai.");
+      const h = lajur_(sh), rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
+      const iD = h.indexOf("ID"), iG = h.indexOf("Guru"), iR = h.indexOf("Dipulangkan"), iO = h.indexOf("Dipulangkan oleh");
+      const kp = String(nilai_("Ketua Panitia")).replace(/^cikgu\s+/i, "").trim().toLowerCase();
+      for (let i = 0; i < rows.length; i++) {
+        if (b.id && String(rows[i][iD]).trim() === String(b.id).trim()) {
+          if (String(rows[i][iR]).trim()) throw new Error("Alatan ini sudah dipulangkan.");
+          const owner = String(rows[i][iG]).trim();
+          if (owner !== who && (!kp || who.toLowerCase() !== kp)) throw new Error("Hanya Cikgu " + owner + " atau Ketua Panitia boleh merekod pemulangan ini.");
+          sh.getRange(i + 2, iR + 1).setValue(now);
+          if (iO >= 0) sh.getRange(i + 2, iO + 1).setValue(who);
+          return out_({ ok: true, msg: "Pemulangan direkodkan." });
+        }
+      }
+      throw new Error("Pinjaman tidak dijumpai. Muat semula laman.");
     }
 
     if (b.action === "pencapaian") {

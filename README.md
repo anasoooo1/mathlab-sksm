@@ -19,6 +19,12 @@ Laman panitia SK Seri Mendapat, Merlimau, Melaka, di skserimendapat.org.
 - Nota: build.py lama tidak lagi digunakan; ubah fail terus.
 - Selepas mengubah assets/site.css atau site.js, tukar nombor ?v= pada pautan fail itu dalam setiap laman panitia, supaya pelayar mengambil versi baharu.
 
+## Pinjaman alatan dengan QR (laman /rbt/ sahaja)
+- Alatan disimpan dalam tab Alatan (ID, Nama alatan, Kategori, Kuantiti, Lokasi, Gambar) dan rekod pinjaman dalam tab Pinjaman.
+- Tambah alatan melalui Ruang Guru (Tambah alatan) atau taip terus dalam tab Alatan, kemudian jalankan menu 4 dalam Sheet supaya baris baharu diberi kod.
+- Setiap label QR membuka skserimendapat.org/rbt/?alat=KOD, yang terus membuka borang pinjam atau pulang untuk alatan itu.
+- Pustaka QR: assets/qrcode.js (Kazuhiko Arase, lesen MIT), dimuatkan hanya semasa mencetak label.
+
 ## Tambah panitia baharu
 1. Salin folder `rbt/` kepada nama baharu, contoh `sains/`.
 2. Dalam `sains/index.html`, tukar teks halaman dan `window.PANITIA` (id, brand, panitia, subjek, kodKey, DEF, CREW, SUMBER).
