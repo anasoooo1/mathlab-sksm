@@ -244,6 +244,13 @@ if($("alatan")){
   send({action:"alatan",nama:$("al-nama").value.trim(),kategori:$("al-kat").value.trim(),kuantiti:n1($("al-qty").value)||1,lokasi:$("al-lok").value.trim(),file:f?await toB64(f,true):null},"al-msg",e.target)});
 }
 
+/* Menu atas */
+if($("menu")){const mn=$("menu"),mb=$("menub");const set=o=>{mn.classList.toggle("open",o);mb.setAttribute("aria-expanded",o)};
+ mb.addEventListener("click",e=>{e.stopPropagation();set(!mn.classList.contains("open"))});
+ $("menul").addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
+ document.addEventListener("click",e=>{if(!mn.contains(e.target))set(false)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mn.classList.contains("open")){set(false);mb.focus()}});
+ mn.addEventListener("mouseleave",()=>{if(matchMedia("(hover:hover)").matches)set(false)})}
 /* Ruang Guru */
 document.querySelectorAll(".gtile").forEach(b=>b.addEventListener("click",()=>{const d=$("gdlg");document.querySelectorAll("#gdlg .gform").forEach(f=>f.hidden=f.id!==b.dataset.t);$("gdlg-t").textContent=b.querySelector("b").textContent;document.querySelectorAll("#gdlg .msg").forEach(m=>{m.textContent="";m.className="msg"});if(d.showModal)d.showModal();else d.setAttribute("open","");const first=$(b.dataset.t).querySelector("input,select,textarea");if(!$("g-kod").value)$("g-kod").focus();else if(first)first.focus()}));
 $("gdlg-x").addEventListener("click",()=>$("gdlg").close());

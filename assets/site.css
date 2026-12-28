@@ -395,3 +395,24 @@ body.guruonly #panduan .btn{display:none}
 .pjluar .lnr{background:rgba(255,255,255,.95);color:#141b3d}
 @media(max-width:560px){.lnr{flex-direction:column;align-items:stretch}.lnr .btn{align-self:flex-start}}
 #alatan .empty{border-color:var(--line);color:var(--soft);grid-column:1/-1}
+
+/* Menu atas: senarai pautan disembunyikan di sebalik satu butang */
+.menu{position:relative;margin-left:auto}
+.menub{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:8px 16px 8px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .15s}
+.menub:hover,.menub:focus-visible,.menu.open .menub{background:var(--yel);color:#141b3d;border-color:var(--yel)}
+.menub:active{transform:scale(.96)}
+.mbars{display:grid;gap:3px;width:18px}.mbars i{display:block;height:2.5px;border-radius:2px;background:currentColor;transition:transform .25s,opacity .2s}
+.menu.open .mbars i:nth-child(1){transform:translateY(5.5px) rotate(45deg)}.menu.open .mbars i:nth-child(2){opacity:0}.menu.open .mbars i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+nav .menu .links{position:absolute;right:0;top:calc(100% + 10px);display:grid;gap:2px;min-width:230px;padding:8px;border-radius:18px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 18px 40px rgba(10,20,70,.28);overflow:visible;width:auto;order:0;-webkit-mask-image:none;mask-image:none;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top right;transition:opacity .18s,transform .18s,visibility 0s .18s;z-index:20}
+nav .menu .links::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+nav .menu .links a{padding:10px 14px;border-radius:12px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;opacity:0;transform:translateX(8px);transition:opacity .2s,transform .2s,background .15s}
+nav .menu .links a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);flex:none;transition:transform .15s}
+nav .menu .links a:hover,nav .menu .links a:focus-visible{background:rgba(31,63,191,.1)}
+nav .menu .links a:hover::before{transform:scale(1.4)}
+.menu.open .links{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
+.menu.open .links a{opacity:1;transform:none}
+@media(hover:hover){.menu:hover .links{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}.menu:hover .links a{opacity:1;transform:none}.menu:hover .menub{background:var(--yel);color:#141b3d;border-color:var(--yel)}}
+.menu .links a:nth-child(2){transition-delay:.02s}.menu .links a:nth-child(3){transition-delay:.04s}.menu .links a:nth-child(4){transition-delay:.06s}.menu .links a:nth-child(5){transition-delay:.08s}.menu .links a:nth-child(6){transition-delay:.1s}.menu .links a:nth-child(7){transition-delay:.12s}.menu .links a:nth-child(8){transition-delay:.14s}.menu .links a:nth-child(9){transition-delay:.16s}
+@media(max-width:900px){nav .wrap{flex-wrap:nowrap}html{scroll-padding-top:72px}nav .menu .links{min-width:min(260px,calc(100vw - 32px))}.menub{min-height:38px;padding:6px 13px 6px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){nav .menu .links,nav .menu .links a,.mbars i{transition:none}}
+body.guruonly nav .menu{display:none}
