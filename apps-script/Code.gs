@@ -11,7 +11,8 @@ const TABS = {
   Sumber: ["Kategori", "Tahun", "Tajuk", "Pautan", "Dimuat naik oleh", "Tarikh"],
   Acara: ["Tarikh", "Hari", "Acara", "ID aktiviti", "Masa", "Tempat", "Butiran"],
   Program: ["ID", "Kumpulan", "Simbol", "Nama program", "Jadual", "Penyelaras", "Penerangan", "Status", "Gambar"],
-  Pasukan: ["Nama", "Peranan", "Program diselaras (pisah dengan ;)", "Gambar"]
+  Pasukan: ["Nama", "Peranan", "Program diselaras (pisah dengan ;)", "Gambar"],
+  Pencapaian: ["Tarikh", "Kategori", "Pencapaian", "Peringkat", "Penerima", "Murid terlibat", "Guru terlibat", "Dimuat naik oleh"]
 };
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const DOC_TYPES = IMG_TYPES.concat([
@@ -265,6 +266,13 @@ function doPost(e) {
       if (!t_(b.acara)) throw new Error("Nama aktiviti diperlukan.");
       append_("Acara", { "Tarikh": t_(b.tarikh, 40), "Hari": t_(b.hari, 30), "Acara": t_(b.acara, 200), "ID aktiviti": t_(b.act, 40), "Masa": t_(b.masa, 60), "Tempat": t_(b.tempat, 120), "Butiran": t_(b.butiran, 800) });
       return out_({ ok: true, msg: "Aktiviti ditambah ke takwim." });
+    }
+
+    if (b.action === "pencapaian") {
+      if (!t_(b.pencapaian)) throw new Error("Nama pencapaian diperlukan.");
+      const n_ = function (v) { const x = parseInt(String(v || "").replace(/[^0-9]/g, ""), 10); return isNaN(x) ? "" : Math.min(x, 5000); };
+      append_("Pencapaian", { "Tarikh": t_(b.tarikh, 40), "Kategori": t_(b.kategori, 20), "Pencapaian": t_(b.pencapaian, 200), "Peringkat": t_(b.peringkat, 30), "Penerima": t_(b.penerima, 120), "Murid terlibat": n_(b.murid), "Guru terlibat": n_(b.guru), "Dimuat naik oleh": who });
+      return out_({ ok: true, msg: "Pencapaian disimpan." });
     }
 
     return out_({ ok: false, error: "Tindakan tidak dikenali." });
