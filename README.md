@@ -17,6 +17,7 @@ Laman panitia SK Seri Mendapat, Merlimau, Melaka, di skserimendapat.org.
 - Slot masa boleh diubah dengan menambah baris "Slot bengkel" dalam tab Tetapan, contoh: 7.30 - 8.30; 8.30 - 9.30; 9.30 - 10.30
 - Kod bengkel ada dalam assets/site.js dan hanya berjalan pada laman yang ada bahagian #bengkel.
 - Nota: build.py lama tidak lagi digunakan; ubah fail terus.
+- Selepas mengubah assets/site.css atau site.js, tukar nombor ?v= pada pautan fail itu dalam setiap laman panitia, supaya pelayar mengambil versi baharu.
 
 ## Tambah panitia baharu
 1. Salin folder `rbt/` kepada nama baharu, contoh `sains/`.
