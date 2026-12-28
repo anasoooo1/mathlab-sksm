@@ -168,7 +168,8 @@ function doPost(e) {
       const f = save_(b.file, "gambar", IMG_TYPES, who);
       const sh = SpreadsheetApp.getActive().getSheetByName("Pasukan");
       const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
-      const col = head.indexOf("Gambar") + 1;
+      let col = head.findIndex(function (h) { h = String(h).trim(); return h === "Gambar" || h.indexOf("Gambar (") === 0 || h.indexOf("Gambar(") === 0; }) + 1;
+      if (col < 1) { col = sh.getLastColumn() + 1; sh.getRange(1, col).setValue("Gambar"); }
       const names = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();
       for (let i = 0; i < names.length; i++) {
         if (String(names[i][0]).trim() === who) { sh.getRange(i + 2, col).setValue(imgUrl_(f)); break; }
