@@ -9,6 +9,6 @@ Perkhidmatan ini membolehkan guru memuat naik gambar, mengisi OPR, menambah DSKP
 5. **MathLab > 1. Sediakan Sheet dan folder**. Benarkan akses apabila diminta.
 6. **MathLab > 2. Jana kod guru**. Catat kod dan beri setiap guru kod mereka sendiri.
 7. Dalam Apps Script: **Deploy > New deployment > Web app**. Execute as: **Me**. Who has access: **Anyone**. Tekan **Deploy** dan salin **Web app URL**.
-8. Masukkan URL itu dalam `index.html` pada baris `const API_URL=""`.
+8. Masukkan URL itu dalam `index.html` pada baris `const API_URL=""`. (Sudah dimasukkan, 28 Dis 2026.)
 
 Gambar dan fail yang dimuat naik disimpan dalam folder Drive "MathLab Gambar" dan "MathLab Sumber", dan boleh dilihat oleh sesiapa yang ada pautannya, kerana laman perlu memaparkannya.
