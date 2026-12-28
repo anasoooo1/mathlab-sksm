@@ -151,7 +151,7 @@ let TAB="utama";
 function kru(id){
  const t=C.TAB[id],el=$("#crew");if(!t||!el)return;
  const n=t.kru.length,mid=Math.floor(n/2);
- el.innerHTML=t.kru.map((k,i)=>{const p=C.PIMPINAN[k]||{};return`<div class="p${i===mid?" lead":""}" style="animation-delay:${Math.abs(i-mid)*.08}s" tabindex="0">${orang(p)}<div class="tag"><b>${esc(p.pendek||p.nama||p.jawatan)}</b><span>${esc(p.nama?p.jawatan:"Nama akan diisi")}</span></div></div>`}).join("");
+ el.innerHTML=t.kru.map((k,i)=>{const p=C.PIMPINAN[k]||{};return`<div class="p${i===mid?" lead":""}" data-k="${k}" role="button" aria-label="${esc((p.nama||p.jawatan||"")+", "+(p.jawatan||""))}" style="animation-delay:${Math.abs(i-mid)*.08}s" tabindex="0">${orang(p)}<div class="tag"><b>${esc(p.pendek||p.nama||p.jawatan)}</b><span>${esc(p.nama?p.jawatan:"Nama akan diisi")}</span></div></div>`}).join("");
 }
 /* Barisan pentadbir: hanya kawasan orang (bukan ruang lutsinar gambar) boleh dihalakan atau ditekan */
 const ALFA={};
@@ -165,7 +165,9 @@ function crewInit(){const el=$("#crew");if(!el)return;
  const set=p=>{$$(".p",el).forEach(x=>x.classList.toggle("on",x===p));el.classList.toggle("has-on",!!p);el.classList.toggle("ptr",!!p)};
  el.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")set(cari(e.clientX,e.clientY))});
  el.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")set(null)});
- el.addEventListener("click",e=>{const p=cari(e.clientX,e.clientY);set(p&&!(p.classList.contains("on")&&e.pointerType!=="mouse"&&false)?p:null)});
+ const ke=p=>{const k=p&&p.dataset.k,id=Object.keys(C.TAB).find(t=>{const r=C.TAB[t].kru;return r[Math.floor(r.length/2)]===k});if(id&&id!==TAB){setTab(id);const tb=$(".tabs"),bt=$(`.tabs [data-tab="${id}"]`);if(tb&&bt)tb.scrollTo?.({left:bt.offsetLeft-(tb.clientWidth-bt.offsetWidth)/2,behavior:"smooth"})}};
+ el.addEventListener("click",e=>{const p=cari(e.clientX,e.clientY);set(p);if(p)ke(p)});
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const p=e.target.closest(".p");if(p){e.preventDefault();ke(p)}}});
  document.addEventListener("click",e=>{if(!el.contains(e.target))set(null)});
  el.addEventListener("focusin",e=>{const p=e.target.closest(".p");if(p)set(p)});el.addEventListener("focusout",()=>set(null));
 }
