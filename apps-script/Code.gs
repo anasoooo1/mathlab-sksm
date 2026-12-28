@@ -54,7 +54,13 @@ function setup() {
   });
   folder_("gambar");
   folder_("sumber");
-  SpreadsheetApp.getUi().alert("Siap. Sheet dan folder MathLab sudah disediakan. Seterusnya pilih MathLab > 2. Jana kod guru.");
+  tunjuk_("Siap. Sheet dan folder MathLab sudah disediakan. Seterusnya pilih MathLab > 2. Jana kod guru.");
+}
+
+// Tunjuk mesej dalam Sheet; jika dijalankan dari editor Apps Script, mesej keluar di log bawah.
+function tunjuk_(msg) {
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
 }
 
 function folder_(kind) {
@@ -86,7 +92,7 @@ function janaKod() {
 function lihatKod() {
   const codes = JSON.parse(PropertiesService.getScriptProperties().getProperty("CODES") || "{}");
   const lines = Object.keys(codes).map(function (c) { return "Cikgu " + codes[c] + ": " + c; });
-  SpreadsheetApp.getUi().alert("Kod guru (beri setiap guru kod mereka sahaja):\n\n" + (lines.join("\n") || "Belum ada. Pilih Jana kod guru."));
+  tunjuk_("Kod guru (beri setiap guru kod mereka sahaja):\n\n" + (lines.join("\n") || "Belum ada. Pilih Jana kod guru."));
 }
 
 function who_(kod) {
