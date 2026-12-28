@@ -1,0 +1,14 @@
+# Sambungkan perkhidmatan muat naik MathLab
+
+Perkhidmatan ini membolehkan guru memuat naik gambar, mengisi OPR, menambah DSKP/RPT/bahan dan aktiviti takwim terus dari laman. Ia berjalan percuma dalam akaun Google pemilik Sheet.
+
+1. Buka Sheet "MathLab SK Seri Mendapat · Kandungan Laman 2027".
+2. Menu **Sambungan (Extensions) > Apps Script**.
+3. Padam kod sedia ada, tampal semua kod dari `Code.gs`, tekan **Simpan**.
+4. Kembali ke Sheet dan muat semula. Menu **MathLab** akan muncul.
+5. **MathLab > 1. Sediakan Sheet dan folder**. Benarkan akses apabila diminta.
+6. **MathLab > 2. Jana kod guru**. Catat kod dan beri setiap guru kod mereka sendiri.
+7. Dalam Apps Script: **Deploy > New deployment > Web app**. Execute as: **Me**. Who has access: **Anyone**. Tekan **Deploy** dan salin **Web app URL**.
+8. Masukkan URL itu dalam `index.html` pada baris `const API_URL=""`.
+
+Gambar dan fail yang dimuat naik disimpan dalam folder Drive "MathLab Gambar" dan "MathLab Sumber", dan boleh dilihat oleh sesiapa yang ada pautannya, kerana laman perlu memaparkannya.

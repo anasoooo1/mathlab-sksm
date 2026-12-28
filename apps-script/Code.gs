@@ -1,0 +1,213 @@
+/**
+ * MathLab SK Seri Mendapat · perkhidmatan muat naik
+ * Tampal kod ini dalam Sheet "MathLab SK Seri Mendapat · Kandungan Laman 2027"
+ * melalui Sambungan > Apps Script. Lihat PANDUAN.md untuk langkah penuh.
+ */
+
+const TABS = {
+  Galeri: ["ID aktiviti", "Gambar", "Kapsyen", "Dimuat naik oleh", "Tarikh"],
+  OPR: ["ID", "Dihantar", "Nama program", "ID aktiviti", "Tarikh", "Masa", "Tempat", "Sasaran", "Peserta",
+        "Objektif", "Aktiviti", "Hasil", "Kekuatan", "Penambahbaikan", "Disediakan oleh", "Gambar"],
+  Sumber: ["Kategori", "Tahun", "Tajuk", "Pautan", "Dimuat naik oleh", "Tarikh"],
+  Acara: ["Tarikh", "Hari", "Acara", "ID aktiviti", "Masa", "Tempat", "Butiran"],
+  Program: ["ID", "Kumpulan", "Simbol", "Nama program", "Jadual", "Penyelaras", "Penerangan", "Status", "Gambar"],
+  Pasukan: ["Nama", "Peranan", "Program diselaras (pisah dengan ;)", "Gambar"]
+};
+const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const DOC_TYPES = IMG_TYPES.concat([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+]);
+const MAX_B64 = 14 * 1024 * 1024; // kira-kira 10 MB setiap fail
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("MathLab")
+    .addItem("1. Sediakan Sheet dan folder", "setup")
+    .addItem("2. Jana kod guru", "janaKod")
+    .addItem("Lihat kod guru", "lihatKod")
+    .addToUi();
+}
+
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+  Object.keys(TABS).forEach(function (name) {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    const want = TABS[name];
+    const lastCol = Math.max(sh.getLastColumn(), 1);
+    const have = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
+    if (have.join("") === "") {
+      sh.getRange(1, 1, 1, want.length).setValues([want]);
+    } else {
+      want.forEach(function (h) {
+        const found = have.some(function (x) { return x === h || x.indexOf(h + " (") === 0 || x.indexOf(h + "(") === 0; });
+        if (!found) { sh.getRange(1, sh.getLastColumn() + 1).setValue(h); have.push(h); }
+      });
+    }
+    sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight("bold").setBackground("#16288a").setFontColor("#ffffff");
+    sh.setFrozenRows(1);
+  });
+  folder_("gambar");
+  folder_("sumber");
+  SpreadsheetApp.getUi().alert("Siap. Sheet dan folder MathLab sudah disediakan. Seterusnya pilih MathLab > 2. Jana kod guru.");
+}
+
+function folder_(kind) {
+  const props = PropertiesService.getScriptProperties();
+  const key = "FOLDER_" + kind;
+  const id = props.getProperty(key);
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder("MathLab " + (kind === "gambar" ? "Gambar" : "Sumber"));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  props.setProperty(key, f.getId());
+  return f;
+}
+
+function janaKod() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Pasukan");
+  const names = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getDisplayValues()
+    .map(function (r) { return String(r[0]).trim(); }).filter(String);
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const codes = {};
+  names.forEach(function (n) {
+    let c = "";
+    for (let i = 0; i < 6; i++) c += chars.charAt(Math.floor(Math.random() * chars.length));
+    codes[c] = n;
+  });
+  PropertiesService.getScriptProperties().setProperty("CODES", JSON.stringify(codes));
+  lihatKod();
+}
+
+function lihatKod() {
+  const codes = JSON.parse(PropertiesService.getScriptProperties().getProperty("CODES") || "{}");
+  const lines = Object.keys(codes).map(function (c) { return "Cikgu " + codes[c] + ": " + c; });
+  SpreadsheetApp.getUi().alert("Kod guru (beri setiap guru kod mereka sahaja):\n\n" + (lines.join("\n") || "Belum ada. Pilih Jana kod guru."));
+}
+
+function who_(kod) {
+  const codes = JSON.parse(PropertiesService.getScriptProperties().getProperty("CODES") || "{}");
+  const k = String(kod || "").trim().toUpperCase();
+  return codes[k] || null;
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActive();
+  const data = {};
+  ss.getSheets().forEach(function (sh) {
+    if (sh.getLastRow() < 1) return;
+    data[sh.getName()] = sh.getDataRange().getDisplayValues();
+  });
+  return out_({ ok: true, data: data });
+}
+
+function t_(v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u0008]/g, "").slice(0, n || 500); }
+
+function save_(file, kind, allowed, who) {
+  if (!file || !file.data) return null;
+  const type = String(file.type || "").toLowerCase();
+  if (allowed.indexOf(type) < 0) throw new Error("Jenis fail tidak dibenarkan: " + type);
+  if (String(file.data).length > MAX_B64) throw new Error("Fail terlalu besar (had kira-kira 10 MB).");
+  const name = t_(file.name, 120).replace(/[^\w.\- ]+/g, "_") || "fail";
+  const blob = Utilities.newBlob(Utilities.base64Decode(file.data), type, name);
+  const f = folder_(kind).createFile(blob);
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  f.setDescription("Dimuat naik oleh Cikgu " + who + " melalui laman MathLab");
+  return f;
+}
+function imgUrl_(f) { return "https://lh3.googleusercontent.com/d/" + f.getId(); }
+
+function append_(name, obj) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+  const row = head.map(function (h) {
+    h = String(h).trim();
+    const keys = Object.keys(obj);
+    const k = keys.filter(function (x) { return h === x; })[0] ||
+      keys.filter(function (x) { return h.indexOf(x + " (") === 0 || h.indexOf(x + "(") === 0; })[0];
+    return k ? obj[k] : "";
+  });
+  sh.appendRow(row);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const b = JSON.parse(e.postData.contents);
+    const who = who_(b.kod);
+    if (!who) return out_({ ok: false, error: "Kod guru tidak sah." });
+    const now = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "d MMM yyyy, h:mm a");
+
+    if (b.action === "gambar") {
+      const files = (b.files || []).slice(0, 10);
+      if (!files.length) throw new Error("Tiada gambar.");
+      files.forEach(function (file) {
+        const f = save_(file, "gambar", IMG_TYPES, who);
+        append_("Galeri", { "ID aktiviti": t_(b.act, 40), "Gambar": imgUrl_(f), "Kapsyen": t_(file.cap || b.cap, 200), "Dimuat naik oleh": who, "Tarikh": now });
+      });
+      return out_({ ok: true, msg: files.length + " gambar ditambah." });
+    }
+
+    if (b.action === "profil") {
+      if (String(b.nama).trim() !== who) throw new Error("Hanya gambar profil sendiri boleh ditukar.");
+      const f = save_(b.file, "gambar", IMG_TYPES, who);
+      const sh = SpreadsheetApp.getActive().getSheetByName("Pasukan");
+      const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+      const col = head.indexOf("Gambar") + 1;
+      const names = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();
+      for (let i = 0; i < names.length; i++) {
+        if (String(names[i][0]).trim() === who) { sh.getRange(i + 2, col).setValue(imgUrl_(f)); break; }
+      }
+      return out_({ ok: true, msg: "Gambar profil dikemas kini." });
+    }
+
+    if (b.action === "opr") {
+      const o = b.opr || {};
+      if (!t_(o.program)) throw new Error("Nama program diperlukan.");
+      const urls = (b.files || []).slice(0, 4).map(function (file) {
+        const f = save_(file, "gambar", IMG_TYPES, who);
+        const u = imgUrl_(f);
+        append_("Galeri", { "ID aktiviti": t_(o.act, 40), "Gambar": u, "Kapsyen": t_(o.program, 120), "Dimuat naik oleh": who, "Tarikh": now });
+        return u;
+      });
+      const id = "OPR-" + Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyMMdd-HHmmss");
+      append_("OPR", {
+        "ID": id, "Dihantar": now, "Nama program": t_(o.program, 150), "ID aktiviti": t_(o.act, 40),
+        "Tarikh": t_(o.tarikh, 60), "Masa": t_(o.masa, 60), "Tempat": t_(o.tempat, 120), "Sasaran": t_(o.sasaran, 200),
+        "Peserta": t_(o.peserta, 60), "Objektif": t_(o.objektif, 1200), "Aktiviti": t_(o.aktiviti, 2000),
+        "Hasil": t_(o.hasil, 1200), "Kekuatan": t_(o.kekuatan, 800), "Penambahbaikan": t_(o.penambahbaikan, 800),
+        "Disediakan oleh": "Cikgu " + who, "Gambar": urls.join(" ; ")
+      });
+      return out_({ ok: true, msg: "OPR siap.", id: id });
+    }
+
+    if (b.action === "sumber") {
+      let link = t_(b.pautan, 500);
+      if (b.file && b.file.data) { link = save_(b.file, "sumber", DOC_TYPES, who).getUrl(); }
+      if (!/^https:\/\//i.test(link)) throw new Error("Sertakan fail atau pautan https.");
+      append_("Sumber", { "Kategori": t_(b.kategori, 40), "Tahun": t_(b.tahun, 20), "Tajuk": t_(b.tajuk, 200), "Pautan": link, "Dimuat naik oleh": who, "Tarikh": now });
+      return out_({ ok: true, msg: "Sumber ditambah." });
+    }
+
+    if (b.action === "acara") {
+      if (!t_(b.acara)) throw new Error("Nama aktiviti diperlukan.");
+      append_("Acara", { "Tarikh": t_(b.tarikh, 40), "Hari": t_(b.hari, 30), "Acara": t_(b.acara, 200), "ID aktiviti": t_(b.act, 40), "Masa": t_(b.masa, 60), "Tempat": t_(b.tempat, 120), "Butiran": t_(b.butiran, 800) });
+      return out_({ ok: true, msg: "Aktiviti ditambah ke takwim." });
+    }
+
+    return out_({ ok: false, error: "Tindakan tidak dikenali." });
+  } catch (err) {
+    return out_({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
