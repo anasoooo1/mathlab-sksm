@@ -297,7 +297,7 @@ body.guruonly>header,body.guruonly>.ticker,body.guruonly>section:not(#ruang-guru
 body:not(.guruonly) #ruang-guru{display:none}
 body.guruonly #ruang-guru{min-height:auto}
 body.guruonly #panduan .btn{display:none}
-.kembali{display:none}body.guruonly .kembali{display:inline-block;color:#fff;margin-left:auto}
+.kembali{display:none}body.guruonly .kembali{display:inline-block;color:#fff;margin-left:auto;font-weight:700}body.guruonly .kembali.kb2{margin-left:1.2rem;font-weight:400;opacity:.75}@media(max-width:640px){body.guruonly .kembali.kb2{margin-left:.8rem}}
 .gtabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .gtabs button{min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
 .gtabs button[aria-pressed=true]{background:var(--yel);color:#141b3d;border-color:var(--yel)}
