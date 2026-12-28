@@ -1,8 +1,26 @@
 /**
- * MathSemenda SK Seri Mendapat · perkhidmatan muat naik
- * Tampal kod ini dalam Sheet "MathLab SK Seri Mendapat · Kandungan Laman 2027"
+ * Laman Panitia SK Seri Mendapat · perkhidmatan muat naik
+ * Tampal kod ini dalam Sheet kandungan panitia (Matematik, RBT atau panitia lain)
  * melalui Sambungan > Apps Script. Lihat PANDUAN.md untuk langkah penuh.
+ * Kod yang sama digunakan oleh semua panitia. Nama panitia dibaca dari tab Tetapan:
+ * baris "Nama panitia" dan "Jenama". Jika tiada, kod menganggap Panitia Matematik.
  */
+
+function info_() {
+  const o = { panitia: "Panitia Matematik", jenama: "MathSemenda" };
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName("Tetapan");
+    if (sh && sh.getLastRow() > 1) {
+      sh.getRange(1, 1, sh.getLastRow(), 2).getDisplayValues().forEach(function (r) {
+        const k = String(r[0]).trim().toLowerCase(), v = String(r[1]).trim();
+        if (!v) return;
+        if (k === "nama panitia") o.panitia = v;
+        if (k === "jenama") o.jenama = v;
+      });
+    }
+  } catch (e) {}
+  return o;
+}
 
 const TABS = {
   Galeri: ["ID aktiviti", "Gambar", "Kapsyen", "Dimuat naik oleh", "Tarikh"],
@@ -27,7 +45,7 @@ const DOC_TYPES = IMG_TYPES.concat([
 const MAX_B64 = 14 * 1024 * 1024; // kira-kira 10 MB setiap fail
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu("MathSemenda")
+  SpreadsheetApp.getUi().createMenu(info_().jenama)
     .addItem("1. Sediakan Sheet dan folder", "setup")
     .addItem("2. Jana kod guru", "janaKod")
     .addItem("Lihat kod guru", "lihatKod")
@@ -39,7 +57,8 @@ function setup() {
   siapkanTab_();
   folder_("gambar");
   folder_("sumber");
-  tunjuk_("Siap. Sheet dan folder MathSemenda sudah disediakan. Seterusnya pilih MathSemenda > 2. Jana kod guru.");
+  const j = info_().jenama;
+  tunjuk_("Siap. Sheet dan folder " + j + " sudah disediakan. Seterusnya pilih " + j + " > 2. Jana kod guru.");
 }
 
 // Pastikan setiap tab dan tajuk lajur yang diperlukan wujud (dipanggil juga sebelum setiap simpanan).
@@ -78,7 +97,7 @@ function folder_(kind) {
   const key = "FOLDER_" + kind;
   const id = props.getProperty(key);
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  const f = DriveApp.createFolder("MathSemenda " + (kind === "gambar" ? "Gambar" : "Sumber"));
+  const f = DriveApp.createFolder(info_().jenama + " " + (kind === "gambar" ? "Gambar" : "Sumber"));
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   props.setProperty(key, f.getId());
   return f;
@@ -138,7 +157,7 @@ function save_(file, kind, allowed, who) {
   const blob = Utilities.newBlob(Utilities.base64Decode(file.data), type, name);
   const f = folder_(kind).createFile(blob);
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  f.setDescription("Dimuat naik oleh Cikgu " + who + " melalui laman MathSemenda");
+  f.setDescription("Dimuat naik oleh Cikgu " + who + " melalui laman " + info_().jenama);
   return f;
 }
 function imgUrl_(f) { return "https://lh3.googleusercontent.com/d/" + f.getId(); }
@@ -170,7 +189,7 @@ function drafOpr_(o) {
     "Sasaran: " + t_(o.sasaran, 200), "Bilangan peserta: " + t_(o.peserta, 60),
     "Catatan guru: " + t_(o.nota, 1500)
   ].join("\n");
-  const prompt = "Anda membantu guru Panitia Matematik sekolah rendah di Malaysia menulis Laporan Satu Muka Surat (OPR) dalam Bahasa Melayu yang formal dan ringkas.\n" +
+  const prompt = "Anda membantu guru " + info_().panitia + " sekolah rendah di Malaysia menulis Laporan Satu Muka Surat (OPR) dalam Bahasa Melayu yang formal dan ringkas.\n" +
     "Gunakan hanya maklumat di bawah. Jangan reka nama murid, nombor, markah atau peratus yang tidak diberi. Jika sesuatu tidak diketahui, tulis secara umum.\n\n" + info + "\n\n" +
     "Pulangkan JSON dengan kunci: objektif (2 hingga 3 objektif bernombor, setiap satu satu baris), aktiviti (3 hingga 5 ayat ringkasan pelaksanaan), " +
     "hasil (2 hingga 3 ayat hasil atau impak), kekuatan (1 hingga 2 ayat), penambahbaikan (1 hingga 2 ayat cadangan).";
@@ -189,7 +208,8 @@ function drafOpr_(o) {
 }
 
 function ujiAI() {
-  const r = drafOpr_({ program: "Klinik Matematik", sasaran: "Murid Tahun 4", tempat: "Bilik Panitia Matematik", nota: "Latihan pecahan secara berkumpulan" });
+  const p = info_().panitia;
+  const r = drafOpr_({ program: "Program " + p, sasaran: "Murid Tahun 4", tempat: "Sekolah", nota: "Aktiviti berkumpulan" });
   tunjuk_(r.ok ? "AI berfungsi. Contoh objektif:\n\n" + r.draf.objektif : "AI belum berfungsi: " + r.error);
 }
 
