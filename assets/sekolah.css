@@ -412,3 +412,10 @@ footer a{color:#fff}
 .navl a{padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
 .navl a:hover{background:rgba(0,0,0,.06)}
 @media(max-width:900px){.navl{display:none}}
+/* Hero lebih penuh: bangunan selebar skrin, pentadbir lebih besar */
+.stage{height:clamp(300px,38vw,520px)}
+.stage .bld{width:max(100%,1100px)}
+.crew .p{flex-basis:clamp(96px,13vw,175px)}
+.crew .p.lead{flex-basis:clamp(130px,17vw,235px)}
+.crew .tag{bottom:52px}
+@media(max-width:640px){.crew .tag{bottom:40px}}

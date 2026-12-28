@@ -476,7 +476,7 @@ function perkataan(){
  addEventListener("scroll",tick,{passive:true});addEventListener("resize",tick);tick();
 }
 function kira(){
- const go=el=>{const to=+el.dataset.count,t0=performance.now(),dur=1400;const f=now=>{const p=Math.min(1,(now-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+ const go=el=>{const to=+el.dataset.count,t0=performance.now(),dur=1400;const f=now=>{const p=Math.min(1,Math.max(0,(now-t0)/dur));el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
  if(!("IntersectionObserver" in window)){$$("[data-count]").forEach(e=>e.textContent=e.dataset.count);return}
  const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){go(e.target);o.unobserve(e.target)}}),{threshold:.6});$$("[data-count]").forEach(e=>o.observe(e));
 }
