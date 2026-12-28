@@ -495,3 +495,10 @@ footer a{color:#fff}
 @media(max-width:900px){.bgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.bgrid{grid-template-columns:1fr}.mlab{padding:3px 8px 3px 6px;gap:4px}.mlab i{width:7px;height:7px}.blds .fh h3{font-size:26px}.rm{min-height:50px;font-size:12px}.lv .ln{width:50px;font-size:22px}.mpin{width:22px;height:30px}}
 .map3d .bd.on{filter:none}
+.blds .kls span,.blds .lg span{flex-grow:0}
+.blds .kls span{flex:0 0 auto;color:var(--ink);font-size:14px}
+.blds .lg span{flex:0 0 auto;color:var(--soft);font-size:13px}
+.blds .rms .rm{color:#3a342c;font-size:13px}.blds .rms .rm.r-k{color:#fff}.blds .rms .rm.r-l{color:#5d564c;font-size:10px}
+.blds .back{width:auto;display:inline-flex;margin:0;background:#fff}
+.blds .back:hover{background:var(--tl)}
+.mpin{display:none!important}
