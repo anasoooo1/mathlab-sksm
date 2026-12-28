@@ -273,9 +273,10 @@ dialog.gdlg::backdrop{background:rgba(5,10,40,.8)}
 .gx{min-height:44px;padding:8px 18px;border-radius:99px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
 dialog.gdlg .kodrow{margin-bottom:12px}
 dialog.gdlg label{color:#dfe5ff;font-weight:700}
-body.guruonly>header,body.guruonly>.ticker,body.guruonly>section:not(#ruang-guru),body.guruonly>footer,body.guruonly nav .links{display:none}
+body.guruonly>header,body.guruonly>.ticker,body.guruonly>section:not(#ruang-guru):not(#panduan),body.guruonly>footer,body.guruonly nav .links{display:none}
 body:not(.guruonly) #ruang-guru{display:none}
-body.guruonly #ruang-guru{min-height:80vh}
+body.guruonly #ruang-guru{min-height:auto}
+body.guruonly #panduan .btn{display:none}
 .kembali{display:none}body.guruonly .kembali{display:inline-block;color:#fff;margin-left:auto}
 .gtabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .gtabs button{min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
@@ -567,22 +568,23 @@ body.guruonly #ruang-guru{min-height:80vh}
 </section>
 
 
-<section class="band dash" id="dashboard">
+<section class="band dash" id="panduan">
  <div class="wrap">
-  <h2>Dashboard Panitia 2027</h2>
-  <p class="intro">Satu dashboard supaya guru Matematik SK Seri Mendapat cepat mencari fail. Dibina dengan Google Apps Script, Drive dan Sheets dalam akaun DELIMa.</p>
-  <div class="info rv">
-   <div class="i"><h3>Log masuk</h3><p>Setiap guru dapat kod peribadi rawak. Emel DELIMa atau Gmail boleh didaftarkan.</p></div>
-   <div class="i"><h3>Peranan</h3><p>Ketua Panitia dan setiausaha mengurus semua fail. Guru lain mengubah fail sendiri sahaja.</p></div>
-   <div class="i"><h3>Data murid</h3><p>Disimpan berasingan dalam DELIMa, tidak dalam dashboard ini.</p></div>
-  </div>
-  <h3 class="ph">Pelan tiga fasa</h3>
+  <h2>Panduan Guru</h2>
+  <p class="intro">Cara guru panitia menggunakan MathLab. Semua kerja dibuat di halaman Ruang Guru, dan hasilnya terus muncul di laman ini.</p>
   <div class="phases rv">
-   <div class="phase"><div class="pn">1</div><div><span class="badge build">Kod siap, belum dipasang</span><h3>Fail &amp; carian</h3><p>Drive, carian, muat naik dan Fail Induk.</p></div></div>
-   <div class="phase"><div class="pn">2</div><div><span class="badge soon">Belum dibina</span><h3>Urusan panitia</h3><p>OPR automatik, takwim dan kiraan mesyuarat.</p></div></div>
-   <div class="phase"><div class="pn">3</div><div><span class="badge soon">Belum dibina</span><h3>Data &amp; intervensi</h3><p>PBD, analisis murid dan intervensi.</p></div></div>
+   <div class="phase"><div class="pn">1</div><div><h3>Buka Ruang Guru</h3><p>Pergi ke skserimendapat.org/?guru dan simpan sebagai penanda buku di telefon atau komputer.</p></div></div>
+   <div class="phase"><div class="pn">2</div><div><h3>Masukkan kod guru</h3><p>Setiap guru ada kod peribadi daripada Ketua Panitia. Kod diingat oleh pelayar, jadi cukup isi sekali.</p></div></div>
+   <div class="phase"><div class="pn">3</div><div><h3>Pilih tugasan</h3><p>Muat naik gambar, isi OPR, kongsi DSKP/RPT/bahan, tambah aktiviti takwim atau tukar gambar profil.</p></div></div>
+   <div class="phase"><div class="pn">4</div><div><h3>Semak dan hantar</h3><p>Hasil muncul di laman dalam seminit. Muat semula laman jika belum nampak.</p></div></div>
   </div>
-  <p class="note">Pautan dashboard akan dikongsi dengan guru selepas fasa 1 dipasang dan diuji.</p>
+  <h3 class="ph">Tip penting</h3>
+  <div class="info rv">
+   <div class="i"><h3>OPR dengan AI</h3><p>Isi nama program dan catatan ringkas, tekan Jana draf, semak teksnya, lihat pratonton, kemudian sahkan. Sehingga 8 gambar.</p></div>
+   <div class="i"><h3>Silap hantar?</h3><p>Beritahu Ketua Panitia. Ketua Panitia boleh memadam baris itu dalam Google Sheet panitia.</p></div>
+   <div class="i"><h3>Privasi murid</h3><p>Semua yang dihantar boleh dilihat umum. Jangan tulis nama atau markah murid, dan pastikan ada kebenaran ibu bapa untuk gambar wajah murid.</p></div>
+  </div>
+  <p style="margin-top:18px"><a class="btn red" href="/?guru">Buka Ruang Guru</a></p>
  </div>
 </section>
 
