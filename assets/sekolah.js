@@ -59,11 +59,11 @@ const D0={
  nama:"Sekolah Kebangsaan Seri Mendapat",pendek:"SK Seri Mendapat",
 /* Pentadbir dan data enrolmen: dari papan pemuka lama sekolah (data 5 Mac 2026). Tambah foto:"/gambar/pentadbir/nama.png" untuk guna gambar sebenar. */
  PIMPINAN:{
-  gb:{jawatan:"Guru Besar",nama:"Hajah Khairani binti Salim",pendek:"Hajah Khairani",gaya:"tudung",warna:"#1f2a44",tudung:"#c8463a"},
-  pkp:{jawatan:"PK Pentadbiran",nama:"Puan Maziah binti Mazlan",pendek:"Puan Maziah",gaya:"tudung",warna:"#2f3a4a",tudung:"#e0533d"},
-  pkhem:{jawatan:"PK Hal Ehwal Murid",nama:"Puan Norjarina binti Taijulddin",pendek:"Puan Norjarina",gaya:"tudung",warna:"#2b3350",tudung:"#d9506a"},
-  pkk:{jawatan:"PK Kokurikulum",nama:"Encik Muhd Faiq bin Suhaimi",pendek:"Encik Faiq",gaya:"lelaki",warna:"#30343c",cermin:1},
-  ppki:{jawatan:"Penyelaras PPKI",nama:"Puan Siti Sawiyah binti Abd Gani",pendek:"Puan Siti Sawiyah",gaya:"tudung",warna:"#3b2f55",tudung:"#7b57b8"}
+  gb:{jawatan:"Guru Besar",nama:"Hajah Khairani binti Salim",pendek:"Hajah Khairani",foto:"/gambar/pentadbir/gb.webp",gaya:"tudung",warna:"#1f2a44",tudung:"#c8463a"},
+  pkp:{jawatan:"PK Pentadbiran",nama:"Puan Maziah binti Mazlan",pendek:"Puan Maziah",foto:"/gambar/pentadbir/gpk-pentadbiran.webp",gaya:"tudung",warna:"#2f3a4a",tudung:"#e0533d"},
+  pkhem:{jawatan:"PK Hal Ehwal Murid",nama:"Puan Norjarina binti Taijulddin",pendek:"Puan Norjarina",foto:"/gambar/pentadbir/gpk-hem.webp",gaya:"tudung",warna:"#2b3350",tudung:"#d9506a"},
+  pkk:{jawatan:"PK Kokurikulum",nama:"Encik Muhd Faiq bin Suhaimi",pendek:"Encik Faiq",foto:"/gambar/pentadbir/gpk-koko.webp",skala:.74,gaya:"lelaki",warna:"#30343c",cermin:1},
+  ppki:{jawatan:"Penyelaras PPKI",nama:"Puan Siti Sawiyah binti Abd Gani",pendek:"Puan Siti Sawiyah",foto:"/gambar/pentadbir/ppki.webp",gaya:"tudung",warna:"#3b2f55",tudung:"#7b57b8"}
  },
  TAB:{
   pendkhas:{nama:"Pend. Khas",unit:"Pendidikan Khas (PPKI)",kru:["pkhem","pkp","ppki","gb","pkk"]},
@@ -107,7 +107,7 @@ const C=Object.assign({},D0,S.data||{});
 
 /* ---------- Orang (ilustrasi pentadbir) ---------- */
 function orang(p){
- if(p.foto)return`<img src="${esc(p.foto)}" alt="${esc(p.nama||p.jawatan)}">`;
+ if(p.foto)return`<img src="${esc(p.foto)}" alt="${esc(p.nama||p.jawatan)}"${p.skala?` style="width:${p.skala*100}%;margin:0 auto"`:""} draggable="false">`;
  const kulit=p.kulit||"#c98f6b",b=p.warna||"#2b3350";
  let kepala;
  if(p.gaya==="tudung"){
@@ -127,7 +127,9 @@ function orang(p){
 function bangunan(){
  let win="";for(let i=0;i<12;i++){const x=40+i*98;if(i===5||i===6)continue;win+=`<g><rect x="${x}" y="122" width="58" height="34" rx="4" fill="#fdfbf5" stroke="#5a3a1c" stroke-width="2"/><path d="M${x+6} 130h46M${x+6} 138h46M${x+6} 146h46" stroke="#cfc6b6" stroke-width="2"/><rect x="${x}" y="196" width="58" height="34" rx="4" fill="#fdfbf5" stroke="#5a3a1c" stroke-width="2"/><path d="M${x+6} 204h46M${x+6} 212h46M${x+6} 220h46" stroke="#cfc6b6" stroke-width="2"/></g>`}
  const flag=(x,body)=>`<rect x="${x}" y="30" width="4" height="150" fill="#e8e4dc"/><g transform="translate(${x+4} 34)">${body}</g>`;
- const my=`<rect width="62" height="38" fill="#fff"/>${[0,2,4,6,8,10,12].map(i=>`<rect y="${i*2.92}" width="62" height="2.92" fill="#cc2b2b"/>`).join("")}<rect width="31" height="21" fill="#1c2a7a"/><circle cx="12" cy="10.5" r="6.5" fill="#f6c600"/><circle cx="14.5" cy="10.5" r="5.5" fill="#1c2a7a"/><path d="m23 5 1.3 3.6 3.8.1-3 2.3 1.1 3.6-3.2-2.2-3.2 2.2 1.1-3.6-3-2.3 3.8-.1z" fill="#f6c600"/>`;
+ /* Jalur Gemilang: 14 jalur merah putih, bulan sabit dan bintang pecah 14 */
+ const SH=38/14,bintang=(cx,cy,R,r)=>{let d="";for(let i=0;i<28;i++){const a=-Math.PI/2+i*Math.PI/14,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(2)+" "+(cy+q*Math.sin(a)).toFixed(2)}return d+"Z"};
+ const my=`<rect width="62" height="38" fill="#fff"/>${[0,2,4,6,8,10,12].map(i=>`<rect y="${(i*SH).toFixed(2)}" width="62" height="${SH.toFixed(2)}" fill="#cc0001"/>`).join("")}<rect width="31" height="${(SH*8).toFixed(2)}" fill="#010066"/><circle cx="11.5" cy="10.86" r="7.2" fill="#fc0"/><circle cx="13.8" cy="10.86" r="6.1" fill="#010066"/><path d="${bintang(23.4,10.86,6.2,2.6)}" fill="#fc0"/>`;
  const mlk=`<rect width="62" height="38" fill="#fff"/><rect width="62" height="19" fill="#d22f2f"/><rect width="31" height="19" fill="#1c2a7a"/><circle cx="14" cy="9.5" r="5" fill="#f6c600"/><circle cx="16" cy="9.5" r="4.2" fill="#1c2a7a"/><path d="m24 5 1 3h3l-2.4 1.8 1 3-2.6-1.8-2.6 1.8 1-3L20 8h3z" fill="#f6c600"/>`;
  const sek=`<rect width="62" height="38" fill="#2f55b8"/><rect y="13" width="62" height="12" fill="#ffd84d"/><image href="${LOGO}" x="22" y="7" width="18" height="24"/>`;
  return`<svg class="bld" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
