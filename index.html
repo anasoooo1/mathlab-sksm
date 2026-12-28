@@ -72,10 +72,13 @@ nav .wrap{display:flex;align-items:center;gap:16px;justify-content:space-between
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .facts div{background:var(--bg);border-radius:14px;padding:12px 14px}
 .facts b{display:block;font-size:14px;color:var(--soft);font-weight:600}
-.stage{position:relative;height:clamp(340px,52vw,520px);border-radius:28px;overflow:hidden;margin-top:22px;border:3px solid var(--ink);box-shadow:0 18px 40px rgba(20,27,61,.18)}
+.stage{position:relative;height:clamp(380px,56vw,580px);border-radius:28px;overflow:hidden;margin-top:22px;border:3px solid var(--ink);box-shadow:0 18px 40px rgba(20,27,61,.18)}
 .stage .bd{position:absolute;inset:0;width:100%;height:100%}
+.stagehd{position:absolute;top:14px;left:0;right:0;text-align:center;z-index:2;color:#fff;text-shadow:0 2px 8px rgba(10,20,60,.45)}
+.stagehd span{display:block;font-weight:800;font-size:clamp(12px,1.6vw,16px);letter-spacing:.12em;text-transform:uppercase}
+.stagehd b{display:block;font:800 clamp(24px,4.2vw,44px)/1.05 "Baloo 2",sans-serif}
 .crew{position:absolute;inset:0}
-.fig{position:absolute;left:calc(50% + var(--x,0%));bottom:44px;height:74%;aspect-ratio:792/626;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;transform:translateX(-50%) scale(var(--s,1));z-index:var(--z,1);transition:left .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),filter .4s;filter:brightness(var(--b,1))}
+.fig{position:absolute;left:calc(50% + var(--x,0%));bottom:44px;height:66%;aspect-ratio:792/626;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;transform:translateX(-50%) scale(var(--s,1));z-index:var(--z,1);transition:left .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),filter .4s;filter:brightness(var(--b,1))}
 .fig img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 12px 16px rgba(10,20,60,.35))}
 .fig:hover{--b:1.06}
 .fig.on img{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 14px 20px rgba(10,20,60,.45))}
@@ -88,7 +91,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;justify-content:space-between
 .crewcap b{display:block;font:800 clamp(20px,3vw,28px)/1.2 "Baloo 2",sans-serif}
 .crewcap span{display:inline-block;margin-top:4px;color:var(--soft);font-weight:700}
 .crewcap .tags{justify-content:center;margin-top:10px}
-@media(max-width:600px){.fig{height:64%;bottom:58px}.crewtabs button{padding:7px 10px;font-size:13px}}
+@media(max-width:600px){.fig{height:58%;bottom:58px}.crewtabs button{padding:7px 10px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.fig{transition:none}}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
 .person{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
@@ -433,15 +436,13 @@ body.guruonly #panduan .btn{display:none}
  <g fill="#cfe0ff" opacity=".9"><rect x="108" y="278" width="94" height="74" rx="4"/><rect x="238" y="278" width="94" height="74" rx="4"/><rect x="868" y="278" width="94" height="74" rx="4"/><rect x="998" y="278" width="94" height="74" rx="4"/>
  <rect x="108" y="438" width="94" height="74" rx="4"/><rect x="238" y="438" width="94" height="74" rx="4"/><rect x="868" y="438" width="94" height="74" rx="4"/><rect x="998" y="438" width="94" height="74" rx="4"/></g>
  <g font-family="Baloo 2,sans-serif" font-weight="800" font-size="40" fill="#16288a" text-anchor="middle"><text x="155" y="330">2+3</text><text x="285" y="330">½</text><text x="915" y="330">7×8</text><text x="1045" y="330">%</text><text x="155" y="490">π</text><text x="285" y="490">√9</text><text x="915" y="490">÷</text><text x="1045" y="490">∠</text></g>
- <rect x="390" y="262" width="420" height="80" rx="12" fill="#16288a"/>
- <text x="600" y="300" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#fff">SK SERI MENDAPAT</text>
- <text x="600" y="330" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#ffd500">MathLab · Panitia Matematik</text>
  <rect x="420" y="410" width="360" height="190" fill="#e8b33a"/><rect x="470" y="440" width="120" height="160" rx="6" fill="#8a4b1f"/><rect x="610" y="440" width="120" height="160" rx="6" fill="#8a4b1f"/>
  <g stroke="#d7dbe8" stroke-width="5"><line x1="560" y1="70" x2="560" y2="214"/><line x1="600" y1="50" x2="600" y2="214"/><line x1="640" y1="70" x2="640" y2="214"/></g>
  <g><rect x="562" y="72" width="52" height="30" fill="#fff"/><g fill="#d62828"><rect x="562" y="72" width="52" height="4"/><rect x="562" y="80" width="52" height="4"/><rect x="562" y="88" width="52" height="4"/><rect x="562" y="96" width="52" height="4"/></g><rect x="562" y="72" width="26" height="16" fill="#0b2a8a"/><circle cx="572" cy="80" r="5" fill="#ffd500"/></g>
  <rect x="602" y="52" width="48" height="28" fill="#ffd500"/><rect x="602" y="66" width="48" height="14" fill="#fff"/><rect x="602" y="52" width="16" height="28" fill="#16288a" opacity=".85"/>
  <rect x="0" y="560" width="1200" height="40" fill="#cfd6e6"/>
 </svg>
+   <div class="stagehd"><span>Panitia Matematik</span><b>SK Seri Mendapat</b></div>
    <div class="crew" id="crew"></div>
    <div class="crewtabs" id="crewtabs" role="group" aria-label="Pilih guru"></div>
   </div>
