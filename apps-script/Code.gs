@@ -35,27 +35,35 @@ function onOpen() {
 }
 
 function setup() {
+  siapkanTab_();
+  folder_("gambar");
+  folder_("sumber");
+  tunjuk_("Siap. Sheet dan folder MathLab sudah disediakan. Seterusnya pilih MathLab > 2. Jana kod guru.");
+}
+
+// Pastikan setiap tab dan tajuk lajur yang diperlukan wujud (dipanggil juga sebelum setiap simpanan).
+function siapkanTab_() {
   const ss = SpreadsheetApp.getActive();
   Object.keys(TABS).forEach(function (name) {
     let sh = ss.getSheetByName(name);
-    if (!sh) sh = ss.insertSheet(name);
+    let changed = false;
+    if (!sh) { sh = ss.insertSheet(name); changed = true; }
     const want = TABS[name];
     const lastCol = Math.max(sh.getLastColumn(), 1);
     const have = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
     if (have.join("") === "") {
-      sh.getRange(1, 1, 1, want.length).setValues([want]);
+      sh.getRange(1, 1, 1, want.length).setValues([want]); changed = true;
     } else {
       want.forEach(function (h) {
         const found = have.some(function (x) { return x === h || x.indexOf(h + " (") === 0 || x.indexOf(h + "(") === 0; });
-        if (!found) { sh.getRange(1, sh.getLastColumn() + 1).setValue(h); have.push(h); }
+        if (!found) { sh.getRange(1, sh.getLastColumn() + 1).setValue(h); have.push(h); changed = true; }
       });
     }
-    sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight("bold").setBackground("#16288a").setFontColor("#ffffff");
-    sh.setFrozenRows(1);
+    if (changed) {
+      sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight("bold").setBackground("#16288a").setFontColor("#ffffff");
+      sh.setFrozenRows(1);
+    }
   });
-  folder_("gambar");
-  folder_("sumber");
-  tunjuk_("Siap. Sheet dan folder MathLab sudah disediakan. Seterusnya pilih MathLab > 2. Jana kod guru.");
 }
 
 // Tunjuk mesej dalam Sheet; jika dijalankan dari editor Apps Script, mesej keluar di log bawah.
@@ -194,6 +202,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const b = pre;
+    siapkanTab_();
     const who = who_(b.kod);
     if (!who) return out_({ ok: false, error: "Kod guru tidak sah." });
     const now = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "d MMM yyyy, h:mm a");
