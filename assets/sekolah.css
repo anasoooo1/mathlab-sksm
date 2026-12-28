@@ -420,3 +420,4 @@ footer a{color:#fff}
 .crew .tag{bottom:52px}
 @media(max-width:640px){.crew .tag{bottom:40px}}
 .stage{height:clamp(300px,calc(25vw + 50px),560px);margin-top:10px}
+@media(max-width:640px){.stage{height:360px}.crew .p{flex-basis:104px;margin:0 -14px}.crew .p.lead{flex-basis:150px}.crew .tag{bottom:44px}}
