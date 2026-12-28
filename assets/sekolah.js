@@ -423,6 +423,7 @@ function peta(){
 
 /* ---------- Kandungan dari Google Sheet (Berita, Takwim, dll.) ---------- */
 const DEF=JSON.parse(JSON.stringify(S.DEF||{}));
+const DEF0=JSON.parse(JSON.stringify(S.DEF||{}));
 const hrefOk=u=>{u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return /^https:\/\//i.test(u)?esc(u):""};
 const img=u=>{u=String(u||"").trim();if(/^https:\/\//i.test(u))return esc(u);if(/^[\w\-\/.]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes(".."))return esc("/"+u.replace(/^\/+/,""));return""};
 const yes=v=>/^ya$/i.test(String(v||"").trim());
@@ -441,7 +442,7 @@ function render(){
  set("faq",rows("Soalan").map(r=>`<details><summary>${esc(r[0])}</summary><p style="color:var(--soft)">${esc(r[1])}</p></details>`).join(""));
  set("wins",rows("Pencapaian").map(r=>{const g=img(r[0]);return`<div class="card soft" style="padding:12px">${g?`<img src="${g}" alt="${esc(r[1])}" style="aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:14px">`:'<div class="ph">Gambar pencapaian</div>'}<div style="padding:10px 6px 4px"><h3 class="${g?"":"blank"}">${esc(r[1])}</h3><span class="${g?"":"blank"}">${esc(r[2])} · ${esc(r[3])}</span></div></div>`}).join(""));
  const P=rows("Pautan"),cls={facebook:["fb","f"],tiktok:["tt","♪"],youtube:["yt","▶"]};
- const socBtn=(r,big)=>{const k=String(r[0]).toLowerCase(),c=cls[k]||["fb","•"],h=hrefOk(r[1]);
+ const socBtn=(r,big)=>{const k=String(r[0]).toLowerCase(),c=cls[k]||["fb","•"],h=hrefOk(r[1])||hrefOk(((DEF0.Pautan||[]).find(x=>String(x[0]).toLowerCase()===k)||[])[1]);
   return big?`<a class="${c[0]}${h?"":" off"}" href="${h||"#hubungi"}"${h?' rel="noopener"':""}><i>${c[1]}</i><span>${esc(r[0])}<span class="h">${h?esc(h.replace(/^https:\/\/(www\.)?[^/]+\/?/,"")||"Buka"):"Pautan belum diisi"}</span></span></a>`
   :`<a class="${c[0]}" href="${h||"#hubungi"}" style="background:${c[0]==="fb"?"#3b5bcc":c[0]==="tt"?"#141414":"#c43c2c"}${h?"":";opacity:.6"}"${h?' rel="noopener"':""}><i>${c[1]}</i><span><b>${esc(r[0])}</b><small>${h?esc(h.replace(/^https:\/\/(www\.)?/,"")):"Pautan belum diisi"}</small></span></a>`};
  set("soc",P.map(r=>socBtn(r,1)).join(""));set("socl",P.map(r=>socBtn(r,0)).join(""));
