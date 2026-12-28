@@ -87,11 +87,13 @@ function janaKod() {
   const sh = SpreadsheetApp.getActive().getSheetByName("Pasukan");
   const names = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getDisplayValues()
     .map(function (r) { return String(r[0]).trim(); }).filter(String);
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  // Kod = nama guru (huruf besar) + 4 nombor rawak, contoh ANAS4821.
+  // Nombor rawak menghalang orang lain meneka kod hanya dengan mengetahui nama guru.
   const codes = {};
   names.forEach(function (n) {
-    let c = "";
-    for (let i = 0; i < 6; i++) c += chars.charAt(Math.floor(Math.random() * chars.length));
+    const base = String(n).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 10) || "GURU";
+    let c;
+    do { c = base + String(Math.floor(1000 + Math.random() * 9000)); } while (codes[c]);
     codes[c] = n;
   });
   PropertiesService.getScriptProperties().setProperty("CODES", JSON.stringify(codes));
