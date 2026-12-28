@@ -3,7 +3,7 @@
 Laman panitia SK Seri Mendapat, Merlimau, Melaka, di skserimendapat.org.
 
 ## Kandungan
-- `index.html`: halaman pilihan panitia (butang Matematik dan RBT). Pautan lama `/?guru` dan `/#...` dibawa ke `/matematik/`.
+- `index.html`: laman utama sekolah (berita, takwim, ibu bapa & PIBG, profil, Ruang Panitia dengan butang ke Matematik dan RBT, hubungi). Kandungan contoh ada dalam `window.SEKOLAH` di hujung fail. Pautan lama `/?guru` dan `/#...` dibawa ke `/matematik/`.
 - `matematik/index.html`: MathSemenda, laman Panitia Matematik.
 - `rbt/index.html`: RBT Semenda, laman Panitia Reka Bentuk dan Teknologi.
 - `assets/site.css` dan `assets/site.js`: reka bentuk dan kod yang dikongsi oleh semua laman panitia. Ubah sekali, semua laman berubah.
@@ -28,7 +28,7 @@ Laman panitia SK Seri Mendapat, Merlimau, Melaka, di skserimendapat.org.
 ## Tambah panitia baharu
 1. Salin folder `rbt/` kepada nama baharu, contoh `sains/`.
 2. Dalam `sains/index.html`, tukar teks halaman dan `window.PANITIA` (id, brand, panitia, subjek, kodKey, DEF, CREW, SUMBER).
-3. Tambah satu kad dalam `index.html` di akar.
+3. Tambah satu kad `.pan` dalam bahagian Ruang Panitia dan satu pautan dalam menu `index.html` di akar.
 4. Untuk Ruang Guru, buat salinan Google Sheet panitia (Apps Script ikut sekali), Deploy Web app, kemudian isi `sheetId` dan `apiUrl`.
 
 ## Tambah gambar
