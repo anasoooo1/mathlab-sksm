@@ -420,7 +420,7 @@ body.guruonly #panduan .btn{display:none}
 <section class="band" id="pasukan">
  <div class="wrap">
   <h2>Pasukan MathSemenda</h2>
-  <p><span id="team-n">Enam guru</span> Matematik, satu misi. Tekan nama atau gambar untuk berkenalan.</p>
+  <p><span id="team-n">Tujuh guru</span> Matematik, satu misi. Tekan nama atau gambar untuk berkenalan.</p>
   <div class="stage rv" id="stage">
    <svg class="bd" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb4ff"/><stop offset="1" stop-color="#d9e8ff"/></linearGradient></defs>
@@ -788,11 +788,12 @@ const CREW=[
  {id:"jarina",n:"Jarina",full:"Nur Jarina binti Taijulddin"},
  {id:"maziah",n:"Maziah",full:"Maziah binti Mazlan"},
  {id:"sitina",n:"Sitina",full:"Sitina 'Aisah binti Abdullah"},
- {id:"nazlin",n:"Nazlin",full:"Nazlin binti Abdul Rais"}];
+ {id:"nazlin",n:"Nazlin",full:"Nazlin binti Abdul Rais"},
+ {id:"norhanani",n:"Norhanani",full:"Norhanani binti Rahman"}];
 let crewOn=0,crewBuilt=false;
 function crewPlace(){const n=CREW.length,others=[];for(let k=1;k<n;k++)others.push((crewOn+k)%n);
  const offs=[];others.forEach((idx,k)=>{const o=Math.ceil((k+1)/2)*(k%2?1:-1);offs.push([idx,o])});
- const narrow=matchMedia("(max-width:600px)").matches,step=narrow?16:14;
+ const narrow=matchMedia("(max-width:600px)").matches,step=(narrow?16:14)*Math.min(1,6/n);
  document.querySelectorAll("#crew .fig").forEach(f=>{const i=+f.dataset.i;let o=0;offs.forEach(([idx,oo])=>{if(idx===i)o=oo});
   const a=Math.abs(o),sc=i===crewOn?(CREW[i].lead?1.06:1):Math.max(.58,1-.13*a);
   f.style.setProperty("--x",(o*step)+"%");f.style.setProperty("--s",sc);f.style.setProperty("--z",i===crewOn?20:10-a);f.style.setProperty("--b",i===crewOn?1:.93);f.classList.toggle("on",i===crewOn)});
