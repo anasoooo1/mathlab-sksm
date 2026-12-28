@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MathLab SK Seri Mendapat</title>
+<meta name="description" content="MathLab, Panitia Matematik SK Seri Mendapat, Merlimau, Melaka. Program, takwim, galeri aktiviti, laporan OPR, DSKP dan RPT 2027.">
+<link rel="icon" type="image/png" href="/gambar/logo.png">
+<link rel="apple-touch-icon" href="/gambar/logo.png">
+<meta property="og:title" content="MathLab · Panitia Matematik SK Seri Mendapat">
+<meta property="og:description" content="Program, takwim, galeri aktiviti, laporan OPR, DSKP dan RPT Matematik 2027.">
+<meta property="og:image" content="https://skserimendapat.org/gambar/logo.png">
+<meta property="og:url" content="https://skserimendapat.org/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#16288a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;600;800&display=swap">
 <style>
@@ -389,7 +398,7 @@ body.guruonly #ruang-guru{min-height:80vh}
 <section class="band" id="pasukan">
  <div class="wrap">
   <h2>Pasukan MathLab</h2>
-  <p>Empat guru, satu misi. Program di bawah setiap nama ialah cadangan pembahagian tugas untuk dibincang dalam Mesyuarat Panitia Bil. 1.</p>
+  <p><span id="team-n">Guru-guru</span> Matematik, satu misi. Program di bawah setiap nama ialah cadangan pembahagian tugas untuk dibincang dalam Mesyuarat Panitia Bil. 1.</p>
   <div class="team" id="team"></div>
  </div>
 </section>
@@ -646,6 +655,7 @@ function render(){
  const sp=tab("Penyokong").map(r=>g(r,"Nama")),h=Math.ceil(sp.length/2);$("m1").innerHTML=loop(sp.slice(0,h));$("m2").innerHTML=loop(sp.slice(h).length?sp.slice(h):sp);
  photos=tab("Galeri").map((r,n)=>({id:"s"+n,act:g(r,"ID aktiviti").trim(),src:okImg(g(r,"Gambar")),cap:g(r,"Kapsyen"),by:g(r,"Dimuat naik oleh"),at:n})).filter(p=>p.src).concat((window.GALERI||[]).map((p,n)=>({id:"g"+n,at:1000+n,...p,src:okImg(p.src)})).filter(p=>p.src));
  TEAM=tab("Pasukan");
+ {const N=["Seorang","Dua","Tiga","Empat","Lima","Enam","Tujuh","Lapan"];$("team-n").textContent=TEAM.length?(N[TEAM.length-1]||TEAM.length)+" guru":"Guru-guru"}
  $("team").innerHTML=TEAM.map((t,i)=>{const n=g(t,"Nama").trim(),im=okImg(g(t,"Gambar"));const tags=g(t,"Program diselaras").split(";").map(x=>x.trim()).filter(Boolean);
   const av=im?`<div class="av" style="background:${AV[i%AV.length]}" tabindex="0"><img src="${esc(im)}" alt="Cikgu ${esc(n)}" loading="lazy"><div class="pop"><img src="${esc(im)}" alt=""><p>Cikgu ${esc(n)}</p></div></div>`:`<div class="av" style="background:${AV[i%AV.length]}">${esc(n[0]||"?")}</div>`;
   return `<div class="person">${av}<h3>Cikgu ${esc(n)}</h3><div class="role">${esc(g(t,"Peranan"))}</div><div class="tags">${tags.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`}).join("");
