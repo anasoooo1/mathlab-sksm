@@ -419,3 +419,4 @@ footer a{color:#fff}
 .crew .p.lead{flex-basis:clamp(130px,17vw,235px)}
 .crew .tag{bottom:52px}
 @media(max-width:640px){.crew .tag{bottom:40px}}
+.stage{height:clamp(300px,calc(25vw + 50px),560px);margin-top:10px}
