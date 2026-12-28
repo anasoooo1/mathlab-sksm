@@ -12,6 +12,12 @@ Laman panitia SK Seri Mendapat, Merlimau, Melaka, di skserimendapat.org.
 - `gambar/`: logo, gambar pasukan (`gambar/pasukan/`) dan gambar aktiviti.
 - `apps-script/Code.gs`: kod Google Apps Script untuk Ruang Guru.
 
+## Bengkel RBT (laman /rbt/ sahaja)
+- Tempahan bengkel disimpan dalam tab Tempahan, dan murid bertugas dalam tab Bertugas, dalam Sheet RBT. Kedua-dua tab dibuat sendiri pada penggunaan pertama.
+- Slot masa boleh diubah dengan menambah baris "Slot bengkel" dalam tab Tetapan, contoh: 7.30 - 8.30; 8.30 - 9.30; 9.30 - 10.30
+- Kod bengkel ada dalam assets/site.js dan hanya berjalan pada laman yang ada bahagian #bengkel.
+- Nota: build.py lama tidak lagi digunakan; ubah fail terus.
+
 ## Tambah panitia baharu
 1. Salin folder `rbt/` kepada nama baharu, contoh `sains/`.
 2. Dalam `sains/index.html`, tukar teks halaman dan `window.PANITIA` (id, brand, panitia, subjek, kodKey, DEF, CREW, SUMBER).

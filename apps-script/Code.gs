@@ -32,6 +32,11 @@ const TABS = {
   Pasukan: ["Nama", "Peranan", "Program diselaras (pisah dengan ;)", "Gambar"],
   Pencapaian: ["Tarikh", "Kategori", "Pencapaian", "Peringkat", "Penerima", "Murid terlibat", "Guru terlibat", "Dimuat naik oleh"]
 };
+// Tab tambahan yang dibuat hanya apabila digunakan (contoh: Bengkel RBT).
+const TABS_LAIN = {
+  Tempahan: ["ID", "Tarikh", "Slot", "Guru", "Kelas", "Tujuan", "Dihantar"],
+  Bertugas: ["Hari", "Nama", "Kelas", "Gambar", "Dimuat naik oleh"]
+};
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const DOC_TYPES = IMG_TYPES.concat([
   "application/pdf",
@@ -62,13 +67,14 @@ function setup() {
 }
 
 // Pastikan setiap tab dan tajuk lajur yang diperlukan wujud (dipanggil juga sebelum setiap simpanan).
-function siapkanTab_() {
+function siapkanTab_(senarai) {
   const ss = SpreadsheetApp.getActive();
-  Object.keys(TABS).forEach(function (name) {
+  const L = senarai || TABS;
+  Object.keys(L).forEach(function (name) {
     let sh = ss.getSheetByName(name);
     let changed = false;
     if (!sh) { sh = ss.insertSheet(name); changed = true; }
-    const want = TABS[name];
+    const want = L[name];
     const lastCol = Math.max(sh.getLastColumn(), 1);
     const have = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
     if (have.join("") === "") {
@@ -160,6 +166,22 @@ function save_(file, kind, allowed, who) {
   f.setDescription("Dimuat naik oleh Cikgu " + who + " melalui laman " + info_().jenama);
   return f;
 }
+function tarikhIso_(v) {
+  v = String(v || "").trim().replace(/^'/, "");
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2);
+  m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+  return "";
+}
+
+function nilai_(perkara) {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Tetapan");
+  if (!sh || sh.getLastRow() < 2) return "";
+  const r = sh.getRange(1, 1, sh.getLastRow(), 2).getDisplayValues().filter(function (x) { return String(x[0]).trim().toLowerCase() === perkara.toLowerCase(); })[0];
+  return r ? String(r[1]).trim() : "";
+}
+
 function imgUrl_(f) { return "https://lh3.googleusercontent.com/d/" + f.getId(); }
 
 function append_(name, obj) {
@@ -286,6 +308,54 @@ function doPost(e) {
       if (!t_(b.acara)) throw new Error("Nama aktiviti diperlukan.");
       append_("Acara", { "Tarikh": t_(b.tarikh, 40), "Hari": t_(b.hari, 30), "Acara": t_(b.acara, 200), "ID aktiviti": t_(b.act, 40), "Masa": t_(b.masa, 60), "Tempat": t_(b.tempat, 120), "Butiran": t_(b.butiran, 800) });
       return out_({ ok: true, msg: "Aktiviti ditambah ke takwim." });
+    }
+
+    if (b.action === "tempahan") {
+      const tarikh = String(b.tarikh || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error("Pilih tarikh tempahan.");
+      const slot = t_(b.slot, 60).trim();
+      if (!slot) throw new Error("Pilih slot masa.");
+      const hariIni = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd");
+      if (tarikh < hariIni) throw new Error("Tarikh itu sudah lepas.");
+      siapkanTab_({ Tempahan: TABS_LAIN.Tempahan });
+      const rows = SpreadsheetApp.getActive().getSheetByName("Tempahan").getDataRange().getDisplayValues();
+      const h = rows[0].map(function (x) { return String(x).trim(); });
+      const iT = h.indexOf("Tarikh"), iS = h.indexOf("Slot"), iG = h.indexOf("Guru");
+      for (let i = 1; i < rows.length; i++) {
+        if (tarikhIso_(rows[i][iT]) === tarikh && String(rows[i][iS]).trim() === slot)
+          throw new Error("Slot ini sudah ditempah oleh Cikgu " + rows[i][iG] + ".");
+      }
+      const id = "T" + Date.now().toString(36).toUpperCase();
+      append_("Tempahan", { "ID": id, "Tarikh": "'" + tarikh, "Slot": slot, "Guru": who, "Kelas": t_(b.kelas, 60), "Tujuan": t_(b.tujuan, 200), "Dihantar": now });
+      return out_({ ok: true, msg: "Bengkel ditempah: " + tarikh.split("-").reverse().join("/") + ", " + slot + "." });
+    }
+
+    if (b.action === "batalTempahan") {
+      const sh = SpreadsheetApp.getActive().getSheetByName("Tempahan");
+      if (!sh) throw new Error("Tempahan tidak dijumpai.");
+      const rows = sh.getDataRange().getDisplayValues();
+      const h = rows[0].map(function (x) { return String(x).trim(); });
+      const iD = h.indexOf("ID"), iG = h.indexOf("Guru");
+      const kp = String(nilai_("Ketua Panitia")).replace(/^cikgu\s+/i, "").trim().toLowerCase();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][iD]).trim() === String(b.id || "").trim() && b.id) {
+          const owner = String(rows[i][iG]).trim();
+          if (owner !== who && (!kp || who.toLowerCase() !== kp)) throw new Error("Hanya Cikgu " + owner + " atau Ketua Panitia boleh membatalkan tempahan ini.");
+          sh.deleteRow(i + 1);
+          return out_({ ok: true, msg: "Tempahan dibatalkan." });
+        }
+      }
+      throw new Error("Tempahan tidak dijumpai. Muat semula laman.");
+    }
+
+    if (b.action === "bertugas") {
+      const hari = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat"].indexOf(String(b.hari)) >= 0 ? String(b.hari) : "";
+      if (!hari) throw new Error("Pilih hari bertugas.");
+      if (!t_(b.nama)) throw new Error("Isi nama panggilan murid.");
+      siapkanTab_({ Bertugas: TABS_LAIN.Bertugas });
+      const f = b.file ? save_(b.file, "gambar", IMG_TYPES, who) : null;
+      append_("Bertugas", { "Hari": hari, "Nama": t_(b.nama, 40), "Kelas": t_(b.kelas, 40), "Gambar": f ? imgUrl_(f) : "", "Dimuat naik oleh": who });
+      return out_({ ok: true, msg: "Murid bertugas ditambah." });
     }
 
     if (b.action === "pencapaian") {

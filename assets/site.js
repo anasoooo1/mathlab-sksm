@@ -47,6 +47,7 @@ function render(){
  $("tt").innerHTML=tk.map(t=>`<tr><td>${esc(g(t,"Penggal atau cuti"))}</td><td>${esc(g(t,"Mula"))} ${esc(yr)}</td><td>${esc(g(t,"Tamat"))} ${esc(yr)}</td></tr>`).join("");
  $("events").innerHTML=ev.map((e,i)=>{const id=g(e,"ID aktiviti").trim(),more=[g(e,"Masa"),g(e,"Tempat")].filter(Boolean).join(" · ");return `<div class="ev"><div class="d">${esc(g(e,"Tarikh"))}<small>${esc(g(e,"Hari"))}</small></div><div><b>${i+1}. ${esc(g(e,"Acara"))}</b>${more?`<div class="note">${esc(more)}</div>`:""}${g(e,"Butiran")?`<div class="note">${esc(g(e,"Butiran"))}</div>`:""}</div>${id?`<button class="btn ghost sm" data-go="${esc(id)}">Gambar</button>`:""}</div>`}).join("");
  drawPcp();
+ if($("bengkel"))drawBengkel();
  $("stats").innerHTML=tab("Statistik").map(s=>`<div class="stat"><div class="n">${esc(g(s,"Angka"))}</div>${esc(g(s,"Penerangan"))}</div>`).join("");
  $("yrs").innerHTML=tab("Sasaran").map(y=>{const b=(v,c,tc)=>v===""||isNaN(+v)?"":`<span><i style="width:${Math.max(0,Math.min(100,+v))}%;background:${c};color:${tc}">${esc(v)}%</i></span>`;return `<div class="yr"><b>Tahun ${esc(g(y,"Tahun"))}</b><div class="b">${b(g(y,"TOV %"),"#9fb2ec","#141b3d")}${b(g(y,"ETR %"),"#1f3fbf","#fff")}${b(g(y,"AR1 %"),"#ffe14d","#141b3d")}</div></div>`}).join("");
  $("links").innerHTML=tab("Pautan").map(l=>{const on=g(l,"Aktif").trim().toUpperCase()==="YA";let u=g(l,"Pautan").trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;const ok=on&&/^https:\/\//i.test(u);return ok?`${esc(g(l,"Nama"))}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(g(l,"Pautan").replace(/^https?:\/\//i,""))}</a>`:`${esc(g(l,"Nama"))}: <code>${esc(g(l,"Pautan"))}</code> <span style="opacity:.8">(belum aktif)</span>`}).join(" · ");
@@ -143,6 +144,57 @@ function drawRes(){const ty=$("s-tahun").value;const seen=new Set(tab("Sumber").
  $("res").innerHTML=list.length?list.map(r=>{const u=okLink(g(r,"Pautan"));return `<a class="rc" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}><div class="tg"><span>${esc(g(r,"Kategori"))}</span><span>${esc(g(r,"Tahun"))}</span></div><b>${esc(g(r,"Tajuk"))}</b><small>${g(r,"Dimuat naik oleh")?"Oleh Cikgu "+esc(g(r,"Dimuat naik oleh"))+" · ":""}${esc(g(r,"Tarikh"))}</small></a>`}).join(""):`<div class="empty" style="color:var(--soft);border-color:var(--line)">Belum ada dokumen untuk pilihan ini. Guru boleh menambahnya di Ruang Guru.</div>`}
 $("slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;kat=kat===b.dataset.k?"":b.dataset.k;document.querySelectorAll(".slot").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===kat));drawRes()});
 $("s-tahun").addEventListener("change",drawRes);
+
+/* Bengkel: murid bertugas harian dan tempahan bengkel (hanya laman yang ada #bengkel) */
+const HARI=["Isnin","Selasa","Rabu","Khamis","Jumaat"];
+const BLN=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogos","Sep","Okt","Nov","Dis"];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function isoOf(v){v=String(v||"").trim().replace(/^'/,"");let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");return ""}
+function monday(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=d.getDay();d.setDate(d.getDate()+(w===0?1:w===6?2:1-w));return d}
+let wk0=monday(new Date());
+const SLOT_ASAS=["7.30 - 8.30","8.30 - 9.30","9.30 - 10.30","10.30 - 11.30","11.30 - 12.30","12.30 - 1.30"];
+const slots=()=>{const t=T("Slot bengkel").split(";").map(x=>x.trim()).filter(Boolean);return t.length?t:SLOT_ASAS};
+function cutiPada(d){if(d.getFullYear()!==2027)return "";const n=Math.round((d-new Date(2027,0,1))/864e5);const r=tab("Takwim").find(r=>/cuti/i.test(g(r,"Penggal atau cuti"))&&dayOfYear(g(r,"Mula"))!=null&&n>=dayOfYear(g(r,"Mula"))&&n<=dayOfYear(g(r,"Tamat")));return r?g(r,"Penggal atau cuti"):""}
+function drawBengkel(){
+ const today=new Date(),tIso=iso(today),hariIni=today.getDay()-1;
+ const tugas=tab("Bertugas").filter(r=>g(r,"Nama").trim());
+ $("duty").replaceChildren(...HARI.map((h,i)=>{const list=tugas.filter(r=>g(r,"Hari").trim().toLowerCase()===h.toLowerCase());const c=el("div",{className:"dday"+(i===hariIni?" now":"")},[el("b",{textContent:h})]);
+  if(!list.length)c.append(el("span",{className:"none",textContent:"Belum ditetapkan"}));
+  list.forEach(r=>{const u=okImg(g(r,"Gambar"));const nm=g(r,"Nama").trim();c.append(el("div",{className:"stu"},[u?el("img",{src:u,alt:"Gambar "+nm,loading:"lazy"}):el("i",{textContent:nm.charAt(0).toUpperCase()}),el("span",{},[el("b",{textContent:nm}),el("small",{textContent:g(r,"Kelas")})])]))});return c}));
+ const days=HARI.map((h,i)=>{const d=new Date(wk0);d.setDate(d.getDate()+i);return d});
+ $("wk-lbl").textContent=days[0].getDate()+" "+BLN[days[0].getMonth()]+" hingga "+days[4].getDate()+" "+BLN[days[4].getMonth()]+" "+days[4].getFullYear();
+ const book=tab("Tempahan").filter(r=>isoOf(g(r,"Tarikh"))&&g(r,"Slot").trim());
+ const S=slots(),tb=el("table",{className:"bk"}),hr=el("tr",{},[el("th",{textContent:"Masa"})]);
+ days.forEach((d,i)=>hr.append(el("th",{className:iso(d)===tIso?"now":""},[document.createTextNode(HARI[i]),el("small",{textContent:d.getDate()+" "+BLN[d.getMonth()]})])));
+ tb.append(el("thead",{},[hr]));const body=el("tbody");let kosong=0,penuh=0;
+ S.forEach(s=>{const tr=el("tr",{},[el("td",{textContent:s})]);days.forEach(d=>{const di=iso(d),cu=cutiPada(d),td=el("td",{className:cu?"cuti":""});
+  const b=book.find(r=>isoOf(g(r,"Tarikh"))===di&&g(r,"Slot").trim()===s);
+  if(b){penuh++;const x=el("div",{className:"bkd",title:g(b,"Tujuan")},[el("b",{textContent:"Cikgu "+g(b,"Guru")}),el("span",{textContent:[g(b,"Kelas"),g(b,"Tujuan")].filter(Boolean).join(" · ")})]);
+   if(di>=tIso){const c=el("button",{type:"button",textContent:"Batal"});c.onclick=()=>bukaBatal(b,di,s);x.append(c)}td.append(x)}
+  else if(cu)td.append(el("div",{className:"off",textContent:cu}));
+  else if(di<tIso)td.append(el("div",{className:"off",textContent:"-"}));
+  else{kosong++;const f=el("button",{type:"button",className:"free",textContent:"Kosong · Tempah"});f.setAttribute("aria-label","Tempah bengkel "+HARI[days.indexOf(d)]+" "+d.getDate()+" "+BLN[d.getMonth()]+", "+s);f.onclick=()=>bukaTempah(di,s);td.append(f)}
+  tr.append(td)});body.append(tr)});
+ tb.append(body);$("bk").replaceChildren(tb);
+ $("bk-note").textContent=penuh+" slot sudah ditempah dan "+kosong+" slot masih kosong minggu ini."+(API_URL?"":" Tempahan dibuka selepas Ruang Guru disambungkan.");
+ const sel=$("tp-slot");if(sel&&sel.options.length!==S.length){sel.replaceChildren(...S.map(x=>el("option",{textContent:x,value:x})))}
+}
+function bukaForm(id){const d=$("gdlg");document.querySelectorAll("#gdlg .gform").forEach(f=>f.hidden=f.id!==id);document.querySelectorAll("#gdlg .msg").forEach(m=>{m.textContent="";m.className="msg"});const t=document.querySelector(`.gtile[data-t="${id}"] b`);$("gdlg-t").textContent=t?t.textContent:"Bengkel RBT";if(d.showModal)d.showModal();else d.setAttribute("open","")}
+function bukaTempah(di,s){bukaForm("f-tempah");$("tp-tarikh").value=di;$("tp-slot").value=s;($("g-kod").value?$("tp-kelas"):$("g-kod")).focus()}
+function bukaBatal(b,di,s){bukaForm("f-batal");$("bt-id").value=g(b,"ID");$("bt-info").textContent="Cikgu "+g(b,"Guru")+" · "+di.split("-").reverse().join("/")+" · "+s+(g(b,"Kelas")?" · "+g(b,"Kelas"):"");$("f-batal").querySelector("button[type=submit]").focus()}
+if($("bengkel")){
+ $("wk-prev").onclick=()=>{wk0.setDate(wk0.getDate()-7);drawBengkel()};
+ $("wk-next").onclick=()=>{wk0.setDate(wk0.getDate()+7);drawBengkel()};
+ $("wk-now").onclick=()=>{wk0=monday(new Date());drawBengkel()};
+ $("f-tempah").addEventListener("submit",e=>{e.preventDefault();const di=$("tp-tarikh").value,s=$("tp-slot").value,m=$("tp-msg");m.className="msg";
+  if(!di){m.textContent="Pilih tarikh.";m.classList.add("err");return}const dw=new Date(di+"T00:00").getDay();if(dw===0||dw===6){m.textContent="Bengkel hanya boleh ditempah Isnin hingga Jumaat.";m.classList.add("err");return}
+  if(di<iso(new Date())){m.textContent="Tarikh itu sudah lepas.";m.classList.add("err");return}
+  const ada=tab("Tempahan").find(r=>isoOf(g(r,"Tarikh"))===di&&g(r,"Slot").trim()===s);if(ada){m.textContent="Slot ini sudah ditempah oleh Cikgu "+g(ada,"Guru")+".";m.classList.add("err");return}
+  send({action:"tempahan",tarikh:di,slot:s,kelas:$("tp-kelas").value.trim(),tujuan:$("tp-tujuan").value.trim()},"tp-msg",e.target)});
+ $("f-batal").addEventListener("submit",e=>{e.preventDefault();send({action:"batalTempahan",id:$("bt-id").value},"bt-msg",e.target).then(ok=>{if(ok)$("bt-info").textContent="Tempahan dibatalkan."})});
+ $("f-tugas").addEventListener("submit",async e=>{e.preventDefault();const m=$("tg-msg");if(!$("tg-nama").value.trim()){m.className="msg err";m.textContent="Isi nama panggilan murid.";return}const f=$("tg-file").files[0];m.className="msg";m.textContent=f?"Menyediakan gambar…":"";
+  send({action:"bertugas",hari:$("tg-hari").value,nama:$("tg-nama").value.trim(),kelas:$("tg-kelas").value.trim(),file:f?await toB64(f,true):null},"tg-msg",e.target)});
+}
 
 /* Ruang Guru */
 document.querySelectorAll(".gtile").forEach(b=>b.addEventListener("click",()=>{const d=$("gdlg");document.querySelectorAll("#gdlg .gform").forEach(f=>f.hidden=f.id!==b.dataset.t);$("gdlg-t").textContent=b.querySelector("b").textContent;document.querySelectorAll("#gdlg .msg").forEach(m=>{m.textContent="";m.className="msg"});if(d.showModal)d.showModal();else d.setAttribute("open","");const first=$(b.dataset.t).querySelector("input,select,textarea");if(!$("g-kod").value)$("g-kod").focus();else if(first)first.focus()}));

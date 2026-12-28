@@ -337,3 +337,35 @@ body.guruonly #panduan .btn{display:none}
 .cards .card{animation:rise .5s ease-out both}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dup{display:none}*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.gl{stroke-dashoffset:0}.ga{opacity:1}.yrs .yr i{transform:none}.track{flex-wrap:wrap;width:auto}}
 .spin{transform-box:fill-box;transform-origin:center;animation:spin 16s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* Bengkel: murid bertugas dan tempahan (laman yang ada #bengkel sahaja) */
+.duty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.dday{border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--card);display:grid;gap:10px;align-content:start}
+.dday>b{font:800 18px "Baloo 2",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dday.now{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,53,43,.15)}
+.dday.now>b::after{content:"Hari ini";font:800 11px "Nunito Sans",sans-serif;background:var(--red);color:#fff;border-radius:99px;padding:3px 8px}
+.stu{display:flex;align-items:center;gap:10px}
+.stu img,.stu i{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:var(--grid);border:3px solid var(--yel)}
+.stu i{display:grid;place-items:center;font:800 20px "Baloo 2",sans-serif;font-style:normal;color:var(--blue2)}
+.stu span{display:grid;line-height:1.2}.stu small{color:var(--soft);font-size:13px}
+.dday .none{color:var(--soft);font-size:14px}
+@media(max-width:900px){.duty{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(200px,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.dday{scroll-snap-align:start}}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.wk b{font:800 20px "Baloo 2",sans-serif}
+.wk button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:700 14px inherit;cursor:pointer;min-height:44px}
+.wk button:hover{border-color:var(--blue)}
+.bkw{overflow-x:auto;margin-top:12px;border-radius:18px;border:2px solid var(--line);background:var(--card)}
+.bk{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed}
+.bk th,.bk td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}
+.bk th{font:800 15px "Baloo 2",sans-serif;background:var(--blue2);color:#fff;border-color:rgba(255,255,255,.18)}
+.bk th small{display:block;font:600 12px "Nunito Sans",sans-serif;opacity:.85}
+.bk th.now{background:var(--red)}
+.bk td:first-child,.bk th:first-child{width:96px;font-weight:800;font-size:13px}
+.bk .free{width:100%;min-height:52px;border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--soft);font:700 13px inherit;cursor:pointer}
+.bk .free:hover,.bk .free:focus-visible{border-color:var(--grn);color:var(--grn);background:rgba(22,163,90,.06)}
+.bk .bkd{border-radius:12px;padding:6px 8px;background:#ffe0dd;color:#7a1a14;font-size:13px;line-height:1.3;display:grid;gap:2px;min-height:52px}
+.bk .bkd b{font-size:13px}.bk .bkd button{justify-self:start;border:0;background:none;color:inherit;text-decoration:underline;font:700 12px inherit;padding:0;cursor:pointer;margin-top:2px}
+.bk .off{color:var(--soft);font-size:12px;text-align:center;padding:16px 0}
+.bk td.cuti{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(120,130,170,.08) 8px 16px)}
+.bkkey{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--soft)}
+.bkkey span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.bkkey .k1::before{border:2px dashed var(--line)}.bkkey .k2::before{background:#ffe0dd}
