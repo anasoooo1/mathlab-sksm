@@ -757,13 +757,13 @@ document.addEventListener("click",e=>{const im=e.target.closest(".card .cover im
 
 /* takwim tooltip */
 const tip=$("tip");
-function showTip(btn){const e=(window.__EV||[])[+btn.dataset.ev];if(!e)return;tip.replaceChildren(el("b",{textContent:g(e,"Acara")}),el("div",{textContent:[g(e,"Tarikh"),g(e,"Hari")].filter(Boolean).join(" · ")}));const more=[g(e,"Masa"),g(e,"Tempat")].filter(Boolean).join(" · ");if(more)tip.append(el("div",{textContent:more}));if(g(e,"Butiran"))tip.append(el("p",{textContent:g(e,"Butiran")}));tip.hidden=false;const w=$("tlw").getBoundingClientRect(),r=btn.getBoundingClientRect();let x=r.left-w.left+r.width/2-tip.offsetWidth/2;x=Math.max(0,Math.min(w.width-tip.offsetWidth,x));tip.style.left=x+"px";tip.style.top=(r.bottom-w.top+70)+"px"}
+function showTip(btn){const e=(window.__EV||[])[+btn.dataset.ev];if(!e)return;tip.replaceChildren(el("b",{textContent:g(e,"Acara")}),el("div",{textContent:[g(e,"Tarikh"),g(e,"Hari")].filter(Boolean).join(" · ")}));const more=[g(e,"Masa"),g(e,"Tempat")].filter(Boolean).join(" · ");if(more)tip.append(el("div",{textContent:more}));if(g(e,"Butiran"))tip.append(el("p",{textContent:g(e,"Butiran")}));tip.hidden=false;const w=$("tlw").getBoundingClientRect(),r=btn.getBoundingClientRect();let x=r.left-w.left+r.width/2-tip.offsetWidth/2;x=Math.max(0,Math.min(w.width-tip.offsetWidth,x));tip.style.left=x+"px";tip.style.top=($("tl").getBoundingClientRect().bottom-w.top+6)+"px";tip.dataset.for=btn.dataset.ev;tip.dataset.at=Date.now()}
 const hideTip=()=>{tip.hidden=true};
 $("mks").addEventListener("mouseover",e=>{const b=e.target.closest(".mk");if(b)showTip(b)});
 $("mks").addEventListener("mouseout",hideTip);
 $("mks").addEventListener("focusin",e=>{const b=e.target.closest(".mk");if(b)showTip(b)});
 $("mks").addEventListener("focusout",hideTip);
-$("mks").addEventListener("click",e=>{const b=e.target.closest(".mk");if(b){tip.hidden?showTip(b):hideTip()}});
+$("mks").addEventListener("click",e=>{const b=e.target.closest(".mk");if(b){(tip.hidden||tip.dataset.for!==b.dataset.ev||Date.now()-(+tip.dataset.at||0)<600)?showTip(b):hideTip()}});
 
 /* OPR */
 function drawOprs(){const box=$("oprs");if(!OPRS.length){box.innerHTML=`<div class="empty" style="color:var(--soft);border-color:var(--line)">Belum ada OPR. Guru boleh mengisinya di Ruang Guru, dan laporan akan muncul di sini.</div>`;return}
