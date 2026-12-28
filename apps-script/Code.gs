@@ -30,6 +30,7 @@ function onOpen() {
     .addItem("1. Sediakan Sheet dan folder", "setup")
     .addItem("2. Jana kod guru", "janaKod")
     .addItem("Lihat kod guru", "lihatKod")
+    .addItem("3. Uji AI untuk draf OPR", "ujiAI")
     .addToUi();
 }
 
@@ -144,11 +145,55 @@ function append_(name, obj) {
   sh.appendRow(row);
 }
 
+// ---------- AI untuk draf OPR (Gemini, pilihan) ----------
+// Kunci API disimpan oleh KP sendiri dalam Project Settings > Script Properties, nama GEMINI_KEY.
+// Model boleh ditukar dengan property GEMINI_MODEL (lalai: gemini-flash-latest).
+function drafOpr_(o) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty("GEMINI_KEY");
+  if (!key) return { ok: false, nokey: true, error: "AI belum disediakan oleh Ketua Panitia." };
+  const model = props.getProperty("GEMINI_MODEL") || "gemini-flash-latest";
+  const info = [
+    "Nama program: " + t_(o.program, 150),
+    "Tarikh: " + t_(o.tarikh, 60), "Masa: " + t_(o.masa, 60), "Tempat: " + t_(o.tempat, 120),
+    "Sasaran: " + t_(o.sasaran, 200), "Bilangan peserta: " + t_(o.peserta, 60),
+    "Catatan guru: " + t_(o.nota, 1500)
+  ].join("\n");
+  const prompt = "Anda membantu guru Panitia Matematik sekolah rendah di Malaysia menulis Laporan Satu Muka Surat (OPR) dalam Bahasa Melayu yang formal dan ringkas.\n" +
+    "Gunakan hanya maklumat di bawah. Jangan reka nama murid, nombor, markah atau peratus yang tidak diberi. Jika sesuatu tidak diketahui, tulis secara umum.\n\n" + info + "\n\n" +
+    "Pulangkan JSON dengan kunci: objektif (2 hingga 3 objektif bernombor, setiap satu satu baris), aktiviti (3 hingga 5 ayat ringkasan pelaksanaan), " +
+    "hasil (2 hingga 3 ayat hasil atau impak), kekuatan (1 hingga 2 ayat), penambahbaikan (1 hingga 2 ayat cadangan).";
+  const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true,
+    headers: { "x-goog-api-key": key },
+    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.6 } })
+  });
+  if (res.getResponseCode() !== 200) return { ok: false, error: "AI tidak dapat menjana draf sekarang (kod " + res.getResponseCode() + "). Cuba lagi sebentar." };
+  const j = JSON.parse(res.getContentText());
+  const txt = (((j.candidates || [])[0] || {}).content || {}).parts;
+  let d = {};
+  try { d = JSON.parse((txt && txt[0] && txt[0].text) || "{}"); } catch (err) { return { ok: false, error: "AI memulangkan draf yang tidak lengkap. Cuba lagi." }; }
+  const pick = function (k, n) { const v = d[k]; return t_(Array.isArray(v) ? v.join("\n") : v, n); };
+  return { ok: true, draf: { objektif: pick("objektif", 1200), aktiviti: pick("aktiviti", 2000), hasil: pick("hasil", 1200), kekuatan: pick("kekuatan", 800), penambahbaikan: pick("penambahbaikan", 800) } };
+}
+
+function ujiAI() {
+  const r = drafOpr_({ program: "Klinik Matematik", sasaran: "Murid Tahun 4", tempat: "Bilik Panitia Matematik", nota: "Latihan pecahan secara berkumpulan" });
+  tunjuk_(r.ok ? "AI berfungsi. Contoh objektif:\n\n" + r.draf.objektif : "AI belum berfungsi: " + r.error);
+}
+
 function doPost(e) {
+  let pre = null;
+  try { pre = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "Permintaan tidak sah." }); }
+  if (pre.action === "draf") {
+    if (!who_(pre.kod)) return out_({ ok: false, error: "Kod guru tidak sah." });
+    if (!t_(pre.opr && pre.opr.program)) return out_({ ok: false, error: "Isi nama program dahulu." });
+    try { return out_(drafOpr_(pre.opr)); } catch (err) { return out_({ ok: false, error: "AI tidak dapat dihubungi. Cuba lagi." }); }
+  }
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
-    const b = JSON.parse(e.postData.contents);
+    const b = pre;
     const who = who_(b.kod);
     if (!who) return out_({ ok: false, error: "Kod guru tidak sah." });
     const now = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "d MMM yyyy, h:mm a");
@@ -180,7 +225,7 @@ function doPost(e) {
     if (b.action === "opr") {
       const o = b.opr || {};
       if (!t_(o.program)) throw new Error("Nama program diperlukan.");
-      const urls = (b.files || []).slice(0, 4).map(function (file) {
+      const urls = (b.files || []).slice(0, 8).map(function (file) {
         const f = save_(file, "gambar", IMG_TYPES, who);
         const u = imgUrl_(f);
         append_("Galeri", { "ID aktiviti": t_(o.act, 40), "Gambar": u, "Kapsyen": t_(o.program, 120), "Dimuat naik oleh": who, "Tarikh": now });

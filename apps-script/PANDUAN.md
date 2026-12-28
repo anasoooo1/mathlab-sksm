@@ -12,3 +12,14 @@ Perkhidmatan ini membolehkan guru memuat naik gambar, mengisi OPR, menambah DSKP
 8. Masukkan URL itu dalam `index.html` pada baris `const API_URL=""`. (Sudah dimasukkan, 28 Dis 2026.)
 
 Gambar dan fail yang dimuat naik disimpan dalam folder Drive "MathLab Gambar" dan "MathLab Sumber", dan boleh dilihat oleh sesiapa yang ada pautannya, kerana laman perlu memaparkannya.
+
+## Draf OPR dengan AI (pilihan)
+
+Tanpa langkah ini, butang "Jana draf OPR dengan AI" masih mengisi draf asas daripada templat.
+
+1. Dapatkan kunci API Gemini percuma di https://aistudio.google.com/apikey (log masuk dengan akaun Google, tekan Create API key).
+2. Dalam Apps Script: ikon gear **Project Settings > Script Properties > Add script property**. Nama: `GEMINI_KEY`. Nilai: tampal kunci itu. Simpan. Jangan kongsi kunci ini dengan sesiapa.
+3. Jalankan fungsi **ujiAI** dari editor dan benarkan akses baharu. Log akan menulis "AI berfungsi".
+4. **Deploy > Manage deployments >** ikon pensel **> Version: New version > Deploy**.
+
+Untuk menukar model, tambah property `GEMINI_MODEL` (lalai: `gemini-flash-latest`). Jangan masukkan nama murid dalam catatan, kerana catatan dihantar ke Google untuk dijana.

@@ -216,6 +216,15 @@ dialog.opr::backdrop{background:rgba(5,10,40,.75)}
 select,.guru input,.guru textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
 .guru{background:var(--blue2);color:#fff}
 .guru .note{color:#cdd5ff}
+.aibox{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px;border-radius:14px;background:rgba(255,213,0,.12);border:2px dashed rgba(255,213,0,.5)}
+.aibox small{flex-basis:100%;color:#dfe5ff}
+.btn.yel{background:var(--yel);color:#141b3d}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.thumbs figure{position:relative;margin:0;width:96px}
+.thumbs img{width:96px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#e0201b;color:#fff;font-weight:800;cursor:pointer}
+.sheet .ph.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet .draft{background:#fff4c2;color:#5a4500;padding:6px 10px;border-radius:8px;font-weight:700;font-size:13px;margin:0 0 8px}
 .gtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
 .gtile{display:grid;gap:6px;text-align:left;padding:20px;min-height:110px;border-radius:20px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font:inherit;transition:transform .2s,background .2s}
 .gtile b{font:800 22px/1.1 "Baloo 2",sans-serif;color:var(--yel)}
@@ -428,7 +437,7 @@ body.guruonly #ruang-guru{min-height:80vh}
   <div class="oprs" id="oprs"></div>
  </div>
 </section>
-<dialog class="opr" id="oprdlg"><div id="oprbody"></div><div class="obar"><button class="btn ghost sm" id="oprprint">Cetak / simpan PDF</button><button class="btn ghost sm" id="oprclose">Tutup</button></div></dialog>
+<dialog class="opr" id="oprdlg"><div id="oprbody"></div><div class="obar"><button class="btn red sm" id="oprok" hidden>Sahkan &amp; siapkan OPR</button><button class="btn ghost sm" id="oprprint">Cetak / simpan PDF</button><button class="btn ghost sm" id="oprclose">Tutup</button></div></dialog>
 
 <section class="band" id="sumber">
  <div class="wrap">
@@ -479,13 +488,16 @@ body.guruonly #ruang-guru{min-height:80vh}
     <label>Tempat<input id="op-tempat" placeholder="Contoh: Bilik Panitia Matematik"></label>
     <label>Sasaran<input id="op-sasaran" placeholder="Contoh: Murid Tahun 4"></label>
     <label>Bilangan peserta<input id="op-peserta" placeholder="Contoh: 32 murid"></label>
+    <label class="full">Catatan ringkas: apa yang berlaku? (pilihan, membantu AI)<textarea id="op-nota" placeholder="Contoh: murid berlatih pecahan dalam kumpulan, ada kuiz pendek di akhir sesi"></textarea></label>
+    <div class="full aibox"><button class="btn yel" type="button" id="op-ai">Jana draf OPR dengan AI</button> <span class="msg" id="op-aimsg"></span><small>AI menulis draf objektif, ringkasan, hasil, kekuatan dan penambahbaikan. Semak dan ubah sebelum mengesahkan.</small></div>
     <label class="full">Objektif<textarea id="op-objektif"></textarea></label>
     <label class="full">Ringkasan aktiviti<textarea id="op-aktiviti"></textarea></label>
     <label class="full">Hasil / impak<textarea id="op-hasil"></textarea></label>
     <label>Kekuatan<textarea id="op-kekuatan"></textarea></label>
     <label>Penambahbaikan<textarea id="op-penambahbaikan"></textarea></label>
-    <label class="full">Gambar (hingga 4)<input type="file" id="op-file" accept="image/*" multiple></label>
-    <div class="full"><button class="btn red" type="submit">Siapkan OPR</button> <span class="msg" id="op-msg"></span></div>
+    <label class="full">Gambar (hingga 8). Pilih beberapa sekali gus, atau tekan lagi untuk menambah.<input type="file" id="op-file" accept="image/*" multiple></label>
+    <div class="full thumbs" id="op-thumbs"></div>
+    <div class="full"><button class="btn red" type="submit">Pratonton OPR</button> <span class="msg" id="op-msg"></span></div>
    </form>
 
    <form class="gform" id="f-sumber" hidden>
@@ -670,14 +682,14 @@ $("mks").addEventListener("click",e=>{const b=e.target.closest(".mk");if(b){tip.
 function drawOprs(){const box=$("oprs");if(!OPRS.length){box.innerHTML=`<div class="empty" style="color:var(--soft);border-color:var(--line)">Belum ada OPR. Guru boleh mengisinya di Ruang Guru, dan laporan akan muncul di sini.</div>`;return}
  box.innerHTML=OPRS.map((o,i)=>{const im=okImg(g(o,"Gambar").split(";")[0]);return `<button class="oc" data-opr="${i}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:""}<div class="ob"><b>${esc(g(o,"Nama program"))}</b><span>${esc([g(o,"Tarikh"),g(o,"Tempat")].filter(Boolean).join(" · "))}</span><span>${esc(g(o,"Disediakan oleh"))}</span></div></button>`}).join("")}
 $("oprs").addEventListener("click",e=>{const b=e.target.closest("[data-opr]");if(b)openOpr(OPRS[+b.dataset.opr])});
-function openOpr(o){const body=$("oprbody");body.replaceChildren();const s=el("div",{className:"sheet"});
+function openOpr(o,opt){opt=opt||{};const body=$("oprbody");body.replaceChildren();const s=el("div",{className:"sheet"});if(opt.preview)s.append(el("p",{className:"draft",textContent:"Pratonton. OPR belum dihantar."}));
  const logo=document.querySelector(".school img");const hd=el("div",{className:"hd"},[el("img",{src:logo?logo.src:"",alt:""}),el("div",{},[el("b",{textContent:"Laporan Satu Muka Surat (OPR)"}),el("span",{textContent:"Panitia Matematik "+(T("Nama sekolah")||"SK Seri Mendapat")})])]);
  s.append(hd,el("h3",{textContent:g(o,"Nama program")}));
  const kv=el("div",{className:"kv"});[["Tarikh","Tarikh"],["Masa","Masa"],["Tempat","Tempat"],["Sasaran","Sasaran"],["Bilangan peserta","Peserta"],["Aktiviti","ID aktiviti"]].forEach(([l,k])=>{let v=g(o,k);if(k==="ID aktiviti")v=name(v.trim())||v;if(v)kv.append(el("div",{},[el("b",{textContent:l}),el("span",{textContent:v})]))});s.append(kv);
  [["Objektif","Objektif"],["Ringkasan aktiviti","Aktiviti"],["Hasil / impak","Hasil"],["Kekuatan","Kekuatan"],["Penambahbaikan","Penambahbaikan"]].forEach(([l,k])=>{const v=g(o,k);if(v)s.append(el("div",{className:"sec"},[el("b",{textContent:l}),el("p",{textContent:v})]))});
- const ims=g(o,"Gambar").split(";").map(okImg).filter(Boolean).slice(0,4);if(ims.length){const ph=el("div",{className:"ph"});ims.forEach(u=>ph.append(el("img",{src:u,alt:""})));s.append(ph)}
+ const ims=(opt.imgs||g(o,"Gambar").split(";").map(okImg).filter(Boolean)).slice(0,8);if(ims.length){const ph=el("div",{className:"ph"+(ims.length>4?" many":"")});ims.forEach(u=>ph.append(el("img",{src:u,alt:""})));s.append(ph)}
  s.append(el("div",{className:"ft"},[el("span",{textContent:"Disediakan oleh: "+g(o,"Disediakan oleh")}),el("span",{textContent:g(o,"ID")+" · "+g(o,"Dihantar")})]));
- body.append(s);$("oprdlg").showModal()}
+ body.append(s);$("oprok").hidden=!opt.preview;$("oprprint").hidden=!!opt.preview;$("oprclose").textContent=opt.preview?"Kembali ubah":"Tutup";$("oprdlg").showModal()}
 $("oprclose").onclick=()=>$("oprdlg").close();
 $("oprprint").onclick=()=>window.print();
 
@@ -700,12 +712,39 @@ async function send(body,msgEl,form){const m=$(msgEl);m.className="msg";if(!API_
  try{localStorage.setItem("mathlab-kod",kod)}catch(e){}
  const btn=form.querySelector("button[type=submit]");btn.disabled=true;m.textContent="Menghantar…";
  try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,kod})});const j=await r.json();
-  if(j.ok){m.textContent=j.msg||"Berjaya.";m.classList.add("ok");form.reset();load()}else{m.textContent=j.error||"Tidak berjaya.";m.classList.add("err")}}
+  if(j.ok){m.textContent=j.msg||"Berjaya.";m.classList.add("ok");form.reset();load();btn.disabled=false;return true}else{m.textContent=j.error||"Tidak berjaya.";m.classList.add("err")}}
  catch(e){m.textContent="Tidak dapat menghubungi perkhidmatan. Cuba lagi.";m.classList.add("err")}
- btn.disabled=false}
+ btn.disabled=false;return false}
 $("f-gambar").addEventListener("submit",async e=>{e.preventDefault();const fs=[...$("gm-file").files].slice(0,10);if(!fs.length){$("gm-msg").textContent="Pilih sekurang-kurangnya satu gambar.";return}$("gm-msg").textContent="Menyediakan gambar…";const files=[];for(const f of fs)files.push(await toB64(f,true));send({action:"gambar",act:$("gm-act").value,cap:$("gm-cap").value,files},"gm-msg",e.target)});
-$("f-opr").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim();if(!v("op-program")){$("op-msg").textContent="Isi nama program.";return}const files=[];for(const f of [...$("op-file").files].slice(0,4))files.push(await toB64(f,true));
- send({action:"opr",opr:{program:v("op-program"),act:v("op-act"),tarikh:v("op-tarikh"),masa:v("op-masa"),tempat:v("op-tempat"),sasaran:v("op-sasaran"),peserta:v("op-peserta"),objektif:v("op-objektif"),aktiviti:v("op-aktiviti"),hasil:v("op-hasil"),kekuatan:v("op-kekuatan"),penambahbaikan:v("op-penambahbaikan")},files},"op-msg",e.target)});
+/* OPR: gambar, draf AI, pratonton, pengesahan */
+let opFiles=[];const OPMAX=8;
+function drawThumbs(){const t=$("op-thumbs");t.replaceChildren();opFiles.forEach((f,i)=>{const u=URL.createObjectURL(f);const x=el("button",{type:"button",textContent:"×",title:"Buang gambar"});x.setAttribute("aria-label","Buang gambar "+(i+1));x.onclick=()=>{opFiles.splice(i,1);drawThumbs()};t.append(el("figure",{},[el("img",{src:u,alt:"Gambar "+(i+1)}),x]))});if(opFiles.length)t.append(el("small",{textContent:opFiles.length+" / "+OPMAX+" gambar"}))}
+$("op-file").addEventListener("change",e=>{for(const f of e.target.files){if(opFiles.length>=OPMAX)break;if(/^image\//.test(f.type))opFiles.push(f)}e.target.value="";drawThumbs();if(opFiles.length>=OPMAX){$("op-msg").className="msg";$("op-msg").textContent="Had 8 gambar dicapai."}});
+const opv=id=>$(id).value.trim();
+function opData(){return{program:opv("op-program"),act:opv("op-act"),tarikh:opv("op-tarikh"),masa:opv("op-masa"),tempat:opv("op-tempat"),sasaran:opv("op-sasaran"),peserta:opv("op-peserta"),nota:opv("op-nota"),objektif:opv("op-objektif"),aktiviti:opv("op-aktiviti"),hasil:opv("op-hasil"),kekuatan:opv("op-kekuatan"),penambahbaikan:opv("op-penambahbaikan")}}
+const DRAF=["objektif","aktiviti","hasil","kekuatan","penambahbaikan"];
+function templat(o){const sas=o.sasaran||"murid yang terlibat",bila=[o.tarikh&&"pada "+o.tarikh,o.masa&&"("+o.masa+")",o.tempat&&"di "+o.tempat].filter(Boolean).join(" ");
+ return{objektif:"1. Membantu "+sas+" menguasai kemahiran Matematik melalui "+o.program+".\n2. Meningkatkan minat dan keyakinan murid terhadap mata pelajaran Matematik.\n3. Memberi peluang murid belajar secara aktif dan menyeronokkan.",
+ aktiviti:o.program+" telah dilaksanakan"+(bila?" "+bila:"")+" melibatkan "+(o.peserta||sas)+". "+(o.nota?o.nota.replace(/\s*$/,"")+(/[.!?]$/.test(o.nota)?"":".")+" ":"")+"Guru membimbing murid melalui penerangan, latihan dan perbincangan. Sesi diakhiri dengan rumusan dan refleksi bersama murid.",
+ hasil:"Murid menunjukkan penglibatan yang aktif sepanjang aktiviti. Kebanyakan murid dapat menyelesaikan latihan yang diberikan dengan bimbingan guru.",
+ kekuatan:"Aktiviti dirancang dengan teratur dan mendapat kerjasama yang baik daripada murid serta guru.",
+ penambahbaikan:"Masa aktiviti boleh dipanjangkan dan bahan bantu belajar yang lebih pelbagai boleh digunakan pada sesi akan datang."}}
+function isiDraf(d){DRAF.forEach(k=>{if(d[k])$("op-"+k).value=d[k]})}
+$("op-ai").addEventListener("click",async()=>{const m=$("op-aimsg");m.className="msg";const o=opData();if(!o.program){m.textContent="Isi nama program dahulu.";m.classList.add("err");$("op-program").focus();return}
+ if(DRAF.some(k=>o[k])&&!confirm("Gantikan teks draf yang sedia ada dengan draf baharu?"))return;
+ const kod=$("g-kod").value.trim().toUpperCase();const btn=$("op-ai");
+ if(API_URL&&kod){btn.disabled=true;m.textContent="AI sedang menulis draf…";
+  try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"draf",opr:o,kod})});const j=await r.json();
+   if(j.ok&&j.draf){isiDraf(j.draf);m.textContent="Draf AI siap. Semak dan ubah sebelum mengesahkan.";m.classList.add("ok");btn.disabled=false;return}
+   if(!j.nokey){m.textContent=(j.error||"AI tidak berjaya.")+" Draf templat digunakan.";}}
+  catch(e){m.textContent="AI tidak dapat dihubungi. Draf templat digunakan."}
+  btn.disabled=false}
+ isiDraf(templat(o));if(!m.textContent||m.textContent==="AI sedang menulis draf…")m.textContent=kod?"Draf asas daripada templat (AI belum disediakan). Semak dan ubah sebelum mengesahkan.":"Draf asas daripada templat. Masukkan kod guru untuk draf AI.";m.classList.add("ok")});
+$("f-opr").addEventListener("submit",e=>{e.preventDefault();const o=opData();const m=$("op-msg");m.className="msg";if(!o.program){m.textContent="Isi nama program.";m.classList.add("err");return}
+ if(!o.objektif&&!o.aktiviti){m.textContent="Isi objektif dan ringkasan aktiviti, atau tekan Jana draf OPR dengan AI.";m.classList.add("err");return}
+ openOpr({"Nama program":o.program,"Tarikh":o.tarikh,"Masa":o.masa,"Tempat":o.tempat,"Sasaran":o.sasaran,"Peserta":o.peserta,"ID aktiviti":o.act,"Objektif":o.objektif,"Aktiviti":o.aktiviti,"Hasil":o.hasil,"Kekuatan":o.kekuatan,"Penambahbaikan":o.penambahbaikan,"Disediakan oleh":"Cikgu (anda)","ID":"Draf","Dihantar":""},{preview:true,imgs:opFiles.map(f=>URL.createObjectURL(f))})});
+$("oprok").addEventListener("click",async()=>{$("oprdlg").close();const o=opData();delete o.nota;const m=$("op-msg");m.className="msg";m.textContent="Menyediakan gambar…";const files=[];for(const f of opFiles)files.push(await toB64(f,true));
+ if(await send({action:"opr",opr:o,files},"op-msg",$("f-opr"))){opFiles=[];drawThumbs();$("op-aimsg").textContent=""}});
 $("f-sumber").addEventListener("submit",async e=>{e.preventDefault();const f=$("sb-file").files[0];if(f&&f.size>10*1024*1024){$("sb-msg").textContent="Fail melebihi 10 MB. Guna pautan Google Drive.";return}const file=f?await toB64(f,false):null;send({action:"sumber",kategori:$("sb-kat").value,tahun:$("sb-tahun").value,tajuk:$("sb-tajuk").value.trim(),pautan:$("sb-link").value.trim(),file},"sb-msg",e.target)});
 $("f-acara").addEventListener("submit",e=>{e.preventDefault();const v=id=>$(id).value.trim();send({action:"acara",acara:v("ac-acara"),tarikh:v("ac-tarikh"),hari:v("ac-hari"),masa:v("ac-masa"),tempat:v("ac-tempat"),act:v("ac-act"),butiran:v("ac-butiran")},"ac-msg",e.target)});
 $("f-profil").addEventListener("submit",async e=>{e.preventDefault();const f=$("pf-file").files[0];if(!f){$("pf-msg").textContent="Pilih gambar.";return}send({action:"profil",nama:$("pf-nama").value,file:await toB64(f,true)},"pf-msg",e.target)});
