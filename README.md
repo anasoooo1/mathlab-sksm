@@ -3,7 +3,7 @@
 Laman panitia SK Seri Mendapat, Merlimau, Melaka, di skserimendapat.org.
 
 ## Kandungan
-- `index.html`: laman utama sekolah (berita, takwim, ibu bapa & PIBG, profil, Ruang Panitia dengan butang ke Matematik dan RBT, hubungi). Kandungan contoh ada dalam `window.SEKOLAH` di hujung fail. Pautan lama `/?guru` dan `/#...` dibawa ke `/matematik/`.
+- `index.html`: laman utama sekolah (berita, takwim, ibu bapa & PIBG, profil, Ruang Panitia dengan butang ke Matematik dan RBT, hubungi). Kandungan datang dari Google Sheet "Laman SK Seri Mendapat · Kandungan Laman Utama 2027" (sheetId dalam `window.SEKOLAH`); jika Sheet tidak dapat dibaca, laman memaparkan kandungan dalam `window.SEKOLAH.DEF`. Pautan lama `/?guru` dan `/#...` dibawa ke `/matematik/`.
 - `matematik/index.html`: MathSemenda, laman Panitia Matematik.
 - `rbt/index.html`: RBT Semenda, laman Panitia Reka Bentuk dan Teknologi.
 - `assets/site.css` dan `assets/site.js`: reka bentuk dan kod yang dikongsi oleh semua laman panitia. Ubah sekali, semua laman berubah.
