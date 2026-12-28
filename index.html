@@ -5,238 +5,149 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 /* Pautan lama (skserimendapat.org/?guru atau #program) dibawa ke laman Panitia Matematik */
-(function(){var h=location.hash,ok=["#top","#berita","#takwim","#ibubapa","#pencapaian","#profil","#panitia","#hubungi"];if(/[?&]guru\b/.test(location.search)||(h&&ok.indexOf(h)<0))location.replace("/matematik/"+location.search+h)})();
+(function(){var h=location.hash,ok=["#top","#utama","#hem","#kurikulum","#kokurikulum","#pendkhas","#tentang","#sejarah","#lencana","#visi","#berita","#takwim","#ibubapa","#pencapaian","#peta","#lagu","#profil","#panitia","#hubungi"];if(/[?&]guru\b/.test(location.search)||(h&&ok.indexOf(h)<0))location.replace("/matematik/"+location.search+h)})();
 </script>
 <title>SK Seri Mendapat</title>
-<meta name="description" content="Laman rasmi Sekolah Kebangsaan Seri Mendapat, Merlimau, Melaka: pengumuman, takwim, ruang ibu bapa dan PIBG, profil sekolah, ruang panitia dan hubungi kami.">
+<meta name="description" content="Laman rasmi Sekolah Kebangsaan Seri Mendapat, Merlimau, Melaka: pengumuman, takwim, sejarah, lagu sekolah, peta sekolah, ruang guru setiap unit dan ruang panitia.">
 <link rel="icon" type="image/png" href="/gambar/logo.png">
 <link rel="apple-touch-icon" href="/gambar/logo.png">
 <meta property="og:title" content="SK Seri Mendapat">
-<meta property="og:description" content="Pengumuman, takwim, ruang ibu bapa dan PIBG, profil sekolah dan ruang panitia SK Seri Mendapat, Merlimau, Melaka.">
-<meta property="og:image" content="https://skserimendapat.org/gambar/logo.png">
+<meta property="og:description" content="Pengumuman, takwim, sejarah, lagu sekolah dan ruang guru SK Seri Mendapat, Merlimau, Melaka.">
+<meta property="og:image" content="https://skserimendapat.org/gambar/sejarah/6.jpg">
 <meta property="og:url" content="https://skserimendapat.org/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#16288a">
+<meta name="theme-color" content="#f6f1e7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;600;800&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfcf7,#0e1430);--grid:light-dark(#e3eaf5,#18214a);--ink:light-dark(#141b3d,#eef1ff);--soft:light-dark(#4a5275,#b7bfe3);--blue:light-dark(#1f3fbf,#2442c2);--blue2:light-dark(#16288a,#141f66);--lb:light-dark(#1f3fbf,#a9bbf2);--red:#e5352b;--yel:#ffe14d;--grn:#16a35a;--card:light-dark(#ffffff,#162050);--line:light-dark(#d5dbea,#2a3670);--tint:light-dark(#eef2ff,#1b2760)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
-h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.05;margin:0}
-h2{font-size:clamp(30px,4.4vw,44px);margin-bottom:8px}h3{font-size:21px}
-p{margin:0 0 12px}a{color:inherit}img{max-width:100%}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
-.lead{color:var(--soft);max-width:44em;margin-bottom:26px;font-size:17px}
-.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:800;background:var(--tint);color:var(--lb)}
-.eg{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#fff3b0;color:#6b5600;vertical-align:middle}
-.blank{color:var(--soft);font-style:italic}
-
-/* Bar atas dengan butang Ruang Panitia dan Menu */
-nav{position:sticky;top:0;z-index:20;background:var(--blue2);color:#fff;padding:8px max(5vw,16px)}
-nav .wrap{display:flex;align-items:center;gap:10px}
-.logo{display:flex;align-items:center;gap:10px;font:800 21px "Baloo 2",sans-serif;text-decoration:none;flex:none;margin-right:auto}
-.logo img{width:38px;height:40px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
-.pnb{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:99px;background:var(--yel);color:#141b3d;font-weight:800;font-size:15px;text-decoration:none;border:2px solid var(--yel);transition:transform .2s,box-shadow .2s}
-.pnb:hover,.pnb:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.25)}
-.pnb .ar{transition:transform .2s}.pnb:hover .ar{transform:translateX(3px)}
-.menu{position:relative}
-.menub{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:800 15px "Nunito Sans",sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.menub:hover,.menu.open .menub{background:#fff;color:#141b3d;border-color:#fff}
-.mbars{display:inline-grid;gap:4px;width:18px}
-.mbars i{display:block;height:2.5px;border-radius:2px;background:currentColor;transition:transform .25s,opacity .2s}
-.menu.open .mbars i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
-.menu.open .mbars i:nth-child(2){opacity:0}
-.menu.open .mbars i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
-.links{position:absolute;right:0;top:calc(100% + 10px);min-width:250px;display:grid;padding:10px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 40px rgba(13,29,110,.28);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s}
-.links::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
-.links a{display:flex;align-items:center;gap:10px;text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:800;font-size:15px;opacity:0;transform:translateX(6px);transition:background .15s,opacity .2s,transform .2s}
-.links a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
-.links a:hover,.links a:focus-visible{background:var(--tint)}
-.links .lbl{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:10px 14px 4px;border-top:1px solid var(--line);margin-top:6px}
-.links a.pm::before{background:#1f3fbf}.links a.pr::before{background:var(--red)}
-.menu.open .links{opacity:1;visibility:visible;transform:none}
-.menu.open .links a{opacity:1;transform:none}
-@media(hover:hover){.menu:hover .links{opacity:1;visibility:visible;transform:none}.menu:hover .links a{opacity:1;transform:none}.menu:hover .menub{background:#fff;color:#141b3d;border-color:#fff}}
-.links a:nth-child(2){transition-delay:.02s}.links a:nth-child(3){transition-delay:.04s}.links a:nth-child(4){transition-delay:.06s}.links a:nth-child(5){transition-delay:.08s}.links a:nth-child(6){transition-delay:.1s}.links a:nth-child(7){transition-delay:.12s}
-@media(max-width:520px){.logo{font-size:17px;gap:8px}.logo img{width:32px;height:34px}.pnb,.menub{padding:7px 12px;font-size:14px;min-height:40px}.pnb .ar{display:none}.links{min-width:230px}}
-@media(max-width:380px){.logo span{display:none}}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:14px;font-weight:800;text-decoration:none;border:2px solid transparent;font-size:16px;transition:transform .2s}
-.btn:hover{transform:translateY(-2px)}
-.btn.y{background:var(--yel);color:#141b3d}.btn.o{border-color:rgba(255,255,255,.6);color:#fff}.btn.w{background:#fff;color:#141b3d}
-.btn:focus-visible,a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
-.hero{background:var(--blue);color:#fff;padding:clamp(32px,5vw,64px) max(5vw,16px) 0;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:end}
-.hero .txt{padding-bottom:clamp(32px,5vw,64px)}
-.hero .k{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--yel);color:#141b3d;font-weight:800;font-size:14px}
-.hero h1{font-size:clamp(40px,6.4vw,70px);margin:16px 0 10px}
-.hero .moto{font:800 clamp(22px,3vw,30px) "Baloo 2",sans-serif;color:var(--yel);margin-bottom:12px}
-.hero p{color:#e4e9ff;font-size:18px;max-width:30em}
-.hero .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chips span{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px}
-.hero svg{display:block;width:100%;height:auto}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .txt{padding-bottom:8px}}
-.notice{background:var(--yel);color:#141b3d;padding:14px max(5vw,16px)}
-.notice .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.notice b{font-family:"Baloo 2",sans-serif;font-size:18px}
-.notice a{font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 22px rgba(13,29,110,.07)}
-.news .card{display:flex;flex-direction:column;gap:8px}
-.news .d{font-weight:800;color:var(--lb);font-size:14px}
-.news h3{margin:2px 0}
-.news p{color:var(--soft);margin:0}
-.news .more{margin-top:auto;font-weight:800;color:var(--lb)}
-.year{display:flex;height:58px;border-radius:14px;overflow:hidden;margin:6px 0 10px;border:1px solid var(--line)}
-.year div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;position:relative}
-.year .s{background:var(--blue)}.year .c{background:var(--yel);color:#141b3d}
-.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--soft);margin-bottom:22px}
-.cal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-@media(max-width:760px){.cal{grid-template-columns:1fr}}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
-.list li:last-child{border-bottom:0}
-.list .dt{font-weight:800;color:var(--lb)}
-.list .sub{display:block;font-size:14px;color:var(--soft)}
-.pbg{background:var(--blue2);color:#fff}
-.pbg .lead{color:#cfd7ff}
-.pbg .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);box-shadow:none;color:#fff}
-.pbg .card p,.pbg .card li{color:#dfe5ff}
-.pbg .ic{width:44px;height:44px;border-radius:12px;background:var(--yel);color:#141b3d;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;margin-bottom:12px}
-.pbg ul{margin:8px 0 0;padding-left:18px}
-.faq{margin-top:26px;display:grid;gap:10px}
-details{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:0 18px}
-summary{cursor:pointer;font-weight:800;padding:16px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";font-size:22px;line-height:1}
-details[open] summary::after{content:"−"}
-details p{color:#dfe5ff}
-.wins .card{padding:0;overflow:hidden}
-.ph{aspect-ratio:4/3;display:grid;place-items:center;background:repeating-linear-gradient(45deg,var(--tint) 0 12px,transparent 12px 24px);color:var(--soft);font-weight:800;text-align:center;padding:16px}
-.wins .body{padding:16px 18px}
-.prof{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
-@media(max-width:860px){.prof{grid-template-columns:1fr}}
-.vm{background:var(--blue);color:#fff;border:0}
-.vm h3{color:var(--yel);margin-top:14px}.vm h3:first-child{margin-top:0}
-.vm p{font-size:18px;margin:6px 0 0}
-.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--blue)}
-.tl li{position:relative;padding:0 0 18px 14px}
-.tl li::before{content:"";position:absolute;left:-26px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--yel);border:3px solid var(--blue)}
-.tl b{display:block;font-family:"Baloo 2",sans-serif;font-size:20px;color:var(--lb)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:18px}
-.facts div{background:var(--tint);border-radius:14px;padding:12px 14px}
-.facts b{display:block;font:800 24px "Baloo 2",sans-serif;color:var(--lb)}
-.facts span{font-size:14px;color:var(--soft)}
-.gb{display:flex;gap:16px;align-items:center}
-.gb .ph{width:96px;aspect-ratio:1;border-radius:50%;flex:none;font-size:12px;padding:8px}
-
-/* Ruang panitia */
-.pnl{background:linear-gradient(180deg,transparent,var(--tint) 30%,var(--tint) 70%,transparent)}
-.pan{display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:24px;color:#fff;text-decoration:none;min-height:250px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(13,29,110,.2);transition:transform .25s,box-shadow .25s}
-.pan:hover,.pan:focus-visible{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 22px 40px rgba(13,29,110,.3)}
-.pan.m{background:#1f3fbf}.pan.r{background:#e5352b}
-.pan .sym{position:absolute;right:-8px;bottom:-30px;font:800 150px/1 "Baloo 2",sans-serif;opacity:.16;transition:transform .5s}
-.pan:hover .sym{transform:rotate(-12deg) scale(1.08)}
-.pan .ptag{align-self:flex-start;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:800;background:rgba(255,255,255,.18)}
-.pan h3{font-size:30px}.pan .br{font:800 18px "Baloo 2",sans-serif;color:var(--yel)}
-.pan p{color:#eef1ff;margin:0;max-width:24em}
-.pan .go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:14px;background:#fff;color:#141b3d;font-weight:800;transition:gap .2s}
-.pan:hover .go{gap:14px}
-.soon{border:2px dashed var(--line);border-radius:24px;display:grid;place-items:center;text-align:center;color:var(--soft);padding:24px;min-height:250px}
-.con{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-@media(max-width:760px){.con{grid-template-columns:1fr}}
-.con dl{margin:0;display:grid;gap:14px}
-.con dt{font-size:14px;color:var(--soft);font-weight:600}
-.con dd{margin:0;font-weight:800;font-size:18px}
-.map{background:var(--tint);border-radius:20px;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;position:relative;overflow:hidden}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.map .btn{position:relative;align-self:flex-start;background:var(--blue);color:#fff}
-.soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.soc a,.soc span{padding:8px 14px;border-radius:12px;background:var(--tint);font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-footer{background:var(--blue2);color:#cdd5ff;padding:26px max(5vw,16px);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
-footer a{color:#fff;font-weight:800}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/sekolah.css?v=20261228e">
 </head>
-<body>
-<nav>
+<body class="t-utama">
+<nav class="top">
  <div class="wrap">
-  <a class="logo" href="#top"><img src="/gambar/logo.png" alt=""><span>SK Seri Mendapat</span></a>
+  <a class="logo" href="#top" title="SK Seri Mendapat"><img src="/gambar/logo.png" alt="Lencana SK Seri Mendapat"><span>SK Seri Mendapat<small style="display:block;font-size:12px;font-weight:600;color:var(--soft)">Merlimau, Melaka</small></span></a>
+  <div class="navl"><a href="#top" data-go-tab="utama">Utama</a><a href="#tentang">Tentang</a><a href="#visi">Visi &amp; Misi</a><a href="#lagu">Lagu</a><a href="#hubungi">Hubungi</a></div>
   <a class="pnb" href="#panitia">Ruang Panitia <span class="ar" aria-hidden="true">→</span></a>
   <div class="menu" id="menu">
-   <button type="button" class="menub" id="menub" aria-expanded="false" aria-controls="menul"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+   <button type="button" class="menub" id="menub" aria-expanded="false" aria-controls="menul" aria-label="Menu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span></button>
    <div class="links" id="menul">
-    <a href="#berita">Berita</a><a href="#takwim">Takwim</a><a href="#ibubapa">Ibu Bapa &amp; PIBG</a><a href="#pencapaian">Pencapaian</a><a href="#profil">Profil</a><a href="#hubungi">Hubungi</a>
+    <a href="#tentang">Tentang sekolah</a><a href="#sejarah">Sejarah</a><a href="#visi">Visi &amp; Misi</a><a href="#berita">Berita</a><a href="#takwim">Takwim</a><a href="#ibubapa">Ibu Bapa &amp; PIBG</a><a href="#peta">Peta sekolah</a><a href="#lagu">Lagu</a><a href="#hubungi">Hubungi</a>
+    <span class="lbl">Ruang guru</span>
+    <button type="button" data-go-tab="hem">Unit HEM</button><button type="button" data-go-tab="kurikulum">Unit Kurikulum</button><button type="button" data-go-tab="kokurikulum">Unit Kokurikulum</button><button type="button" data-go-tab="pendkhas">Pendidikan Khas</button>
     <span class="lbl">Ruang panitia</span>
-    <a class="pm" href="/matematik/">Panitia Matematik</a><a class="pr" href="/rbt/">Panitia RBT</a>
+    <a href="/matematik/">Panitia Matematik</a><a href="/rbt/">Panitia RBT</a>
    </div>
   </div>
  </div>
 </nav>
 
 <header class="hero" id="top">
+ <svg class="cloud" style="top:24px;animation-delay:-6s" width="150" height="52" viewBox="0 0 150 52" aria-hidden="true"><path d="M20 50h112a18 18 0 0 0 0-36 26 26 0 0 0-48-6 20 20 0 0 0-34 10A16 16 0 0 0 20 50z"/></svg>
+ <svg class="cloud" style="top:70px;animation-delay:-22s;animation-duration:52s" width="110" height="40" viewBox="0 0 150 52" aria-hidden="true"><path d="M20 50h112a18 18 0 0 0 0-36 26 26 0 0 0-48-6 20 20 0 0 0-34 10A16 16 0 0 0 20 50z"/></svg>
  <div class="wrap">
-  <div class="txt">
-   <span class="k">Sekolah Kebangsaan · Merlimau, Melaka</span>
-   <h1>SK Seri Mendapat</h1>
-   <div class="moto">Rajin Usaha</div>
-   <p>Sekolah rendah untuk murid Tahun 1 hingga Tahun 6 di Kampung Seri Mendapat. Semua berita, tarikh penting dan maklumat untuk ibu bapa ada di sini.</p>
-   <div class="row"><a class="btn y" href="#berita">Lihat pengumuman</a><a class="btn w" href="#panitia">Ruang Panitia</a><a class="btn o" href="#hubungi">Hubungi sekolah</a></div>
-   <div class="chips"><span>Kod sekolah MBA1027</span><span>PPD Jasin</span><span>Sesi 2027</span></div>
-  </div>
-  <svg viewBox="0 0 560 400" role="img" aria-label="Lukisan bangunan sekolah dengan bendera Malaysia">
-   <circle cx="470" cy="80" r="44" fill="#ffe14d"/>
-   <g fill="#ffffff" opacity=".18"><ellipse cx="120" cy="70" rx="60" ry="18"/><ellipse cx="330" cy="46" rx="48" ry="14"/></g>
-   <rect x="0" y="352" width="560" height="48" fill="#16a35a"/>
-   <rect x="0" y="352" width="560" height="8" fill="#13904f"/>
-   <g>
-    <rect x="96" y="150" width="360" height="202" fill="#fbfcf7"/>
-    <polygon points="80,152 276,96 472,152" fill="#16288a"/>
-    <rect x="80" y="148" width="392" height="10" fill="#e5352b"/>
-    <rect x="96" y="246" width="360" height="10" fill="#d5dbea"/>
-    <g fill="#1f3fbf">
-     <rect x="116" y="176" width="44" height="50" rx="4"/><rect x="176" y="176" width="44" height="50" rx="4"/><rect x="332" y="176" width="44" height="50" rx="4"/><rect x="392" y="176" width="44" height="50" rx="4"/>
-     <rect x="116" y="276" width="44" height="50" rx="4"/><rect x="176" y="276" width="44" height="50" rx="4"/><rect x="332" y="276" width="44" height="50" rx="4"/><rect x="392" y="276" width="44" height="50" rx="4"/>
-    </g>
-    <g fill="#a9bbf2"><rect x="120" y="180" width="16" height="20"/><rect x="180" y="180" width="16" height="20"/><rect x="336" y="180" width="16" height="20"/><rect x="396" y="180" width="16" height="20"/></g>
-    <rect x="240" y="270" width="72" height="82" rx="6" fill="#e5352b"/>
-    <rect x="274" y="270" width="4" height="82" fill="#b8281f"/>
-    <rect x="226" y="176" width="100" height="58" rx="8" fill="#ffe14d"/>
-    <text x="276" y="200" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#141b3d">SK SERI</text>
-    <text x="276" y="220" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#141b3d">MENDAPAT</text>
-   </g>
-   <g>
-    <rect x="40" y="120" width="5" height="232" fill="#d5dbea"/>
-    <g transform="translate(45 124)">
-     <rect width="74" height="46" fill="#ffffff"/>
-     <g fill="#e5352b"><rect y="0" width="74" height="3.3"/><rect y="6.6" width="74" height="3.3"/><rect y="13.2" width="74" height="3.3"/><rect y="19.8" width="74" height="3.3"/><rect y="26.4" width="74" height="3.3"/><rect y="33" width="74" height="3.3"/><rect y="39.6" width="74" height="3.3"/></g>
-     <rect width="37" height="26" fill="#16288a"/>
-     <circle cx="15" cy="13" r="8" fill="#ffe14d"/><circle cx="18" cy="13" r="7" fill="#16288a"/>
-     <polygon points="27,7 28.6,11.4 33,11.6 29.5,14.3 30.7,18.6 27,16 23.3,18.6 24.5,14.3 21,11.6 25.4,11.4" fill="#ffe14d"/>
-    </g>
-   </g>
-   <g>
-    <rect x="500" y="270" width="10" height="82" fill="#8a5a2b"/>
-    <circle cx="505" cy="262" r="34" fill="#16a35a"/><circle cx="486" cy="282" r="22" fill="#13904f"/><circle cx="526" cy="284" r="22" fill="#13904f"/>
-   </g>
-   <g fill="#141b3d">
-    <circle cx="206" cy="336" r="6"/><rect x="201" y="342" width="10" height="12" rx="3" fill="#1f3fbf"/>
-    <circle cx="350" cy="334" r="6"/><rect x="345" y="340" width="10" height="14" rx="3" fill="#e5352b"/>
-   </g>
-  </svg>
+  <div class="hi">Selamat datang ke</div>
+  <h1>Sekolah Kebangsaan Seri Mendapat</h1>
  </div>
+ <div class="stage" id="stage"><div class="crew" id="crew" aria-label="Barisan pentadbir"></div></div>
 </header>
 
-<div class="notice"><div class="wrap"><b>Pengumuman terkini</b><span id="notice-t"></span></div></div>
+<div class="tabbar" id="tabs">
+ <button type="button" class="arw" data-step="-1" aria-label="Unit sebelum">‹</button>
+ <div class="tabs" role="tablist" aria-label="Unit sekolah">
+  <button type="button" role="tab" data-tab="pendkhas">Pend. Khas</button>
+  <button type="button" role="tab" data-tab="hem">HEM</button>
+  <button type="button" role="tab" data-tab="utama" aria-selected="true">Utama</button>
+  <button type="button" role="tab" data-tab="kurikulum">Kurikulum</button>
+  <button type="button" role="tab" data-tab="kokurikulum">Kokurikulum</button>
+ </div>
+ <button type="button" class="arw" data-step="1" aria-label="Unit seterusnya">›</button>
+</div>
+
+<!-- ============ UTAMA ============ -->
+<main class="panel" data-panel="utama">
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <p class="mini">Ikuti SK Seri Mendapat</p>
+  <div class="soc" id="soc"></div>
+  <div class="notice"><b>Pengumuman terkini</b><span id="notice-t"></span></div>
+ </div>
+</section>
+
+<section class="band" id="tentang">
+ <div class="wrap">
+  <span class="kick">Latar belakang</span>
+  <h2 class="big">Di Merlimau,<br>Melaka<span class="dot">.</span></h2>
+  <p class="words" data-words>Sekolah Kebangsaan Seri Mendapat terletak di Kampung Seri Mendapat, Merlimau, dalam daerah Jasin. Dengan moto Rajin Usaha, sekolah ini mendidik murid Tahun 1 hingga Tahun 6 supaya berilmu, berakhlak dan gemilang dalam segala bidang.</p>
+  <figure class="photo reveal"><img src="/gambar/sejarah/6.jpg" alt="Bangunan SK Seri Mendapat" loading="lazy" width="900" height="624"><figcaption>SK Seri Mendapat hari ini</figcaption></figure>
+  <div class="count">
+   <div class="reveal"><b data-count="250">0</b><span>murid, termasuk prasekolah dan PPKI</span></div>
+   <div class="reveal"><b data-count="21">0</b><span>guru</span></div>
+   <div class="reveal"><b data-count="11">0</b><span>kelas, dari Prasekolah hingga 6 Ibnu Rusyd</span></div>
+   <div class="reveal"><b data-count="4">0</b><span>anggota kumpulan pelaksana (AKP)</span></div>
+  </div>
+  <p class="blank" style="font-size:13px;margin-top:10px">Data enrolmen 5 Mac 2026.</p>
+ </div>
+</section>
+
+<section class="hist" id="sejarah">
+ <div class="wrap">
+  <div class="grid2">
+   <div class="yr"><span class="kick">Sejarah sekolah</span><b id="hyr">Dulu</b><img id="himg" src="/gambar/sejarah/3.jpg" alt="" loading="lazy"></div>
+   <ol id="hlist">
+    <li data-yr="Dulu" data-img="/gambar/sejarah/3.jpg"><small>PERMULAAN <span class="eg">contoh</span></small><h3>Bangunan asal sekolah</h3><p>Gambar lama menunjukkan bangunan dengan papan nama Sek. Keb. Seri Mendapat. Tahun penubuhan dan kisah awal sekolah akan diisi oleh pihak sekolah.</p></li>
+    <li data-yr="Dulu" data-img="/gambar/sejarah/4.jpg"><small>BLOK LAMA <span class="eg">contoh</span></small><h3>Dataran dan tiang bendera</h3><p>Blok lama dengan tiga tiang bendera di hadapan, tempat perhimpunan pagi murid pada zaman itu.</p></li>
+    <li data-yr="Bina" data-img="/gambar/sejarah/1.jpg"><small>PEMBANGUNAN <span class="eg">contoh</span></small><h3>Bangunan baharu didirikan</h3><p>Bangunan sekolah baharu dibina untuk menampung bilangan murid. Tarikh sebenar pembinaan perlu disahkan.</p></li>
+    <li data-yr="2009" data-img="/gambar/sejarah/2.jpg"><small>2009</small><h3>219 murid dan 23 guru</h3><p>Pada tahun 2009, sekolah mempunyai 219 murid (121 lelaki dan 98 perempuan) serta 23 orang guru.</p></li>
+    <li data-yr="Kini" data-img="/gambar/sejarah/5.jpg"><small>HARI INI</small><h3>SKSM mahligai ilmu</h3><p>Pada Mac 2026, sekolah mempunyai 250 murid dalam 11 kelas termasuk Prasekolah dan PPKI, 21 guru dan 4 AKP, dengan laman panitia dalam talian dan Bengkel RBT untuk pembelajaran amali.</p></li>
+   </ol>
+  </div>
+  <p class="src">Gambar diambil daripada video lagu sekolah. Tarikh dan kisah sebenar akan diisi oleh pihak sekolah.</p>
+  <h3 style="color:#fff;margin-top:40px">Galeri dulu dan kini</h3>
+  <div class="dulu" id="dulu"></div>
+ </div>
+</section>
+
+<section class="band" id="lencana">
+ <div class="wrap" style="text-align:center">
+  <span class="kick">Lencana SKSM</span>
+  <h2>Setiap lambang ada maknanya<span class="dot">.</span></h2>
+  <p class="lead" style="margin:10px auto 0">Maksud di bawah ialah contoh dan akan disahkan oleh pihak sekolah <span class="eg">contoh</span></p>
+  <div class="lambang" style="text-align:left">
+   <div class="col">
+    <div class="it soft reveal"><b><i style="background:#f2c94c"></i>Bulan sabit dan bintang</b><span>Agama Islam sebagai agama Persekutuan dan asas pembentukan akhlak murid.</span></div>
+    <div class="it soft reveal"><b><i style="background:#d8432f"></i>Merah</b><span>Berani menghadapi cabaran dan sentiasa bersemangat.</span></div>
+    <div class="it soft reveal"><b><i style="background:#2f55b8"></i>Biru</b><span>Perpaduan dan keharmonian warga sekolah.</span></div>
+   </div>
+   <div class="core"><img src="/gambar/logo.png" alt="Lencana SK Seri Mendapat" loading="lazy"></div>
+   <div class="col">
+    <div class="it soft reveal"><b><i style="background:#fff"></i>Buku terbuka</b><span>Ilmu pengetahuan dan budaya suka membaca.</span></div>
+    <div class="it soft reveal"><b><i style="background:#3fa45b"></i>Gelang dan hijau</b><span>Sukan, kesihatan dan kecergasan murid.</span></div>
+    <div class="it soft reveal"><b><i style="background:#ffe98a"></i>Rajin Usaha</b><span>Moto sekolah: berusaha bersungguh-sungguh untuk berjaya.</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band motob" id="visi">
+ <div class="wrap">
+  <span class="kick">Moto sekolah</span>
+  <h2 class="big reveal">Rajin Usaha<span class="dot">.</span></h2>
+  <div class="vm2">
+   <div class="reveal"><small>Visi</small><p>Pendidikan Berkualiti, Insan Terdidik, Negara Sejahtera</p></div>
+   <div class="reveal"><small>Misi</small><p>Melestarikan Sistem Pendidikan Yang Berkualiti Untuk Membangunkan Potensi Individu Bagi Memenuhi Aspirasi Negara</p></div>
+  </div>
+  <div class="soft" style="margin-top:18px;padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+   <div class="ph" style="width:96px;height:96px;border-radius:50%;flex:none">Gambar</div>
+   <div style="flex:1;min-width:220px"><span class="kick">Guru Besar</span><b>Hajah Khairani binti Salim</b><p class="blank" style="margin:4px 0 0">Kata aluan ringkas Guru Besar akan diletakkan di sini.</p></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><span class="chip">Kod sekolah MBA1027</span><span class="chip">PPD Jasin</span><span class="chip">DUN Sungai Rambai</span><span class="chip">Parlimen Jasin</span></div>
+  </div>
+ </div>
+</section>
 
 <section class="band" id="berita">
  <div class="wrap">
-  <h2>Berita dan pengumuman</h2>
+  <span class="kick">Terkini</span>
+  <h2>Berita dan pengumuman<span class="dot">.</span></h2>
   <p class="lead">Perkara terbaharu di sekolah.</p>
   <div class="grid news" id="news"></div>
  </div>
@@ -244,129 +155,120 @@ footer a{color:#fff;font-weight:800}
 
 <section class="band" id="takwim" style="padding-top:0">
  <div class="wrap">
-  <h2>Takwim persekolahan 2027</h2>
-  <p class="lead">Biru ialah hari persekolahan, kuning ialah cuti. Sila semak juga takwim rasmi KPM.</p>
+  <span class="kick">Takwim</span>
+  <h2>Takwim persekolahan 2027<span class="dot">.</span></h2>
+  <p class="lead">Warna penuh ialah hari persekolahan, belang ialah cuti. Sila semak juga takwim rasmi KPM.</p>
   <div class="year" id="year"></div>
   <div class="months"><span>Jan</span><span>Feb</span><span>Mac</span><span>Apr</span><span>Mei</span><span>Jun</span><span>Jul</span><span>Ogo</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dis</span></div>
   <div class="cal">
-   <div class="card"><h3>Penggal dan cuti</h3><ul class="list" id="terms"></ul></div>
-   <div class="card"><h3>Acara akan datang</h3><ul class="list" id="events"></ul></div>
+   <div class="card soft"><h3>Penggal dan cuti</h3><ul class="list" id="terms"></ul></div>
+   <div class="card soft"><h3>Acara akan datang</h3><ul class="list" id="events"></ul></div>
   </div>
  </div>
 </section>
 
-<section class="band pbg" id="ibubapa">
+<section class="band" id="ibubapa" style="padding-top:0">
  <div class="wrap">
-  <h2>Ruang ibu bapa dan PIBG</h2>
-  <p class="lead">Semua yang ibu bapa perlu tahu, di satu tempat. Butiran bertanda contoh menunggu maklumat sebenar daripada pejabat sekolah.</p>
+  <span class="kick">Ibu bapa</span>
+  <h2>Ruang ibu bapa dan PIBG<span class="dot">.</span></h2>
+  <p class="lead">Semua yang ibu bapa perlu tahu, di satu tempat.</p>
   <div class="grid" id="pibg"></div>
-  <div class="faq" id="faq"></div>
+  <div class="faq" id="faq" style="margin-top:16px"></div>
  </div>
 </section>
 
-<section class="band" id="pencapaian">
+<section class="band" id="pencapaian" style="padding-top:0">
  <div class="wrap">
-  <h2>Pencapaian murid</h2>
-  <p class="lead">Galeri kejayaan murid SK Seri Mendapat. Setiap kad akan diisi dengan gambar, nama pertandingan, peringkat dan tahun.</p>
+  <span class="kick">Kebanggaan kita</span>
+  <h2>Pencapaian murid<span class="dot">.</span></h2>
+  <p class="lead">Galeri kejayaan murid SK Seri Mendapat.</p>
   <div class="grid wins" id="wins"></div>
  </div>
 </section>
 
-<section class="band" id="profil" style="padding-top:0">
+<section class="band" id="peta" style="padding-top:0">
  <div class="wrap">
-  <h2>Profil sekolah</h2>
-  <p class="lead">Kenali SK Seri Mendapat: visi, misi, sejarah dan pentadbir.</p>
-  <div class="prof">
-   <div class="card vm">
-    <h3>Moto</h3><p>Rajin Usaha</p>
-    <h3>Visi</h3><p>Pendidikan Berkualiti, Insan Terdidik, Negara Sejahtera</p>
-    <h3>Misi</h3><p>Melestarikan Sistem Pendidikan Yang Berkualiti Untuk Membangunkan Potensi Individu Bagi Memenuhi Aspirasi Negara</p>
-   </div>
-   <div class="card">
-    <h3>Guru Besar</h3>
-    <div class="gb" style="margin-top:12px"><div class="ph">Gambar Guru Besar</div><div><b class="blank" id="gb-name">Nama Guru Besar belum diisi</b><p class="blank" style="margin:4px 0 0">Kata aluan ringkas Guru Besar akan diletakkan di sini.</p></div></div>
-    <div class="facts">
-     <div><b>MBA1027</b><span>Kod sekolah</span></div>
-     <div><b>Tahun 1–6</b><span>Sekolah rendah</span></div>
-     <div><b>PPD Jasin</b><span>Daerah</span></div>
-    </div>
-   </div>
-   <div class="card">
-    <h3>Sejarah ringkas</h3>
-    <ul class="tl" style="margin-top:14px">
-     <li><b class="blank">Tahun ditubuhkan</b><span class="blank">Belum diisi: tahun dan kisah penubuhan sekolah.</span></li>
-     <li><b>2009</b>219 murid (121 lelaki, 98 perempuan) dan 23 guru.</li>
-     <li><b>Kini</b>Kira-kira 151 murid dan 21 guru <span class="eg">perlu disahkan</span></li>
-    </ul>
-   </div>
-   <div class="card">
-    <h3>Lencana dan lagu sekolah</h3>
-    <div class="gb" style="margin-top:12px"><img src="/gambar/logo.png" alt="Lencana SK Seri Mendapat" width="76" height="80" style="flex:none;object-fit:contain"><p class="blank" style="margin:0">Makna warna dan simbol pada lencana belum diisi.</p></div>
-    <p class="blank" style="margin-top:14px">Lirik dan rakaman lagu sekolah akan ditambah di sini.</p>
-   </div>
+  <span class="kick">Jelajah kampus</span>
+  <h2>Peta sekolah<span class="dot">.</span></h2>
+  <p class="lead">Halakan atau tekan bangunan untuk lihat bilik di setiap tingkat. Susun atur ini contoh <span class="eg">contoh</span></p>
+  <div class="mapsearch"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="cari" type="search" placeholder="Cari kelas atau bilik" autocomplete="off" aria-label="Cari kelas atau bilik"><div class="sugg" id="sugg"></div></div>
+  <div class="mapwrap">
+   <div class="map" id="map"><svg viewBox="0 0 600 380" role="img" aria-label="Peta sekolah"></svg></div>
+   <div class="blds soft" id="blds"></div>
   </div>
  </div>
 </section>
 
-<section class="band pnl" id="panitia">
+<section class="band" id="lagu" style="padding-top:0">
  <div class="wrap">
-  <h2>Ruang Panitia</h2>
-  <p class="lead">Program, takwim, galeri, OPR serta DSKP dan RPT setiap panitia ada dalam laman masing-masing. Tekan untuk masuk.</p>
+  <span class="kick">Lagu</span>
+  <h2>Lagu rasmi dan lagu kebangsaan<span class="dot">.</span></h2>
+  <div class="ltabs" role="tablist" id="ltabs"></div>
+  <div class="player" id="player"></div>
+  <div class="lirik" id="lirik"></div>
+ </div>
+</section>
+
+<section class="band" id="panitia" style="padding-top:0">
+ <div class="wrap">
+  <span class="kick">Ruang Panitia</span>
+  <h2>Setiap panitia, lamannya sendiri<span class="dot">.</span></h2>
+  <p class="lead">Program, takwim, galeri, OPR serta DSKP dan RPT ada dalam laman masing-masing.</p>
   <div class="grid">
-   <a class="pan m" href="/matematik/"><span class="sym" aria-hidden="true">π</span><span class="ptag">Panitia</span><h3>Matematik</h3><span class="br">MathSemenda</span><p>Klinik, cabaran mingguan, skuad pertandingan dan bahan mengajar Tahun 1 hingga 6.</p><span class="go">Masuk <span aria-hidden="true">→</span></span></a>
-   <a class="pan r" href="/rbt/"><span class="sym" aria-hidden="true">⚙</span><span class="ptag">Panitia</span><h3>Reka Bentuk dan Teknologi</h3><span class="br">RBT Semenda</span><p>Projek amali, Bengkel RBT, pinjaman alatan, kelab reka cipta dan hari pameran Tahun 4 hingga 6.</p><span class="go">Masuk <span aria-hidden="true">→</span></span></a>
-   <div class="soon"><div><h3 style="color:var(--ink)">Panitia lain</h3><p style="margin:6px 0 0">Bahasa Melayu, Bahasa Inggeris, Sains dan lain-lain akan ditambah di sini.</p></div></div>
+   <a class="pan m" href="/matematik/"><span class="sym" aria-hidden="true">π</span><h3>Matematik</h3><span class="br">MathSemenda</span><p>Klinik, cabaran mingguan, skuad pertandingan dan bahan mengajar Tahun 1 hingga 6.</p><span class="go">Masuk →</span></a>
+   <a class="pan r" href="/rbt/"><span class="sym" aria-hidden="true">⚙</span><h3>Reka Bentuk dan Teknologi</h3><span class="br">RBT Semenda</span><p>Projek amali, Bengkel RBT, pinjaman alatan dan hari pameran Tahun 4 hingga 6.</p><span class="go">Masuk →</span></a>
+   <div class="soon"><div><h3 style="color:var(--ink)">Panitia lain</h3><p style="margin:6px 0 0">Bahasa Melayu, Bahasa Inggeris, Sains dan lain-lain akan ditambah.</p></div></div>
   </div>
  </div>
 </section>
+</main>
 
-<section class="band" id="hubungi" style="padding-top:0">
+<!-- ============ RUANG GURU SETIAP UNIT ============ -->
+<section class="panel band" data-panel="hem" hidden><div class="wrap"><div class="lede"><div><span class="kick">Ruang guru · HEM</span><h2>Semua urusan HEM, satu tempat<span class="dot">.</span></h2></div><span class="who">Perlukan kod guru</span></div><div class="tools"></div><p class="blank" style="margin-top:18px;font-size:14px">Mod contoh: masukkan kod DEMO. Rekod disimpan dalam peranti ini sahaja.</p></div></section>
+<section class="panel band" data-panel="kurikulum" hidden><div class="wrap"><div class="lede"><div><span class="kick">Ruang guru · Kurikulum</span><h2>Semua urusan kurikulum, satu tempat<span class="dot">.</span></h2></div><span class="who">Sebahagian perlukan kod guru</span></div><div class="tools"></div><p class="blank" style="margin-top:18px;font-size:14px">Mod contoh: masukkan kod DEMO. Rekod disimpan dalam peranti ini sahaja.</p></div></section>
+<section class="panel band" data-panel="kokurikulum" hidden><div class="wrap"><div class="lede"><div><span class="kick">Ruang guru · Kokurikulum</span><h2>Semua urusan koko, satu tempat<span class="dot">.</span></h2></div><span class="who">Perlukan kod guru</span></div><div class="tools"></div><p class="blank" style="margin-top:18px;font-size:14px">Mod contoh: masukkan kod DEMO. Rekod disimpan dalam peranti ini sahaja.</p></div></section>
+<section class="panel band" data-panel="pendkhas" hidden><div class="wrap"><div class="lede"><div><span class="kick">Ruang guru · Pendidikan Khas</span><h2>Setiap murid, peluang yang sama<span class="dot">.</span></h2></div><span class="who">Perlukan kod guru</span></div><div class="tools"></div><p class="blank" style="margin-top:18px;font-size:14px">Mod contoh: masukkan kod DEMO. Rekod disimpan dalam peranti ini sahaja.</p></div></section>
+
+<section class="band" id="hubungi">
  <div class="wrap">
-  <h2>Hubungi kami</h2>
-  <p class="lead">Pejabat sekolah sedia membantu pada hari persekolahan.</p>
-  <div class="con">
-   <div class="card">
-    <dl>
-     <div><dt>Alamat</dt><dd>Sekolah Kebangsaan Seri Mendapat, Kampung Seri Mendapat, 77300 Merlimau, Melaka</dd></div>
-     <div><dt>Telefon dan faks</dt><dd><a href="tel:+6062633672">06-263 3672</a></dd></div>
-     <div><dt>E-mel</dt><dd>mba1027@moe.edu.my <span class="eg">perlu disahkan</span></dd></div>
-     <div><dt>Waktu pejabat</dt><dd id="office">Isnin hingga Jumaat, 7.30 pagi hingga 4.30 petang <span class="eg">contoh</span></dd></div>
-     <div><dt>Media sosial</dt><dd class="soc" id="soc"></dd></div>
-    </dl>
-   </div>
-   <div class="map">
-    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-     <path d="M-10 190 C80 160 140 210 220 170 S360 120 420 140" stroke="#ffffff" stroke-width="16" fill="none" opacity=".9"/>
-     <path d="M140 -10 C150 60 120 120 170 170 S200 260 190 280" stroke="#ffffff" stroke-width="10" fill="none" opacity=".9"/>
-     <path d="M-10 60 L420 40" stroke="#ffffff" stroke-width="6" fill="none" opacity=".7"/>
-     <g transform="translate(176 98)"><path d="M0 0c-14 0-24 10-24 23 0 17 24 39 24 39s24-22 24-39C24 10 14 0 0 0z" fill="#e5352b"/><circle cy="23" r="9" fill="#fff"/></g>
-    </svg>
-    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=SK+Seri+Mendapat+Merlimau+Melaka">Buka dalam Google Maps</a>
-   </div>
+  <span class="kick">Hubungi kami</span>
+  <h2>Jom datang, atau hubungi kami<span class="dot">.</span></h2>
+  <div class="con" style="margin-top:24px">
+   <a class="cc a" href="https://www.google.com/maps/search/?api=1&amp;query=SK+Seri+Mendapat+Merlimau+Melaka" style="text-decoration:none" rel="noopener"><span data-ic="pin"></span><small>Alamat</small><b>Kampung Seri Mendapat, 77300 Merlimau, Melaka</b><span class="btn">Buka Google Maps →</span></a>
+   <a class="cc t" href="tel:+6062633672" style="text-decoration:none"><span data-ic="phone"></span><small>Telefon</small><b>06-263 3672</b><span class="btn">Telefon sekarang →</span></a>
+   <a class="cc e" href="mailto:mba1027@moe.edu.my" style="text-decoration:none"><span data-ic="mail"></span><small>Emel rasmi</small><b>mba1027@moe.edu.my <span class="eg">perlu disahkan</span></b><span class="btn">Hantar emel →</span></a>
   </div>
+  <p class="mini">Ikuti kami</p>
+  <div class="socl" id="socl"></div>
  </div>
 </section>
 
 <footer>
  <div class="wrap">
-  <span>© 2027 Sekolah Kebangsaan Seri Mendapat · Merlimau, Melaka · Rajin Usaha</span>
-  <span><a href="/matematik/">Panitia Matematik</a> · <a href="/rbt/">Panitia RBT</a></span>
+  <span class="fl"><img src="/gambar/logo.png" alt="">Sekolah Kebangsaan Seri Mendapat</span>
+  <span>Merlimau, Melaka · Rajin Usaha · <a href="/matematik/">Panitia Matematik</a> · <a href="/rbt/">Panitia RBT</a></span>
  </div>
 </footer>
 
+<button type="button" class="totop" id="totop" aria-label="Kembali ke atas">↑</button>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Gambar"><button type="button" aria-label="Tutup">×</button><div><img alt=""><p></p></div></div>
+
+<div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h">
+ <div class="mbox"><span class="stk"></span><h3 id="gate-h">Alat guru</h3><p>Masukkan kod guru untuk teruskan. Dalam mod contoh, gunakan DEMO.</p>
+  <input id="gate-in" type="password" autocomplete="off" placeholder="Kod guru" aria-label="Kod guru">
+  <p class="msg err" id="gate-msg" aria-live="polite"></p>
+  <button type="button" class="btn" id="gate-ok">Masuk</button><br><button type="button" class="lnk" id="gate-back">Kembali</button></div>
+</div>
+
+<div class="app" id="app" aria-live="polite">
+ <div class="apph"><img src="/gambar/logo.png" alt=""><div><b>Alat</b><small></small></div><button type="button" id="app-close">‹ Kembali</button></div>
+ <div class="appb"></div>
+ <div class="savebar" id="savebar" hidden><small></small><button type="button" class="btn tc">Hantar</button></div>
+</div>
+
 <script>
-/* Menu atas: tekan untuk buka, atau lalukan kursor */
-{
- const m=document.getElementById("menu"),b=document.getElementById("menub");
- const set=o=>{m.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};
- b.addEventListener("click",e=>{e.stopPropagation();set(!m.classList.contains("open"))});
- m.querySelectorAll(".links a").forEach(a=>a.addEventListener("click",()=>set(false)));
- document.addEventListener("click",e=>{if(!m.contains(e.target))set(false)});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&m.classList.contains("open")){set(false);b.focus()}});
- if(matchMedia("(hover:hover)").matches)m.addEventListener("mouseleave",()=>set(false));
-}
-/* Tetapan laman. Isi sheetId dengan ID Google Sheet sekolah supaya guru boleh kemas kini tanpa kod.
-   Setiap tab Sheet mesti ada baris tajuk yang sama seperti jadual DEF di bawah. */
+/* Tetapan laman. Kandungan Berita, Takwim, Acara, IbuBapa, Soalan, Pencapaian dan Pautan datang dari Google Sheet sekolah (sheetId).
+   Setiap tab Sheet mesti ada baris tajuk yang sama seperti jadual DEF di bawah. Jika Sheet tidak dapat dibaca, DEF dipaparkan. */
 window.SEKOLAH={
  sheetId:"1buhMEkyJGBuSoybff3kj8Nzw36kKypOCnlDC5PmqJl4",
  DEF:{
@@ -390,36 +292,7 @@ window.SEKOLAH={
   Pautan:[["Nama","Pautan"],["Facebook",""],["TikTok",""],["YouTube",""]]
  }
 };
-{
-const D=JSON.parse(JSON.stringify(SEKOLAH.DEF));
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const href=u=>{u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return /^https:\/\//i.test(u)?esc(u):""};
-const img=u=>{u=String(u||"").trim();if(/^https:\/\//i.test(u))return esc(u);if(/^[\w\-\/.]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes(".."))return esc("/"+u.replace(/^\/+/,""));return""};
-const yes=v=>/^ya$/i.test(String(v||"").trim());
-const rows=t=>(D[t]||[]).slice(1).filter(r=>r&&r.some(c=>String(c??"").trim()));
-const eg=r=>yes(r)?'<span class="eg">contoh</span>':"";
-function render(){
- const B=rows("Berita");
- document.getElementById("notice-t").innerHTML=B.length?esc(B[B.length-1][2])+" "+eg(B[B.length-1][5])+' <a href="#berita">Baca</a>':"Tiada pengumuman baharu.";
- document.getElementById("news").innerHTML=B.slice().reverse().map(r=>`<article class="card"><span class="d">${esc(r[0])}</span><span class="tag" style="align-self:flex-start">${esc(r[1])}</span><h3>${esc(r[2])} ${eg(r[5])}</h3><p>${esc(r[3])}</p>${href(r[4])?`<a class="more" href="${href(r[4])}">Baca lanjut →</a>`:""}</article>`).join("");
- const T=rows("Takwim"),tot=T.reduce((a,r)=>a+(+r[3]||0),0)||365;
- document.getElementById("year").innerHTML=T.map(r=>{const c=/cuti/i.test(r[0]);return`<div class="${c?"c":"s"}" style="width:${(+r[3]||0)/tot*100}%" title="${esc(r[0])}: ${esc(r[1])} hingga ${esc(r[2])}">${c?"":esc(String(r[0]).replace(/Penggal\s*/i,"P"))}</div>`}).join("");
- document.getElementById("terms").innerHTML=T.map(r=>`<li><span class="dt">${esc(r[1])}</span><span>${esc(r[0])}<span class="sub">Hingga ${esc(r[2])} · ${esc(r[3])} hari</span></span></li>`).join("");
- document.getElementById("events").innerHTML=rows("Acara").map(r=>`<li><span class="dt">${esc(r[0])}</span><span>${esc(r[1])}<span class="sub">${esc(r[2])}</span></span></li>`).join("");
- document.getElementById("pibg").innerHTML=rows("IbuBapa").map(r=>`<div class="card"><div class="ic">${esc(r[0])}</div><h3>${esc(r[1])} ${eg(r[3])}</h3><ul>${String(r[2]||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
- document.getElementById("faq").innerHTML='<h3 style="margin-top:8px">Soalan lazim</h3>'+rows("Soalan").map(r=>`<details><summary>${esc(r[0])}</summary><p>${esc(r[1])}</p></details>`).join("");
- document.getElementById("wins").innerHTML=rows("Pencapaian").map(r=>{const g=img(r[0]);return`<div class="card">${g?`<img src="${g}" alt="${esc(r[1])}" style="aspect-ratio:4/3;object-fit:cover;width:100%">`:'<div class="ph">Gambar pencapaian</div>'}<div class="body"><h3 class="${g?"":"blank"}">${esc(r[1])}</h3><span class="${g?"":"blank"}">${esc(r[2])} · ${esc(r[3])}</span></div></div>`}).join("");
- const P=rows("Pautan"),live=P.filter(r=>href(r[1]));
- document.getElementById("soc").innerHTML=live.length?live.map(r=>`<a href="${href(r[1])}">${esc(r[0])}</a>`).join(""):P.map(r=>`<span class="blank">${esc(r[0])}</span>`).join("")+'<span class="eg" style="align-self:center">belum diisi</span>';
-}
-function csv(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!="\r")f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
-async function load(){
- const id=SEKOLAH.sheetId;if(!id)return;let got=0;
- await Promise.all(Object.keys(D).map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(t)}`,{cache:"no-store"});if(!r.ok)return;const x=await r.text();if(/^\s*</.test(x))return;const a=csv(x);if(a.length>1){D[t]=a;got++}}catch(e){}}));
- if(got)render();
-}
-render();load();
-}
 </script>
+<script src="/assets/sekolah.js?v=20261228e"></script>
 </body>
 </html>
