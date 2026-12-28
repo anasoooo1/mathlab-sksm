@@ -152,6 +152,22 @@ function kru(id){
  const n=t.kru.length,mid=Math.floor(n/2);
  el.innerHTML=t.kru.map((k,i)=>{const p=C.PIMPINAN[k]||{};return`<div class="p${i===mid?" lead":""}" style="animation-delay:${Math.abs(i-mid)*.08}s" tabindex="0">${orang(p)}<div class="tag"><b>${esc(p.pendek||p.nama||p.jawatan)}</b><span>${esc(p.nama?p.jawatan:"Nama akan diisi")}</span></div></div>`}).join("");
 }
+/* Barisan pentadbir: hanya kawasan orang (bukan ruang lutsinar gambar) boleh dihalakan atau ditekan */
+const ALFA={};
+function alfa(img){const k=img.currentSrc||img.src;if(ALFA[k]!==undefined)return ALFA[k];if(!img.complete||!img.naturalWidth)return null;
+ try{const w=Math.min(img.naturalWidth,260),h=Math.round(img.naturalHeight*w/img.naturalWidth),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);ALFA[k]={w,h,d:x.getImageData(0,0,w,h).data}}catch(e){ALFA[k]=false}return ALFA[k]}
+function kenaOrang(p,X,Y){const m=$("img,svg",p);if(!m)return false;const r=m.getBoundingClientRect();if(X<r.left||X>r.right||Y<r.top||Y>r.bottom)return false;
+ if(m.tagName!=="IMG")return true;const a=alfa(m);if(!a)return a===false;const px=Math.floor((X-r.left)/r.width*a.w),py=Math.floor((Y-r.top)/r.height*a.h);return a.d[(py*a.w+px)*4+3]>40}
+function crewInit(){const el=$("#crew");if(!el)return;
+ const zon=p=>p.classList.contains("lead")?3:(+getComputedStyle(p).zIndex||1);
+ const cari=(X,Y)=>{const ps=$$(".p",el).map((p,i)=>({p,i,z:zon(p)})).sort((a,b)=>b.z-a.z||b.i-a.i);for(const o of ps)if(kenaOrang(o.p,X,Y))return o.p;return null};
+ const set=p=>{$$(".p",el).forEach(x=>x.classList.toggle("on",x===p));el.classList.toggle("has-on",!!p);el.classList.toggle("ptr",!!p)};
+ el.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")set(cari(e.clientX,e.clientY))});
+ el.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")set(null)});
+ el.addEventListener("click",e=>{const p=cari(e.clientX,e.clientY);set(p&&!(p.classList.contains("on")&&e.pointerType!=="mouse"&&false)?p:null)});
+ document.addEventListener("click",e=>{if(!el.contains(e.target))set(null)});
+ el.addEventListener("focusin",e=>{const p=e.target.closest(".p");if(p)set(p)});el.addEventListener("focusout",()=>set(null));
+}
 function setTab(id,scroll){
  if(!C.TAB[id])id="utama";TAB=id;
  document.body.className=document.body.className.replace(/\bt-\S+/g,"").trim()+" t-"+id;
@@ -495,8 +511,9 @@ let io;function reveal(){if(!("IntersectionObserver" in window)){$$(".reveal").f
 /* ---------- Mula ---------- */
 function init(){
  $("#stage").insertAdjacentHTML("afterbegin",bangunan());
- $$(".tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab,1)));
- $$("[data-go-tab]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const g=b.dataset.goTab;setTab(g,g!=="utama");if(g==="utama")scrollTo({top:0,behavior:"smooth"})}));
+ $$(".tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+ $$("[data-go-tab]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const g=b.dataset.goTab;setTab(g);scrollTo({top:0,behavior:"smooth"})}));
+ crewInit();
  const h=location.hash.slice(1);setTab(C.TAB[h]?h:"utama");
  if(!C.TAB[h]&&h)setTimeout(()=>document.getElementById(h)?.scrollIntoView(),60);
  $$('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>{const id=a.getAttribute("href").slice(1);if(id&&!C.TAB[id]&&TAB!=="utama"&&$(`.panel[data-panel="utama"] #${CSS.escape(id)}`))setTab("utama")}));
@@ -513,7 +530,7 @@ function init(){
  addEventListener("popstate",()=>{if(app().classList.contains("on"))closeTool()});
  /* Anak panah tab, butang ke atas, ikon kad hubungi */
  const ids=$$(".tabs button").map(b=>b.dataset.tab);
- $$(".tabbar .arw").forEach(b=>b.onclick=()=>{const i=(ids.indexOf(TAB)+ +b.dataset.step+ids.length)%ids.length;setTab(ids[i]);$(`.tabs [data-tab="${ids[i]}"]`).scrollIntoView?.({block:"nearest",inline:"center"})});
+ $$(".tabbar .arw").forEach(b=>b.onclick=()=>{const i=(ids.indexOf(TAB)+ +b.dataset.step+ids.length)%ids.length;setTab(ids[i]);{const tb=$(".tabs"),bt=$(`.tabs [data-tab="${ids[i]}"]`);if(tb&&bt)tb.scrollTo?.({left:bt.offsetLeft-(tb.clientWidth-bt.offsetWidth)/2,behavior:"smooth"})}});
  const tt=$("#totop");tt.onclick=()=>scrollTo({top:0,behavior:"smooth"});addEventListener("scroll",()=>tt.classList.toggle("on",scrollY>700),{passive:true});
  $$("[data-ic]").forEach(e=>e.outerHTML=ic(e.dataset.ic));
  render();load();peta();lagu();perkataan();kira();sejarah();reveal();
