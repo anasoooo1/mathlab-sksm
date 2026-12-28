@@ -437,9 +437,11 @@ body.guruonly #panduan .btn{display:none}
  <rect x="108" y="438" width="94" height="74" rx="4"/><rect x="238" y="438" width="94" height="74" rx="4"/><rect x="868" y="438" width="94" height="74" rx="4"/><rect x="998" y="438" width="94" height="74" rx="4"/></g>
  <g font-family="Baloo 2,sans-serif" font-weight="800" font-size="40" fill="#16288a" text-anchor="middle"><text x="155" y="330">2+3</text><text x="285" y="330">½</text><text x="915" y="330">7×8</text><text x="1045" y="330">%</text><text x="155" y="490">π</text><text x="285" y="490">√9</text><text x="915" y="490">÷</text><text x="1045" y="490">∠</text></g>
  <rect x="420" y="410" width="360" height="190" fill="#e8b33a"/><rect x="470" y="440" width="120" height="160" rx="6" fill="#8a4b1f"/><rect x="610" y="440" width="120" height="160" rx="6" fill="#8a4b1f"/>
+ <g transform="translate(440,40)">
  <g stroke="#d7dbe8" stroke-width="5"><line x1="560" y1="70" x2="560" y2="214"/><line x1="600" y1="50" x2="600" y2="214"/><line x1="640" y1="70" x2="640" y2="214"/></g>
  <g><rect x="562" y="72" width="52" height="30" fill="#fff"/><g fill="#d62828"><rect x="562" y="72" width="52" height="4"/><rect x="562" y="80" width="52" height="4"/><rect x="562" y="88" width="52" height="4"/><rect x="562" y="96" width="52" height="4"/></g><rect x="562" y="72" width="26" height="16" fill="#0b2a8a"/><circle cx="572" cy="80" r="5" fill="#ffd500"/></g>
  <rect x="602" y="52" width="48" height="28" fill="#ffd500"/><rect x="602" y="66" width="48" height="14" fill="#fff"/><rect x="602" y="52" width="16" height="28" fill="#16288a" opacity=".85"/>
+ </g>
  <rect x="0" y="560" width="1200" height="40" fill="#cfd6e6"/>
 </svg>
    <div class="stagehd"><span>Panitia Matematik</span><b>SK Seri Mendapat</b></div>
@@ -620,7 +622,7 @@ body.guruonly #panduan .btn{display:none}
   <div class="phases rv">
    <div class="phase"><div class="pn">1</div><div><h3>Buka Ruang Guru</h3><p>Pergi ke skserimendapat.org/?guru dan simpan sebagai penanda buku di telefon atau komputer.</p></div></div>
    <div class="phase"><div class="pn">2</div><div><h3>Masukkan kod guru</h3><p>Setiap guru ada kod peribadi daripada Ketua Panitia. Kod diingat oleh pelayar, jadi cukup isi sekali.</p></div></div>
-   <div class="phase"><div class="pn">3</div><div><h3>Pilih tugasan</h3><p>Muat naik gambar, isi OPR, kongsi DSKP/RPT/bahan, tambah aktiviti takwim atau tukar gambar profil.</p></div></div>
+   <div class="phase"><div class="pn">3</div><div><h3>Pilih tugasan</h3><p>Muat naik gambar, isi OPR, kongsi DSKP/RPT/bahan, atau tambah aktiviti takwim.</p></div></div>
    <div class="phase"><div class="pn">4</div><div><h3>Semak dan hantar</h3><p>Hasil muncul di laman dalam seminit. Muat semula laman jika belum nampak.</p></div></div>
   </div>
   <h3 class="ph">Tip penting</h3>
@@ -729,7 +731,7 @@ function render(){
 const firstImg=id=>{const a=ACTS.find(x=>x.id===id);if(a&&a.img)return{src:a.img,cap:a.t};return photos.find(p=>p.act===id)};
 const drawCards=()=>{$("cards").innerHTML=ACTS.filter(p=>filt==="semua"||p.grp===filt).map((p,n)=>{const f=firstImg(p.id),cnt=photos.filter(x=>x.act===p.id).length;
  const cover=f?`<div class="cover"><img src="${esc(f.src)}" alt="${esc(f.cap||p.t)}" loading="lazy"></div><div class="pop"><img src="${esc(f.src)}" alt=""><p>${esc(f.cap||p.t)}</p></div>`:`<div class="cover none" style="--c:${COL[p.grp]||"#1f3fbf"}"><div>${esc(p.t)}<small>Gambar akan ditambah</small></div></div>`;
- return `<article class="card" style="animation-delay:${n*.07}s"><div class="top" tabindex="0">${cover}<span class="cnt">${cnt} gambar</span></div><div class="body"><span class="badge ${p.s}">${esc(p.sl)}</span><h3>${esc(p.t)}</h3><div class="meta">${esc(p.m)}</div><div class="who">Penyelaras: ${esc(p.w)}</div><p>${esc(p.d)}</p><div class="row" style="margin-top:auto">${p.id==="dashboard"?`<a class="btn ghost sm" href="#dashboard">Lihat fasa</a>`:""}<button class="btn ghost sm" data-go="${esc(p.id)}">Gambar &amp; catatan</button></div></div></article>`}).join("")};
+ return `<article class="card" style="animation-delay:${n*.07}s"><div class="top" tabindex="0">${cover}<span class="cnt">${cnt} gambar</span></div><div class="body"><span class="badge ${p.s}">${esc(p.sl)}</span><h3>${esc(p.t)}</h3><div class="meta">${esc(p.m)}</div><div class="who">Penyelaras: ${esc(p.w)}</div><p>${esc(p.d)}</p><div class="row" style="margin-top:auto">${p.id==="dashboard"?`<a class="btn ghost sm" href="#panduan">Lihat panduan</a>`:""}<button class="btn ghost sm" data-go="${esc(p.id)}">Gambar &amp; catatan</button></div></div></article>`}).join("")};
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));filt=b.dataset.f;drawCards()}));
 const acts=$("acts");
 const drawActs=()=>{acts.innerHTML=ALL.map(a=>`<button data-a="${esc(a.id)}" aria-pressed="${a.id===cur}">${esc(a.t)}</button>`).join("")};
