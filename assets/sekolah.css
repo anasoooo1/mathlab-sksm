@@ -537,3 +537,10 @@ footer a{color:#fff}
  .mg:hover>.mgh,.mg.open>.mgh{background:var(--tl)}
  .mg.open .mgh .chev,.mg:hover .mgh .chev{transform:translateX(-3px)}
 }
+
+/* Panitia Bahasa, PJK, Sejarah (29 Dis) */
+.pan.b{background:#1f8a4c}
+.pan.p{background:#e07a1f}
+.pan.s{background:#8a3b2a}
+.pan.mz{background:#7a3fb8}
+.pan.pi{background:#0f7a6a}
