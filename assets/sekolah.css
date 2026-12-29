@@ -512,3 +512,9 @@ footer a{color:#fff}
 /* kelas .tt (jadual) terkena butang TikTok: pulihkan saiz teks */
 .soc a.tt,.socl a.tt{font-size:inherit;width:auto;border-collapse:initial;border-spacing:0}
 @media (max-width:560px){.soc{gap:8px}.soc a,.soc a.tt{padding:12px 6px;font-size:14px}.soc a .h{font-size:11px}}
+
+/* Tanda "Dalam kemas kini" untuk bahagian yang belum ada maklumat sebenar (29 Dis) */
+@keyframes updspin{to{transform:rotate(360deg)}}
+.eg,.upd{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:2px 10px 2px 7px;border-radius:99px;font-size:12px;font-weight:800;line-height:1.5;letter-spacing:0;text-transform:none;vertical-align:middle;white-space:nowrap;color:#5a4300;border:1.5px solid #c99a00;background:repeating-linear-gradient(-45deg,#ffe066 0 8px,#ffd23f 8px 16px)}
+.eg::before,.upd::before{content:"\2699";display:inline-block;font-size:13px;animation:updspin 4s linear infinite}
+@media (prefers-reduced-motion:reduce){.eg::before,.upd::before{animation:none}}

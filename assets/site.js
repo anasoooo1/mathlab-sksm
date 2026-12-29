@@ -26,7 +26,7 @@ function render(){
  const sch=T("Nama sekolah")||"SK Seri Mendapat";
  $("sch-name").textContent=sch;$("sch-loc").textContent=T("Lokasi");
  {let mi=T("Misi").trim();if(!mi||(P.misiLama||[]).includes(mi))mi=P.misi||"";$("lead").textContent=`${P.brand} merupakan laman sesawang rasmi ${P.panitia} ${sch}, tempat murid, ibu bapa dan guru mengikuti program, takwim dan pencapaian panitia. ${mi}`.trim()}
- $("f-kp").textContent=T("Ketua Panitia")||"Akan dikemas kini";$("f-bilik").textContent=T("Bilik");$("f-sal").textContent=T("Saluran");$("f-bal").textContent=T("Balasan");
+ {const kp=T("Ketua Panitia");if(kp)$("f-kp").textContent=kp;else $("f-kp").innerHTML='<span class="upd">Dalam kemas kini</span>'}$("f-bilik").textContent=T("Bilik");$("f-sal").textContent=T("Saluran");$("f-bal").textContent=T("Balasan");
  $("samaran").hidden=T("Tunjuk label data samaran").trim().toUpperCase()==="TIDAK";
  $("tick").innerHTML=loop(tab("Topik").map(r=>g(r,"Topik")));
  const sp=tab("Penyokong").map(r=>g(r,"Nama")),h=Math.ceil(sp.length/2);$("m1").innerHTML=loop(sp.slice(0,h));$("m2").innerHTML=loop(sp.slice(h).length?sp.slice(h):sp);
@@ -51,7 +51,7 @@ function render(){
  if($("alatan"))drawAlatan();
  $("stats").innerHTML=tab("Statistik").map(s=>`<div class="stat"><div class="n">${esc(g(s,"Angka"))}</div>${esc(g(s,"Penerangan"))}</div>`).join("");
  $("yrs").innerHTML=tab("Sasaran").map(y=>{const b=(v,c,tc)=>v===""||isNaN(+v)?"":`<span><i style="width:${Math.max(0,Math.min(100,+v))}%;background:${c};color:${tc}">${esc(v)}%</i></span>`;return `<div class="yr"><b>Tahun ${esc(g(y,"Tahun"))}</b><div class="b">${b(g(y,"TOV %"),"#9fb2ec","#141b3d")}${b(g(y,"ETR %"),"#1f3fbf","#fff")}${b(g(y,"AR1 %"),"#ffe14d","#141b3d")}</div></div>`}).join("");
- $("links").innerHTML=tab("Pautan").map(l=>{const on=g(l,"Aktif").trim().toUpperCase()==="YA";let u=g(l,"Pautan").trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;const ok=on&&/^https:\/\//i.test(u);return ok?`${esc(g(l,"Nama"))}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(g(l,"Pautan").replace(/^https?:\/\//i,""))}</a>`:`${esc(g(l,"Nama"))}: <code>${esc(g(l,"Pautan"))}</code> <span style="opacity:.8">(belum aktif)</span>`}).join(" · ");
+ $("links").innerHTML=tab("Pautan").map(l=>{const on=g(l,"Aktif").trim().toUpperCase()==="YA";let u=g(l,"Pautan").trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;const ok=on&&/^https:\/\//i.test(u);return ok?`${esc(g(l,"Nama"))}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(g(l,"Pautan").replace(/^https?:\/\//i,""))}</a>`:`${esc(g(l,"Nama"))}: <code>${esc(g(l,"Pautan"))}</code> <span class="upd">Dalam kemas kini</span>`}).join(" · ");
  notes=Object.assign({},window.CATATAN||{});tab("Catatan").forEach(r=>{notes[g(r,"ID aktiviti").trim()]={tarikh:g(r,"Tarikh"),catatan:g(r,"Catatan atau laporan ringkas")||g(r,"Catatan")}});
  OPRS=tab("OPR").reverse();drawOprs();drawRes();
  const opts=ALL.map(a=>`<option value="${esc(a.id)}">${esc(a.t)}</option>`).join("");
@@ -126,7 +126,7 @@ function crewPlace(){const n=CREW.length,others=[];for(let k=1;k<n;k++)others.pu
  const c=CREW[crewOn];const row=TEAM.find(t=>g(t,"Nama").trim().toLowerCase()===c.n.toLowerCase());const tags=row?g(row,"Program diselaras").split(";").map(x=>x.trim()).filter(Boolean):[];
  const cap=$("crewcap");cap.replaceChildren(el("b",{textContent:c.full}));if(c.lead)cap.append(el("span",{textContent:"Ketua "+P.panitia}));
  if(tags.length){const tg=el("div",{className:"tags"});tags.forEach(x=>tg.append(el("span",{textContent:x})));cap.append(tg)}}
-function drawCrew(){if(!CREW.length){$("team-n").textContent="Guru";$("crewcap").replaceChildren(el("b",{textContent:"Senarai guru akan dikemas kini."}));return}if(!crewBuilt){const cw=$("crew"),tb=$("crewtabs");CREW.forEach((c,i)=>{const f=el("button",{type:"button",className:"fig"});f.dataset.i=i;f.setAttribute("aria-label","Cikgu "+c.full);
+function drawCrew(){if(!CREW.length){$("team-n").textContent="Guru";$("crewcap").innerHTML='<b>Senarai guru akan dikemas kini.</b> <span class="upd">Dalam kemas kini</span>';return}if(!crewBuilt){const cw=$("crew"),tb=$("crewtabs");CREW.forEach((c,i)=>{const f=el("button",{type:"button",className:"fig"});f.dataset.i=i;f.setAttribute("aria-label","Cikgu "+c.full);
   f.append(el("img",{src:"/gambar/pasukan/"+c.id+".webp",alt:"",loading:"lazy"}));if(c.lead)f.append(el("span",{className:"crown",textContent:"★ Ketua Panitia"}));f.onclick=()=>{crewOn=i;crewPlace()};cw.append(f);
   const b=el("button",{type:"button",textContent:c.n});b.dataset.i=i;b.onclick=()=>{crewOn=i;crewPlace()};tb.append(b)});
   addEventListener("resize",crewPlace);crewBuilt=true}
