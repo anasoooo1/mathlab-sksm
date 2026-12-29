@@ -141,16 +141,47 @@ function who_(kod) {
   return codes[k] || null;
 }
 
+// Semak kod guru dengan had cubaan. Selepas 8 kod salah untuk nama yang sama dalam 15 minit,
+// atau 40 kod salah keseluruhan, semakan disekat seketika. Ini menghalang orang meneka kod.
+const HAD_NAMA = 8, HAD_SEMUA = 40, TEMPOH_SEKAT = 900; // saat
+function semakKod_(kod) {
+  const k = String(kod || "").trim().toUpperCase().slice(0, 30);
+  const nama = "SALAH_" + (k.replace(/[^A-Z]/g, "") || "KOSONG");
+  const cache = CacheService.getScriptCache();
+  const nNama = +(cache.get(nama) || 0), nSemua = +(cache.get("SALAH_SEMUA") || 0);
+  if (nNama >= HAD_NAMA || nSemua >= HAD_SEMUA) return { error: "Terlalu banyak kod salah. Cuba lagi selepas 15 minit." };
+  const who = who_(k);
+  if (who) return { who: who };
+  cache.put(nama, String(nNama + 1), TEMPOH_SEKAT);
+  cache.put("SALAH_SEMUA", String(nSemua + 1), TEMPOH_SEKAT);
+  return { error: "Kod guru tidak sah." };
+}
+
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// Hanya tab ini yang dihantar kepada laman (dan sesiapa yang membuka pautan Web app).
+// Tab lain dalam Sheet, contohnya nota dalaman atau data murid, tidak akan keluar.
+const TAB_AWAM = ["Tetapan", "Pasukan", "Program", "Acara", "Takwim", "Sasaran", "Statistik", "Pautan",
+  "Galeri", "Catatan", "Penyokong", "Topik", "OPR", "Sumber", "Pencapaian",
+  "Tempahan", "Bertugas", "Alatan", "Pinjaman"];
+// Lajur yang tajuknya bermula dengan _ atau mengandungi "dalaman" tidak dihantar.
+// Baris Tetapan yang Perkaranya bermula dengan _ atau menyebut kunci/key/kata laluan juga disembunyikan.
+function lajurAwam_(h) { h = String(h).trim().toLowerCase(); return h && h.charAt(0) !== "_" && h.indexOf("dalaman") < 0; }
+function barisRahsia_(perkara) { const k = String(perkara).trim().toLowerCase(); return k.charAt(0) === "_" || /kunci|key|kata laluan|password|token|kod guru/.test(k); }
+
 function doGet() {
   const ss = SpreadsheetApp.getActive();
   const data = {};
-  ss.getSheets().forEach(function (sh) {
-    if (sh.getLastRow() < 1) return;
-    data[sh.getName()] = sh.getDataRange().getDisplayValues();
+  TAB_AWAM.forEach(function (name) {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 1) return;
+    let rows = sh.getDataRange().getDisplayValues();
+    const keep = rows[0].map(function (h, i) { return lajurAwam_(h) ? i : -1; }).filter(function (i) { return i >= 0; });
+    rows = rows.map(function (r) { return keep.map(function (i) { return r[i]; }); });
+    if (name === "Tetapan") rows = rows.filter(function (r, n) { return n === 0 || !barisRahsia_(r[0]); });
+    data[name] = rows;
   });
   return out_({ ok: true, data: data });
 }
@@ -299,7 +330,8 @@ function doPost(e) {
   let pre = null;
   try { pre = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "Permintaan tidak sah." }); }
   if (pre.action === "draf") {
-    if (!who_(pre.kod)) return out_({ ok: false, error: "Kod guru tidak sah." });
+    const sk = semakKod_(pre.kod);
+    if (!sk.who) return out_({ ok: false, error: sk.error });
     if (!t_(pre.opr && pre.opr.program)) return out_({ ok: false, error: "Isi nama program dahulu." });
     try { return out_(drafOpr_(pre.opr)); } catch (err) { return out_({ ok: false, error: "AI tidak dapat dihubungi. Cuba lagi." }); }
   }
@@ -308,8 +340,9 @@ function doPost(e) {
     lock.waitLock(20000);
     const b = pre;
     siapkanTab_();
-    const who = who_(b.kod);
-    if (!who) return out_({ ok: false, error: "Kod guru tidak sah." });
+    const sk = semakKod_(b.kod);
+    if (!sk.who) return out_({ ok: false, error: sk.error });
+    const who = sk.who;
     const now = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "d MMM yyyy, h:mm a");
 
     if (b.action === "gambar") {

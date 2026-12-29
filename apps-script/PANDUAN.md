@@ -23,3 +23,14 @@ Tanpa langkah ini, butang "Jana draf OPR dengan AI" masih mengisi draf asas dari
 4. **Deploy > Manage deployments >** ikon pensel **> Version: New version > Deploy**.
 
 Untuk menukar model, tambah property `GEMINI_MODEL` (lalai: `gemini-flash-latest`). Jangan masukkan nama murid dalam catatan, kerana catatan dihantar ke Google untuk dijana.
+
+## Kemas kini keselamatan (29 Dis 2026)
+- Web app kini hanya menghantar tab yang laman perlukan: Tetapan, Pasukan, Program, Acara, Takwim, Sasaran, Statistik, Pautan, Galeri, Catatan, Penyokong, Topik, OPR, Sumber, Pencapaian, Tempahan, Bertugas, Alatan dan Pinjaman. Tab lain dalam Sheet tidak lagi boleh dibaca melalui pautan Web app.
+- Lajur yang tajuknya bermula dengan `_` atau mengandungi perkataan "dalaman" tidak dihantar. Baris Tetapan yang bermula dengan `_` atau menyebut kunci, key, kata laluan atau token juga disembunyikan.
+- Selepas 8 kod salah untuk nama yang sama, atau 40 kod salah keseluruhan, dalam 15 minit, semakan kod disekat selama 15 minit.
+- Untuk memakai kod ini: tampal semula Code.gs, Simpan, kemudian Deploy > Manage deployments > pensel > Version: New version > Deploy. Pautan Web app kekal sama.
+- Jana kod guru baharu (menu 2) jika kod lama pernah dikongsi di tempat terbuka.
+
+## Paparan TV: tab tambahan dalam Sheet laman utama
+- Tab **Segera**: lajur Mesej, Aktif (YA atau TIDAK), Tamat (pilihan, contoh 29/12/2026 3.00 ptg). Mesej aktif muncul sebagai jalur merah di atas skrin TV dalam masa seminit.
+- Tab **Video**: lajur Tajuk, Pautan YouTube, Saat (pilihan, tempoh tayangan), Aktif. Jika tab ini tiada, TV memainkan beberapa video TV PSS Semenda yang ditetapkan dalam assets/tv.js.

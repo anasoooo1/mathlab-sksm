@@ -197,3 +197,26 @@ body:not(.run) .fsb{display:none}
 .gal{opacity:0;transition:opacity .8s .4s}.sl.on .gal{opacity:1}
 .vm .h,.sl .h{margin-bottom:1.6vh}
 .bars span{white-space:nowrap;height:auto}
+
+/* Pengumuman segera, waktu solat, video (29 Dis) */
+.segera{position:fixed;left:0;right:0;top:11vh;height:7vh;z-index:6;display:flex;align-items:center;gap:1.4vw;padding:0 3.2vw;background:linear-gradient(90deg,#c81e1e,#e5352b);box-shadow:0 1vh 3vh rgba(200,30,30,.45);animation:sgpulse 2s ease-in-out infinite}
+.segera[hidden]{display:none}
+.segera>b{flex:none;font-size:2.6vh;font-weight:800;letter-spacing:.08em;background:#fff;color:#c81e1e;padding:.6vh 1.2vw;border-radius:99px}
+.sg-w{flex:1;min-width:0;overflow:hidden}
+.sg-t{display:inline-flex;white-space:nowrap;animation:tick 30s linear infinite}
+.sg-t span{font-size:3.4vh;font-weight:800;color:#fff;padding-right:6vw}
+@keyframes sgpulse{50%{filter:brightness(1.12)}}
+body.ada-segera .stage{top:18vh}
+.sol{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vw;margin-top:4vh}
+.sol .card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 1vw;text-align:center}
+.sol .card span{font-size:2.6vh;font-weight:800;color:var(--soft,#b9c3e6);text-transform:uppercase;letter-spacing:.06em}
+.sol .card b{font-size:5.4vh;font-weight:800;margin-top:1vh;white-space:nowrap}
+.sol .card.sy{opacity:.7}
+.sol .card.now{background:var(--yel);color:var(--ink);border-color:var(--yel);transform:scale(1.06)}
+.sol .card.now span{color:var(--ink)}
+.status span.sol-chip{background:#16a35a;border-color:#16a35a;color:#fff}
+.vid{position:absolute;inset:0;padding:1.5vh 4.2vw 1vh;display:flex;flex-direction:column;gap:1.4vh}
+.vtop{display:flex;align-items:center;gap:1.6vw}
+.vtop b{font-size:3.4vh;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vfr{flex:1;min-height:0;border-radius:2vh;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 2vh 5vh rgba(0,0,0,.4)}
+.vfr iframe{width:100%;height:100%;border:0;display:block}
