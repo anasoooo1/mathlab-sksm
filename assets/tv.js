@@ -13,7 +13,9 @@ const Q=new URLSearchParams(location.search);
 const MASA=Math.max(6,Math.min(60,+Q.get("masa")||12))*1000;
 const SESI=2027;
 const UJI=Q.get("hari");
-const now=()=>{if(UJI&&/^\d{4}-\d{2}-\d{2}$/.test(UJI)){const d=new Date(),[y,m,dd]=UJI.split("-").map(Number);d.setFullYear(y,m-1,dd);return d}return new Date()};
+const KL=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+const klNow=()=>{try{const p={};KL.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return new Date(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)}catch(e){return new Date()}};
+const now=()=>{const d=klNow();if(UJI&&/^\d{4}-\d{2}-\d{2}$/.test(UJI)){const[y,m,dd]=UJI.split("-").map(Number);d.setFullYear(y,m-1,dd)}return d};
 const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const diffD=(a,b)=>Math.round((day0(a)-day0(b))/864e5);
@@ -47,10 +49,12 @@ async function api(url){if(!url)return null;try{const ac=new AbortController(),t
 
 const DATA={sk:{},mat:{},rbt:{},okSk:false,okMat:false,okRbt:false,at:null};
 let CFG={sk:null,mat:null,rbt:null};
+async function loadCfg(){
+ if(!CFG.sk||!CFG.mat||!CFG.rbt){const[a,b,c]=await Promise.all([CFG.sk||cfg("/","SEKOLAH"),CFG.mat||cfg("/matematik/","PANITIA"),CFG.rbt||cfg("/rbt/","PANITIA")]);CFG={sk:a,mat:b,rbt:c}}
+ if(CFG.sk&&!Object.keys(DATA.sk).length)DATA.sk=Object.assign({},CFG.sk.DEF||{});
+ for(const k of ["mat","rbt"])if(CFG[k]&&!Object.keys(DATA[k]).length)DATA[k]=Object.assign({},CFG[k].DEF||{})}
 async function loadAll(){
- if(!CFG.sk)CFG.sk=await cfg("/","SEKOLAH");
- if(!CFG.mat)CFG.mat=await cfg("/matematik/","PANITIA");
- if(!CFG.rbt)CFG.rbt=await cfg("/rbt/","PANITIA");
+ await loadCfg();
  const job=[];
  if(CFG.sk){const D=CFG.sk.DEF||{};job.push(gviz(CFG.sk.sheetId,Object.keys(D)).then(nd=>{DATA.sk=Object.assign({},D,nd);DATA.okSk=Object.keys(nd).length>0}))}
  for(const k of ["mat","rbt"]){const P=CFG[k];if(!P)continue;job.push((async()=>{const D=P.DEF||{};let d=await api(P.apiUrl);if(!d&&P.sheetId){const nd=await gviz(P.sheetId,Object.keys(D).concat(["Pencapaian","Galeri","Tempahan","Bertugas","Alatan","Pinjaman"]));if(Object.keys(nd).length)d=nd}
@@ -79,7 +83,7 @@ function acaraSemua(src){const out=[],t=day0(now());
  const seen=new Set();return out.sort((a,b)=>a.d-b.d).filter(e=>{const k=e.n.toLowerCase()+iso(e.d);if(seen.has(k))return false;seen.add(k);return true})}
 const ICON={pengumuman:"📢",kurikulum:"📘",pibg:"🤝",sukan:"🏅",kokurikulum:"🏅",hem:"🧒",cuti:"🌴",peperiksaan:"📝"};
 S.sambut=()=>{const t=now(),h=t.getHours(),sal=h<12?"Selamat pagi":h<14?"Selamat tengah hari":h<19?"Selamat petang":"Selamat malam";
- const ev=acaraSemua(M.src)[0],f=fasa(t);let fz="",fzk="";
+ const f=fasa(t),ev=acaraSemua(M.src).find(e=>!(f&&f.sebelum&&iso(e.d)===iso(f.sebelum.a)));let fz="",fzk="";
  if(f&&f.sebelum){fz=String(diffD(f.sebelum.a,t));fzk="hari lagi sesi "+SESI+" bermula ("+tgl(f.sebelum.a)+")"}
  else if(f&&!f.cuti){fz="Minggu "+(Math.floor(diffD(t,f.a)/7)+1);fzk=f.n}else if(f){fz="Cuti";fzk=f.n+(f.b?" hingga "+tgl(f.b):"")}
  const murid=Object.values(ENROL).reduce((a,b)=>a+b,0);
@@ -99,7 +103,7 @@ S.bengkel=()=>{if(!CFG.rbt)return[];const t=now(),d=hariSekolah(t),hariIni=iso(d
  const okImg=v=>/^https:\/\//i.test(v)?v:(/^[\w.\-\/ ]+$/.test(v)&&v&&!v.includes("..")?"/gambar/"+v.replace(/^gambar\//,""):"");
  const label=hariIni?"hari ini":(diffD(d,t)===1?"esok":"hari persekolahan seterusnya");
  return[{id:"bengkel",t:"Bengkel RBT",h:`<div class="st"><span class="kick"><i></i>Bengkel RBT · ${esc(label)}</span><h1 class="h">${hn}, ${d.getDate()} ${BULAN[d.getMonth()]}${hariIni?"":` <small>Bengkel ditutup hari ini. Ini jadual untuk ${esc(label)}.</small>`}</h1></div>
- <div class="bk st"><div class="card"><span class="kick" style="font-size:2vh"><i></i>Murid bertugas</span><div class="duty" style="margin-top:2.4vh">${tug.length?tug.map(r=>{const u=okImg(g(r,"Gambar")),nm=g(r,"Nama");return`<div class="stu"><div class="av">${u?`<img src="${esc(u)}" alt="">`:esc(nm.charAt(0).toUpperCase())}</div><b>${esc(nm)}</b><span>${esc(g(r,"Kelas"))}</span></div>`}).join(""):'<p class="empty">Belum ditetapkan untuk hari ini.</p>'}</div></div>
+ <div class="bk st"><div class="card"><span class="kick" style="font-size:2vh"><i></i>Murid bertugas</span><div class="duty" style="margin-top:2.4vh">${tug.length?tug.map(r=>{const u=okImg(g(r,"Gambar")),nm=g(r,"Nama");return`<div class="stu"><div class="av">${u?`<img src="${esc(u)}" alt="">`:esc(nm.charAt(0).toUpperCase())}</div><b>${esc(nm)}</b><span>${esc(g(r,"Kelas"))}</span></div>`}).join(""):'<p class="empty">Belum ditetapkan.</p>'}</div></div>
  <div class="slots">${SLOT.map(s=>{const b=bk.find(r=>g(r,"Slot")===s);return`<div class="slot${b?" busy":""}${hariIni&&inSlot(s)?" now":""}"><span class="tm">${esc(s)}</span>${b?`<span><b>Cikgu ${esc(g(b,"Guru"))}</b><small>${esc([g(b,"Kelas"),g(b,"Tujuan")].filter(Boolean).join(" · "))}</small></span><span class="chip">Ditempah</span>`:'<span class="free">Kosong</span><span></span>'}</div>`}).join("")}</div></div>`}]};
 S.pinjaman=()=>{const A=rows(DATA.rbt.Alatan).filter(r=>g(r,"Nama alatan")),P=rows(DATA.rbt.Pinjaman).filter(r=>g(r,"Alatan")&&!g(r,"Dipulangkan"));if(!A.length&&!P.length)return[];const t=day0(now());
  return[{id:"pinjaman",t:"Pinjaman alatan",h:`<div class="st"><span class="kick"><i></i>Bengkel RBT</span><h1 class="h">Alatan sedang dipinjam<small>${P.length?P.length+" pinjaman belum dipulangkan daripada "+A.length+" jenis alatan.":"Semua "+A.length+" jenis alatan ada di bengkel."}</small></h1></div>
@@ -130,10 +134,10 @@ S.galeri=()=>{const okImg=v=>/^https:\/\//i.test(v)?v:"";const L=[];
  L.sort((a,b)=>String(b.t).localeCompare(String(a.t)));let G=L.slice(0,6),tajuk="Galeri aktiviti terkini";
  if(!G.length){if(M.src)return[];G=FOTO_SEKOLAH.map(x=>({u:x[0],c:x[1],s:"SK Seri Mendapat"}));tajuk="Galeri sekolah"}
  const each=4500;
- return[{id:"galeri",t:"Galeri",dur:Math.max(MASA,G.length*each),h:`<div class="st"><span class="kick"><i></i>${tajuk}</span></div><div class="gal st" style="margin-top:2vh">${G.map((x,i)=>`<img src="${esc(x.u)}" alt="" data-c="${esc(x.c)}" data-s="${esc(x.s)}"${i?' loading="lazy"':""}>`).join("")}<div class="cap"></div></div>`,
+ return[{id:"galeri",t:"Galeri",dur:Math.max(MASA,G.length*each),h:`<div class="st"><span class="kick"><i></i>${tajuk}</span></div><div class="gal" style="margin-top:2vh">${G.map((x,i)=>`<img src="${esc(x.u)}" alt="" data-c="${esc(x.c)}" data-s="${esc(x.s)}"${i?' loading="lazy"':""}>`).join("")}<div class="cap"></div></div>`,
  on:el=>{const im=[...el.querySelectorAll(".gal img")],cap=el.querySelector(".cap");let i=0;const sh=()=>{im.forEach((x,k)=>x.classList.toggle("on",k===i));cap.innerHTML=esc(im[i].dataset.c)+"<span>"+esc(im[i].dataset.s)+"</span>";i=(i+1)%im.length};sh();el._gt=setInterval(sh,each)},
  off:el=>clearInterval(el._gt)}]};
-S.ikuti=()=>{const P=rows(DATA.sk.Pautan).filter(r=>/^https:\/\//.test(g(r,"Pautan")));const L=[["Laman sekolah","https://skserimendapat.org/"]].concat(P.map(r=>[g(r,"Nama"),g(r,"Pautan")]));
+S.ikuti=()=>{const live=rows(DATA.sk.Pautan),asal=rows((CFG.sk&&CFG.sk.DEF||{}).Pautan);const P=asal.map(a=>{const l=live.find(r=>g(r,"Nama").toLowerCase()===g(a,"Nama").toLowerCase());return{Nama:g(a,"Nama"),Pautan:l&&/^https:\/\//.test(g(l,"Pautan"))?g(l,"Pautan"):g(a,"Pautan")}}).filter(r=>/^https:\/\//.test(g(r,"Pautan")));const L=[["Laman sekolah","https://skserimendapat.org/"]].concat(P.map(r=>[g(r,"Nama"),g(r,"Pautan")]));
  const qr=u=>{try{const q=qrcode(0,"M");q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:1,scalable:true})}catch(e){return""}};
  return[{id:"ikuti",t:"Ikuti kami",h:`<div class="st"><span class="kick"><i></i>Ikuti SK Seri Mendapat</span><h1 class="h">Imbas dengan kamera telefon</h1></div><div class="qrs st">${L.slice(0,4).map(x=>`<div class="card">${qr(x[1])}<b>${esc(x[0])}</b><span>${esc(x[1].replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""))}</span></div>`).join("")}</div>`}]};
 
@@ -153,7 +157,7 @@ function tickerFill(){const t=now(),items=[];rows(DATA.sk.Berita).filter(r=>g(r,
  acaraSemua(M.src).slice(0,4).forEach(e=>items.push(e.n+" · "+(e.bulan?BULAN[e.d.getMonth()]:tgl(e.d)+" ("+lagi(diffD(e.d,t)).toLowerCase()+")")));
  if(CFG.rbt&&(M===MODES.semua||M===MODES.bengkel)){const d=hariSekolah(t),n=rows(DATA.rbt.Tempahan).filter(r=>{const p=pdate(g(r,"Tarikh"));return p&&iso(p.d)===iso(d)}).length;items.push("Bengkel RBT: "+n+" tempahan pada "+HARI[d.getDay()]+" "+tgl(d))}
  items.push("Rajin Usaha · SK Seri Mendapat, Merlimau, Melaka");
- const tk=$("#tick");tk.innerHTML=items.map(x=>`<span>${esc(x)}</span>`).join("");tk.style.animationDuration=Math.max(30,items.join("").length*0.22)+"s"}
+ const tk=$("#tick"),one=items.map(x=>`<span>${esc(x)}</span>`).join("");tk.innerHTML=one+one;tk.style.animationDuration=Math.max(30,items.join("").length*0.22)+"s"}
 function status(){const t=now(),f=fasa(t),el=$("#status"),c=[];if(f){if(f.sebelum)c.push(`<span>Cuti akhir tahun</span><span class="hot">Sekolah dibuka ${tgl(f.sebelum.a)}</span>`);else if(f.cuti)c.push(`<span class="hot">${esc(f.n)}</span>`);else c.push(`<span>${esc(f.n)}</span><span class="hot">Minggu ${Math.floor(diffD(t,f.a)/7)+1}</span>`)}el.innerHTML=c.join("")}
 function clock(){const t=now();$("#jam").textContent=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");$("#tarikh").textContent=HARI[t.getDay()]+", "+t.getDate()+" "+BULAN[t.getMonth()]+" "+t.getFullYear()}
 async function wake(){try{if("wakeLock" in navigator){const l=await navigator.wakeLock.request("screen");l.addEventListener("release",()=>{if(document.visibilityState==="visible")setTimeout(wake,2000)})}}catch(e){}}
@@ -161,13 +165,13 @@ function fs(){const d=document.documentElement;try{(d.requestFullscreen||d.webki
 async function start(key,full){M=MODES[key]||MODES.semua;try{localStorage.setItem("tv-papar",key)}catch(e){}
  const u=new URL(location.href);u.searchParams.set("papar",key);history.replaceState(null,"",u);
  $("#launch").hidden=true;document.body.classList.add("run");if(full)fs();wake();started=true;clearInterval(lt);
- if(!DATA.at)await first;LIST=build();tickerFill();status();show(0)}
+ await cfgReady;if(!DATA.at)await Promise.race([first,new Promise(r=>setTimeout(r,4000))]);LIST=build();tickerFill();status();show(0)}
 
 /* Pelancar */
 let lt=null;
 $("#lgrid").innerHTML=Object.entries(MODES).map(([k,m])=>`<button type="button" data-k="${k}"><i>${m.i}</i><b>${esc(m.n)}</b><span>${esc(m.d)}</span></button>`).join("");
 $("#lgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)start(b.dataset.k,true)});
-const first=loadAll();
+const cfgReady=loadCfg(),first=loadAll();
 const qk=Q.get("papar");
 if(qk&&MODES[qk]){start(qk,false)}else{let saved="";try{saved=localStorage.getItem("tv-papar")||""}catch(e){}const k=MODES[saved]?saved:"semua";let n=saved?10:30;
  const note=()=>$("#lnote").textContent=`"${MODES[k].n}" bermula sendiri dalam ${n} saat.`;note();lt=setInterval(()=>{n--;if(n<=0){clearInterval(lt);start(k,false)}else note()},1000)}
