@@ -505,3 +505,10 @@ footer a{color:#fff}
 
 .gbfoto{width:112px;height:112px;border-radius:50%;flex:none;overflow:hidden;background:var(--yel);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
 .gbfoto img{width:100%;height:100%;object-fit:cover;object-position:50% 4%;transform:scale(1.15);transform-origin:50% 0}
+/* semakan 29 Dis: teks pautan sosial panjang tidak keluar dari kad */
+.soc a>span{max-width:100%;min-width:0;text-align:center}
+.soc a .h,.socl small{overflow-wrap:anywhere;word-break:break-word}
+.socl a>span{min-width:0}
+/* kelas .tt (jadual) terkena butang TikTok: pulihkan saiz teks */
+.soc a.tt,.socl a.tt{font-size:inherit;width:auto;border-collapse:initial;border-spacing:0}
+@media (max-width:560px){.soc{gap:8px}.soc a,.soc a.tt{padding:12px 6px;font-size:14px}.soc a .h{font-size:11px}}
