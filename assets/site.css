@@ -422,3 +422,4 @@ body.guruonly nav .menu{display:none}
 .eg,.upd{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:2px 10px 2px 7px;border-radius:99px;font-size:12px;font-weight:800;line-height:1.5;letter-spacing:0;text-transform:none;vertical-align:middle;white-space:nowrap;color:#5a4300;border:1.5px solid #c99a00;background:repeating-linear-gradient(-45deg,#ffe066 0 8px,#ffd23f 8px 16px)}
 .eg::before,.upd::before{content:"\2699";display:inline-block;font-size:13px;animation:updspin 4s linear infinite}
 @media (prefers-reduced-motion:reduce){.eg::before,.upd::before{animation:none}}
+.eg,.upd{font-style:normal}
