@@ -184,7 +184,7 @@ let vidN=0;
 S.video=()=>{let L=VIDEO_ASAL.map(v=>({t:v[0],id:v[1],s:0}));if(DATA.video){const V=rows(DATA.video).filter(r=>!/^(tidak|no|x)$/i.test(g(r,"Aktif"))).map(r=>({t:g(r,"Tajuk"),id:ytId(g(r,"Pautan YouTube")||g(r,"Pautan")),s:+g(r,"Saat")||0})).filter(v=>v.id);if(V.length)L=V}
  if(!L.length)return[];const v=L[vidN%L.length];vidN++;const dur=Math.max(15,Math.min(900,v.s||+Q.get("video")||60))*1000;const bunyi=Q.get("bunyi")==="1"||window.__klik;
  return[{id:"video",t:"Video TV PSS",dur,h:`<div class="vid"><div class="vtop"><span class="kick"><i></i>TV PSS Semenda</span><b>${esc(v.t||"Video terkini")}</b></div><div class="vfr" data-id="${esc(v.id)}" data-b="${bunyi?1:0}"></div></div>`,
- on:el=>{const f=el.querySelector(".vfr");f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.dataset.id)}?autoplay=1&mute=${f.dataset.b==="1"?0:1}&controls=0&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(f.dataset.id)}" title="Video TV PSS" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`},
+ on:el=>{const f=el.querySelector(".vfr");f.innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(f.dataset.id)}?autoplay=1&mute=${f.dataset.b==="1"?0:1}&controls=0&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(f.dataset.id)}&origin=${encodeURIComponent(location.origin)}" title="Video TV PSS" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`},
  off:el=>{setTimeout(()=>{const f=el.querySelector(".vfr");if(f)f.innerHTML=""},900)}}]};
 
 /* ---------- Jalankan ---------- */
