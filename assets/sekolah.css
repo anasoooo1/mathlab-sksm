@@ -519,3 +519,4 @@ footer a{color:#fff}
 .eg::before,.upd::before{content:"\2699";display:inline-block;font-size:13px;animation:updspin 4s linear infinite}
 @media (prefers-reduced-motion:reduce){.eg::before,.upd::before{animation:none}}
 .eg,.upd{font-style:normal}
+.pan.tv{background:#141b3d}.pan.tv .sym{font-size:.8em}

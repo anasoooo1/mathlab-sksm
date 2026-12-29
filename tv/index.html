@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paparan TV · SK Seri Mendapat</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/gambar/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tv.css?v=20261229e">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="top">
+ <div class="brand"><img src="/gambar/logo.png" alt=""><div><b>SK Seri Mendapat</b><span>Paparan Info Sekolah</span></div></div>
+ <div class="status" id="status"></div>
+ <div class="clock"><b id="jam">--:--</b><span id="tarikh"></span></div>
+</header>
+
+<main class="stage" id="stage" aria-live="polite"></main>
+
+<footer class="bot">
+ <div class="prog"><i id="bar"></i></div>
+ <div class="botrow">
+  <div class="dots" id="dots"></div>
+  <div class="tick"><b>TERKINI</b><div class="tw"><div class="tt" id="tick"></div></div></div>
+  <div class="qrc"><div id="qrsite"></div><span>Imbas untuk<br>laman sekolah</span></div>
+ </div>
+</footer>
+
+<div class="launch" id="launch">
+ <div class="lbox">
+  <img src="/gambar/logo.png" alt="" class="llogo">
+  <h1>Paparan TV sekolah</h1>
+  <p>Pilih apa yang hendak dipaparkan di TV ini. Slaid bertukar sendiri dan maklumat dikemas kini dari laman setiap 5 minit.</p>
+  <div class="lgrid" id="lgrid"></div>
+  <p class="lnote" id="lnote"></p>
+  <a class="lback" href="/">← Kembali ke laman sekolah</a>
+ </div>
+</div>
+<button class="fsb" id="fsb" type="button">Skrin penuh</button>
+
+<script src="/assets/qrcode.js"></script>
+<script src="/assets/tv.js?v=20261229e"></script>
+</body>
+</html>
