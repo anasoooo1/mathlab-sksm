@@ -520,3 +520,20 @@ footer a{color:#fff}
 @media (prefers-reduced-motion:reduce){.eg::before,.upd::before{animation:none}}
 .eg,.upd{font-style:normal}
 .pan.tv{background:#141b3d}.pan.tv .sym{font-size:.8em}
+
+/* Menu ringkas: kumpulan kecil, senarai penuh timbul bila kursor lalu (29 Dis) */
+.links{width:215px}
+.mg{position:relative}
+.links .mgh{width:100%;justify-content:flex-start}
+.mgh .chev{margin-left:auto;font-size:18px;line-height:1;color:var(--soft);transition:transform .2s}
+.mgs{display:none;padding:2px 0 6px 14px}
+.mg.open .mgs{display:grid}
+.mg.open .mgh .chev{transform:rotate(-90deg)}
+.links .tvl{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:12px}
+@media(hover:hover) and (min-width:700px){
+ .mgs{display:grid;position:absolute;right:calc(100% + 12px);top:-12px;width:225px;padding:10px;border-radius:18px;background:var(--card);border:2.5px solid var(--ink);box-shadow:0 6px 0 var(--ink);opacity:0;visibility:hidden;transform:translateX(10px);transition:.18s;z-index:2}
+ .mgs::after{content:"";position:absolute;top:0;bottom:0;right:-16px;width:16px}
+ .mg:hover .mgs,.mg:focus-within .mgs,.mg.open .mgs{opacity:1;visibility:visible;transform:none}
+ .mg:hover>.mgh,.mg.open>.mgh{background:var(--tl)}
+ .mg.open .mgh .chev,.mg:hover .mgh .chev{transform:translateX(-3px)}
+}

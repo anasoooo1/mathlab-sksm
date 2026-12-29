@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/sekolah.css?v=20261229e">
+<link rel="stylesheet" href="/assets/sekolah.css?v=20261229f">
 </head>
 <body class="t-utama">
 <nav class="top">
@@ -32,13 +32,15 @@
   <div class="menu" id="menu">
    <button type="button" class="menub" id="menub" aria-expanded="false" aria-controls="menul" aria-label="Menu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span></button>
    <div class="links" id="menul">
-    <a href="#tentang">Tentang sekolah</a><a href="#sejarah">Sejarah</a><a href="#visi">Visi &amp; Misi</a><a href="#berita">Berita</a><a href="#takwim">Takwim</a><a href="#ibubapa">Ibu Bapa &amp; PIBG</a><a href="#peta">Peta sekolah</a><a href="#lagu">Lagu</a><a href="#hubungi">Hubungi</a>
-    <span class="lbl">Ruang guru</span>
-    <button type="button" data-go-tab="hem">Unit HEM</button><button type="button" data-go-tab="kurikulum">Unit Kurikulum</button><button type="button" data-go-tab="kokurikulum">Unit Kokurikulum</button><button type="button" data-go-tab="pendkhas">Pendidikan Khas</button>
-    <span class="lbl">Ruang panitia</span>
-    <a href="/matematik/">Panitia Matematik</a><a href="/rbt/">Panitia RBT</a>
-    <span class="lbl">Skrin sekolah</span>
-    <a href="/tv/" class="tvl">📺 Paparan TV</a>
+    <div class="mg"><button type="button" class="mgh" aria-expanded="false">Tentang sekolah<span class="chev" aria-hidden="true">‹</span></button>
+     <div class="mgs"><a href="#tentang">Tentang sekolah</a><a href="#sejarah">Sejarah</a><a href="#visi">Visi &amp; Misi</a><a href="#peta">Peta sekolah</a><a href="#lagu">Lagu</a></div></div>
+    <div class="mg"><button type="button" class="mgh" aria-expanded="false">Berita &amp; info<span class="chev" aria-hidden="true">‹</span></button>
+     <div class="mgs"><a href="#berita">Berita</a><a href="#takwim">Takwim</a><a href="#ibubapa">Ibu Bapa &amp; PIBG</a><a href="#hubungi">Hubungi</a></div></div>
+    <div class="mg"><button type="button" class="mgh" aria-expanded="false">Ruang guru<span class="chev" aria-hidden="true">‹</span></button>
+     <div class="mgs"><button type="button" data-go-tab="hem">Unit HEM</button><button type="button" data-go-tab="kurikulum">Unit Kurikulum</button><button type="button" data-go-tab="kokurikulum">Unit Kokurikulum</button><button type="button" data-go-tab="pendkhas">Pendidikan Khas</button></div></div>
+    <div class="mg"><button type="button" class="mgh" aria-expanded="false">Ruang panitia<span class="chev" aria-hidden="true">‹</span></button>
+     <div class="mgs"><a href="/matematik/">Panitia Matematik</a><a href="/rbt/">Panitia RBT</a></div></div>
+    <a href="/tv/" class="tvl">Paparan TV</a>
    </div>
   </div>
  </div>
@@ -297,6 +299,6 @@ window.SEKOLAH={
  }
 };
 </script>
-<script src="/assets/sekolah.js?v=20261229e"></script>
+<script src="/assets/sekolah.js?v=20261229f"></script>
 </body>
 </html>
