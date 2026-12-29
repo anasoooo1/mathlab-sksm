@@ -196,3 +196,4 @@ body:not(.run) .fsb{display:none}
 
 .gal{opacity:0;transition:opacity .8s .4s}.sl.on .gal{opacity:1}
 .vm .h,.sl .h{margin-bottom:1.6vh}
+.bars span{white-space:nowrap;height:auto}

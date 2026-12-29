@@ -120,8 +120,8 @@ S.pentadbir=()=>[{id:"pentadbir",t:"Pentadbir",h:`<div class="st"><span class="k
 S.visi=()=>[{id:"visi",t:"Visi & misi",h:`<div class="st"><span class="kick"><i></i>Moto sekolah</span><h1 class="h">Rajin Usaha.</h1></div><div class="vm st"><div class="card"><span>Visi</span><p>${VISI}</p></div><div class="card"><span>Misi</span><p>${MISI}</p></div><div class="gbx card"><img src="/gambar/pentadbir/gb.webp" alt=""><div><b>Hajah Khairani binti Salim</b><span>Guru Besar SK Seri Mendapat</span></div></div></div>`}];
 S.statistik=()=>{const v=Object.values(ENROL),mx=Math.max(...v),tot=v.reduce((a,b)=>a+b,0);
  return[{id:"statistik",t:"Statistik",h:`<div class="st"><span class="kick"><i></i>Warga sekolah</span><h1 class="h" style="margin-bottom:1vh">SK Seri Mendapat dalam angka</h1></div><div class="stats st">${[[tot,"murid, termasuk prasekolah dan PPKI"],[GURU,"guru"],[Object.keys(ENROL).length,"kelas"],[AKP,"anggota kumpulan pelaksana"]].map(x=>`<div class="card"><b data-n="${x[0]}">0</b><span>${x[1]}</span></div>`).join("")}</div>
- <div class="bars st">${Object.entries(ENROL).map(([k,n])=>`<div><b>${n}</b><i data-h="${n/mx*100}"></i><span>${esc(k)}</span></div>`).join("")}</div><p class="muted st" style="font-size:1.8vh;margin-top:1vh">Data enrolmen 5 Mac 2026.</p>`,
- on:el=>{el.querySelectorAll("[data-n]").forEach(b=>{const n=+b.dataset.n,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1600);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};setTimeout(()=>requestAnimationFrame(step),700)});el.querySelectorAll("[data-h]").forEach(i=>i.style.height=i.dataset.h+"%")},
+ <div class="bars st">${Object.entries(ENROL).map(([k,n])=>`<div><b>${n}</b><i data-h="${n/mx*78}"></i><span>${esc(k)}</span></div>`).join("")}</div><p class="muted st" style="font-size:1.8vh;margin-top:1vh">Data enrolmen 5 Mac 2026.</p>`,
+ on:el=>{el.querySelectorAll("[data-n]").forEach(b=>{const n=+b.dataset.n;let t0=null;const step=t=>{if(t0==null)t0=t;const k=Math.max(0,Math.min(1,(t-t0)/1600));b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};setTimeout(()=>requestAnimationFrame(step),700)});el.querySelectorAll("[data-h]").forEach(i=>i.style.height=i.dataset.h+"%")},
  off:el=>{el.querySelectorAll("[data-h]").forEach(i=>i.style.height=0)}}]};
 S.pencapaian=()=>{const L=[];
  if(!M.src)rows(DATA.sk.Pencapaian).forEach(r=>{const tj=g(r,"Tajuk");if(tj&&tj!=="Tajuk pencapaian")L.push({n:tj,p:g(r,"Peringkat"),s:"Sekolah",k:g(r,"Tahun")})});
@@ -165,7 +165,7 @@ function fs(){const d=document.documentElement;try{(d.requestFullscreen||d.webki
 async function start(key,full){M=MODES[key]||MODES.semua;try{localStorage.setItem("tv-papar",key)}catch(e){}
  const u=new URL(location.href);u.searchParams.set("papar",key);history.replaceState(null,"",u);
  $("#launch").hidden=true;document.body.classList.add("run");if(full)fs();wake();started=true;clearInterval(lt);
- await cfgReady;if(!DATA.at)await Promise.race([first,new Promise(r=>setTimeout(r,4000))]);LIST=build();tickerFill();status();show(0)}
+ await cfgReady;if(!DATA.at)await Promise.race([first,new Promise(r=>setTimeout(r,4000))]);LIST=build();tickerFill();status();const m0=LIST.findIndex(s=>s.id===Q.get("mula"));show(m0>0?m0:0)}
 
 /* Pelancar */
 let lt=null;
