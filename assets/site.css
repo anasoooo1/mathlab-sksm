@@ -493,6 +493,7 @@ body.ops-open{overflow:hidden}
 .a4{--fs:12.5px;--gh:1;width:794px;height:1123px;background:#fff;color:#1b2033;box-shadow:0 10px 40px rgba(20,27,61,.18);overflow:hidden;font-family:"Nunito Sans",system-ui,sans-serif;font-size:var(--fs);line-height:1.42;box-sizing:border-box}
 .a4 *{box-sizing:border-box}
 .a4 div,.a4 figure,.a4 img{margin:0;border-radius:0}
+.a4 .pg>*{flex-shrink:0}
 .a4 .pg{height:100%;padding:26px 30px 20px;display:flex;flex-direction:column;gap:calc(var(--fs)*.75)}
 .a4 .oh{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;background:var(--p);color:var(--t);border-radius:14px;padding:14px 18px;position:relative;overflow:hidden}
 .a4 .oh.two{grid-template-columns:auto 1fr auto}

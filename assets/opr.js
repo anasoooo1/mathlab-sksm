@@ -72,9 +72,10 @@ function draw(){const th=tema(),f=S.f;
  </div></div>`}
 
 /* Muatkan kandungan dalam satu halaman A4 dengan mengecilkan saiz tulisan jika perlu */
-function fit(a4){if(!a4)return true;const pg=a4.querySelector(".pg");let fs=12.5;a4.style.setProperty("--fs",fs+"px");a4.style.setProperty("--gh","1");
- for(let i=0;i<40&&pg.scrollHeight>a4.clientHeight+1;i++){fs-=0.25;if(fs<8.5){a4.style.setProperty("--gh",String(Math.max(.55,parseFloat(a4.style.getPropertyValue("--gh"))-.1)));fs=8.5}a4.style.setProperty("--fs",fs+"px")}
- return pg.scrollHeight<=a4.clientHeight+1}
+function fit(a4){if(!a4)return true;const pg=a4.querySelector(".pg");let fs=12.5,gh=1;const set=()=>{a4.style.setProperty("--fs",fs+"px");a4.style.setProperty("--gh",String(gh))};set();
+ const over=()=>pg.scrollHeight>a4.clientHeight+1;
+ for(let i=0;i<60&&over();i++){if(fs>11)fs-=.25;else if(gh>.5)gh=Math.round((gh-.05)*100)/100;else if(fs>8.5)fs-=.25;else break;set()}
+ return !over()}
 function scale(wrap){const sc=wrap.querySelector(".sc"),a4=wrap.querySelector(".a4");if(!sc||!a4)return;const w=wrap.clientWidth-28;const k=Math.min(1,w/794);sc.style.transform=`scale(${k})`;sc.style.width="794px";wrap.querySelector(".scw").style.height=(1123*k)+"px";wrap.querySelector(".scw").style.width=(794*k)+"px";const z=wrap.querySelector(".zm");if(z)z.textContent=Math.round(k*100)+"%"}
 
 /* ---------- Studio ---------- */
