@@ -95,7 +95,7 @@ $("mks").addEventListener("click",e=>{const b=e.target.closest(".mk");if(b){(tip
 /* OPR */
 function drawOprs(){const box=$("oprs");if(!OPRS.length){box.innerHTML=`<div class="empty" style="color:var(--soft);border-color:var(--line)">Belum ada OPR. Guru boleh mengisinya di Ruang Guru, dan laporan akan muncul di sini.</div>`;return}
  box.innerHTML=OPRS.map((o,i)=>{const im=okImg(g(o,"Gambar").split(";")[0]);return `<button class="oc" data-opr="${i}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:""}<div class="ob"><b>${esc(g(o,"Nama program"))}</b><span>${esc([g(o,"Tarikh"),g(o,"Tempat")].filter(Boolean).join(" · "))}</span><span>${esc(g(o,"Disediakan oleh"))}</span></div></button>`}).join("")}
-$("oprs").addEventListener("click",e=>{const b=e.target.closest("[data-opr]");if(b)openOpr(OPRS[+b.dataset.opr])});
+$("oprs").addEventListener("click",e=>{const b=e.target.closest("[data-opr]");if(!b)return;const o=OPRS[+b.dataset.opr];if(window.OPRStudio)window.OPRStudio.view(o);else openOpr(o)});
 function openOpr(o,opt){opt=opt||{};const body=$("oprbody");body.replaceChildren();const s=el("div",{className:"sheet"});if(opt.preview)s.append(el("p",{className:"draft",textContent:"Pratonton. OPR belum dihantar."}));
  const logo=document.querySelector(".school img");const sek=T("Nama sekolah")||"SK Seri Mendapat";
  const full=/^SK\s/i.test(sek)?"Sekolah Kebangsaan "+sek.replace(/^SK\s+/i,""):sek;
@@ -326,5 +326,6 @@ async function load(){
  await Promise.all(tabs.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(t)}`,{cache:"no-store"});if(!r.ok)return;const tx=await r.text();if(/^\s*</.test(tx))return;const a=csv(tx);if(a.length&&a[0].length>1||t==="Penyokong"||t==="Topik"){nd[t]=a;got++}}catch(e){}}));
  if(got){D=Object.assign({},DEF,nd);render();$("src").textContent="Kandungan dikemas kini dari Google Sheet panitia."}
 }
+window.SITE={T,acts:()=>ALL,load};
 load();
 }

@@ -25,7 +25,8 @@ function info_() {
 const TABS = {
   Galeri: ["ID aktiviti", "Gambar", "Kapsyen", "Dimuat naik oleh", "Tarikh"],
   OPR: ["ID", "Dihantar", "Nama program", "ID aktiviti", "Tarikh", "Masa", "Tempat", "Sasaran", "Peserta",
-        "Objektif", "Aktiviti", "Hasil", "Kekuatan", "Penambahbaikan", "Disediakan oleh", "Gambar"],
+        "Objektif", "Aktiviti", "Hasil", "Kekuatan", "Penambahbaikan", "Disediakan oleh", "Gambar",
+        "Hari", "Anjuran", "Kelemahan", "Rumusan", "Jawatan", "Tarikh penyediaan", "Kapsyen", "Tema", "Tetapan paparan"],
   Sumber: ["Kategori", "Tahun", "Tajuk", "Pautan", "Dimuat naik oleh", "Tarikh"],
   Acara: ["Tarikh", "Hari", "Acara", "ID aktiviti", "Masa", "Tempat", "Butiran"],
   Program: ["ID", "Kumpulan", "Simbol", "Nama program", "Jadual", "Penyelaras", "Penerangan", "Status", "Gambar"],
@@ -305,7 +306,7 @@ function drafOpr_(o) {
   const prompt = "Anda membantu guru " + info_().panitia + " sekolah rendah di Malaysia menulis Laporan Satu Muka Surat (OPR) dalam Bahasa Melayu yang formal dan ringkas.\n" +
     "Gunakan hanya maklumat di bawah. Jangan reka nama murid, nombor, markah atau peratus yang tidak diberi. Jika sesuatu tidak diketahui, tulis secara umum.\n\n" + info + "\n\n" +
     "Pulangkan JSON dengan kunci: objektif (2 hingga 3 objektif bernombor, setiap satu satu baris), aktiviti (3 hingga 5 ayat ringkasan pelaksanaan), " +
-    "hasil (2 hingga 3 ayat hasil atau impak), kekuatan (1 hingga 2 ayat), penambahbaikan (1 hingga 2 ayat cadangan).";
+    "hasil (2 hingga 3 ayat hasil atau impak), kekuatan (1 hingga 2 ayat), kelemahan (1 hingga 2 ayat), penambahbaikan (1 hingga 2 ayat cadangan), rumusan (1 hingga 2 ayat bermula 'Secara keseluruhannya').";
   const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method: "post", contentType: "application/json", muteHttpExceptions: true,
     headers: { "x-goog-api-key": key },
@@ -317,7 +318,7 @@ function drafOpr_(o) {
   let d = {};
   try { d = JSON.parse((txt && txt[0] && txt[0].text) || "{}"); } catch (err) { return { ok: false, error: "AI memulangkan draf yang tidak lengkap. Cuba lagi." }; }
   const pick = function (k, n) { const v = d[k]; return t_(Array.isArray(v) ? v.join("\n") : v, n); };
-  return { ok: true, draf: { objektif: pick("objektif", 1200), aktiviti: pick("aktiviti", 2000), hasil: pick("hasil", 1200), kekuatan: pick("kekuatan", 800), penambahbaikan: pick("penambahbaikan", 800) } };
+  return { ok: true, draf: { objektif: pick("objektif", 1200), aktiviti: pick("aktiviti", 2000), hasil: pick("hasil", 1200), kekuatan: pick("kekuatan", 800), kelemahan: pick("kelemahan", 800), penambahbaikan: pick("penambahbaikan", 800), rumusan: pick("rumusan", 800) } };
 }
 
 function ujiAI() {
@@ -372,10 +373,11 @@ function doPost(e) {
     if (b.action === "opr") {
       const o = b.opr || {};
       if (!t_(o.program)) throw new Error("Nama program diperlukan.");
-      const urls = (b.files || []).slice(0, 8).map(function (file) {
+      const caps = Array.isArray(o.caps) ? o.caps : [];
+      const urls = (b.files || []).slice(0, 8).map(function (file, i) {
         const f = save_(file, "gambar", IMG_TYPES, who);
         const u = imgUrl_(f);
-        append_("Galeri", { "ID aktiviti": t_(o.act, 40), "Gambar": u, "Kapsyen": t_(o.program, 120), "Dimuat naik oleh": who, "Tarikh": now });
+        append_("Galeri", { "ID aktiviti": t_(o.act, 40), "Gambar": u, "Kapsyen": t_(caps[i] || o.program, 120), "Dimuat naik oleh": who, "Tarikh": now });
         return u;
       });
       const id = "OPR-" + Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyMMdd-HHmmss");
@@ -384,7 +386,11 @@ function doPost(e) {
         "Tarikh": t_(o.tarikh, 60), "Masa": t_(o.masa, 60), "Tempat": t_(o.tempat, 120), "Sasaran": t_(o.sasaran, 200),
         "Peserta": t_(o.peserta, 60), "Objektif": t_(o.objektif, 1200), "Aktiviti": t_(o.aktiviti, 2000),
         "Hasil": t_(o.hasil, 1200), "Kekuatan": t_(o.kekuatan, 800), "Penambahbaikan": t_(o.penambahbaikan, 800),
-        "Disediakan oleh": "Cikgu " + who, "Gambar": urls.join(" ; ")
+        "Disediakan oleh": t_(o.nama, 120) || ("Cikgu " + who), "Gambar": urls.join(" ; "),
+        "Hari": t_(o.hari, 20), "Anjuran": t_(o.anjuran, 120), "Kelemahan": t_(o.kelemahan, 800), "Rumusan": t_(o.rumusan, 800),
+        "Jawatan": t_(o.jawatan, 80), "Tarikh penyediaan": t_(o.tsedia, 40),
+        "Kapsyen": caps.slice(0, 8).map(function (c) { return t_(c, 120).replace(/\|/g, "/"); }).join(" | "),
+        "Tema": t_(o.tema, 20), "Tetapan paparan": t_(o.tetapan, 400)
       });
       return out_({ ok: true, msg: "OPR siap.", id: id });
     }
