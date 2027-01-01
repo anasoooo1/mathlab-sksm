@@ -493,7 +493,7 @@ body.ops-open{overflow:hidden}
 .a4{--fs:12.5px;--gh:1;width:794px;height:1123px;background:#fff;color:#1b2033;box-shadow:0 10px 40px rgba(20,27,61,.18);overflow:hidden;font-family:"Nunito Sans",system-ui,sans-serif;font-size:var(--fs);line-height:1.42;box-sizing:border-box}
 .a4 *{box-sizing:border-box}
 .a4 div,.a4 figure,.a4 img{margin:0;border-radius:0}
-.a4 .pg{padding:26px 30px 20px;display:flex;flex-direction:column;gap:calc(var(--fs)*.75)}
+.a4 .pg{height:100%;padding:26px 30px 20px;display:flex;flex-direction:column;gap:calc(var(--fs)*.75)}
 .a4 .oh{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;background:var(--p);color:var(--t);border-radius:14px;padding:14px 18px;position:relative;overflow:hidden}
 .a4 .oh.two{grid-template-columns:auto 1fr auto}
 .a4 .oh::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:18px solid var(--a);opacity:.35}
@@ -530,7 +530,7 @@ body.ops-open{overflow:hidden}
 .a4 .sg{display:grid;gap:2px;font-size:.92em}
 .a4 .sg small{font-weight:800;color:var(--p)}
 .a4 .sg i{height:30px;border-bottom:1.5px dotted #1b2033}
-.a4 .sg b{font-weight:800}.a4 .sg span{color:#4a5275}
+.a4 .sg b{font-weight:800;min-height:1.2em}.a4 .sg span{color:#4a5275}
 .a4 .fm{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.75em;color:#fff;background:var(--p);border-radius:8px;padding:5px 10px}
 .a4 .fm span:last-child{color:var(--a);font-weight:800}
 .a4[data-tema="hitam"] .tj{color:#151515}

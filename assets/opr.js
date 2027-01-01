@@ -15,7 +15,7 @@ const TEMA=[
  {id:"rasmi",n:"Rasmi biru emas",d:"Biru tua dan emas. Sesuai untuk mesyuarat dan laporan pentadbiran.",p:"#16285f",a:"#c9a227",s:"#f3f5fb",t:"#ffffff"},
  {id:"krim",n:"Krim klasik",d:"Coklat lembut dan krim. Kemas dan tenang.",p:"#6b4f3a",a:"#b89060",s:"#faf6ef",t:"#ffffff"},
  {id:"moden",n:"Biru moden",d:"Biru cerah dan kelabu. Moden untuk program sekolah.",p:"#1f5fd6",a:"#0ea5e9",s:"#eef5ff",t:"#ffffff"},
- {id:"pastel",n:"Pastel ceria",d:"Merah jambu, kuning dan hijau pudina. Ceria untuk aktiviti murid.",p:"#b5567a",a:"#e9b949",s:"#fff5f8",t:"#ffffff"},
+ {id:"pastel",n:"Pastel ceria",d:"Merah jambu dan kuning lembut. Ceria untuk aktiviti murid.",p:"#b5567a",a:"#e9b949",s:"#fff5f8",t:"#ffffff"},
  {id:"hijau",n:"Hijau pendidikan",d:"Hijau hutan dan hijau lembut. Untuk program ilmu dan alam sekitar.",p:"#1d5b3a",a:"#5fb583",s:"#f1f8f3",t:"#ffffff"},
  {id:"hitam",n:"Hitam emas",d:"Hitam dan emas. Eksklusif untuk majlis rasmi dan program besar.",p:"#151515",a:"#d4af37",s:"#f7f5ef",t:"#ffffff"}];
 
@@ -57,8 +57,8 @@ function draw(){const th=tema(),f=S.f;
  const gal=showG?`<div class="ob galr"><div class="h4">${ic("galeri")}<span>Gambar aktiviti</span><em>${ph.length} gambar</em></div><div class="gg ${g==="satu"?"g-satu":"g"+g}" style="--r:${S.ratio}">${ph.map((p,i)=>`<figure class="${g==="satu"&&i===0?"bg1":""}"><img src="${esc(p.src)}" alt="" style="object-fit:${S.fit==="contain"?"contain":"cover"}">${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:""}</figure>`).join("")}</div></div>`:"";
  const l2=on("logo2")&&S.logo2;
  const hd=(on("logo")||on("sekolah")||l2)?`<div class="oh${l2?" two":""}">${on("logo")?`<img class="lg" src="${esc(logoSek())}" alt="">`:""}${on("sekolah")?`<div class="ot"><small>LAPORAN SATU MUKA SURAT (OPR)</small><b>${esc(val("sekolah"))}</b><span>${esc([val("kod")&&"KOD SEKOLAH: "+val("kod"),(P.panitia||"").toUpperCase()].filter(Boolean).join(" · "))}</span></div>`:'<div class="ot"><small>LAPORAN SATU MUKA SURAT (OPR)</small></div>'}${l2?`<img class="lg" src="${esc(S.logo2)}" alt="">`:""}</div>`:"";
- const sig=[];if(on("disediakan"))sig.push(`<div class="sg"><small>Disediakan oleh:</small><i></i><b>${esc(val("nama")||"................................................")}</b><span>${esc(val("jawatan"))}</span></div>`);
- if(on("disemak"))sig.push(`<div class="sg"><small>Disemak oleh:</small><i></i><b>${esc(kp()||"................................................")}</b><span>Ketua ${esc(P.panitia||"Panitia")}</span></div>`);
+ const sig=[];if(on("disediakan"))sig.push(`<div class="sg"><small>Disediakan oleh:</small><i></i><b>${esc(val("nama"))}</b><span>${esc(val("jawatan"))}</span></div>`);
+ if(on("disemak"))sig.push(`<div class="sg"><small>Disemak oleh:</small><i></i><b>${esc(kp())}</b><span>Ketua ${esc(P.panitia||"Panitia")}</span></div>`);
  return `<div class="a4" style="--p:${th.p};--a:${th.a};--s:${th.s};--t:${th.t}" data-tema="${th.id}"><div class="pg">
  ${hd}
  ${on("tajuk")&&val("program")?`<div class="tj">${esc(val("program").toUpperCase())}</div>`:""}
