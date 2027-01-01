@@ -448,14 +448,14 @@ body.ops-open{overflow:hidden}
 .ob-ed h3 span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#141b3d;color:#ffe14d;font-size:13px}
 .ob-ed .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ob-ed label{display:grid;gap:4px;font-size:12px;font-weight:800;color:#4a5275}
-.ob-ed label.full,.ob-ed .full{grid-column:1/-1}
+.ob-ed label.fw,.ob-ed .fw{grid-column:1/-1}
 .ob-ed input,.ob-ed select,.ob-ed textarea{font:600 14px/1.4 "Nunito Sans",sans-serif;color:#141b3d;border:1.5px solid #d3d8e8;border-radius:10px;padding:8px 10px;background:#fff;width:100%;box-sizing:border-box}
 .ob-ed textarea{resize:vertical}
 .ob-ed input:focus,.ob-ed select:focus,.ob-ed textarea:focus{outline:none;border-color:#1f3fbf;box-shadow:0 0 0 3px rgba(31,63,191,.15)}
 .ob-ed .nt{font-size:12.5px;color:#5a6285;margin:6px 0 0}
 .ob-ed .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ob-ed .aib{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ob-ed .aib small{font-size:12px;color:#5a6285;flex:1;min-width:160px}
-.ob-ed .tg{display:grid;gap:6px}
+.ob-ed .tgl{display:grid;gap:6px}
 .ob-ed .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:#f6f7fb;cursor:pointer;font-size:14px;color:#141b3d}
 .ob-ed .sw input{position:absolute;opacity:0;width:1px;height:1px}
 .ob-ed .sw i{width:40px;height:22px;border-radius:20px;background:#c9cfe2;position:relative;flex:none;transition:background .2s}
@@ -465,8 +465,8 @@ body.ops-open{overflow:hidden}
 .ob-ed .up{display:grid;gap:4px;justify-items:center;text-align:center;border:2px dashed #b7c0dc;border-radius:14px;padding:18px;cursor:pointer;margin:6px 0 12px;background:#f8f9fd}
 .ob-ed .up input{position:absolute;opacity:0;width:1px;height:1px}.ob-ed .up b{font-size:15px;color:#1f3fbf}.ob-ed .up span{font-weight:600}
 .ob-ed .up:focus-within{border-color:#1f3fbf}
-.ob-ed .cd.ph{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:10px}
-.ob-ed .cd.ph img{width:96px;height:72px;object-fit:cover;border-radius:10px}
+.ob-ed .cd.phc{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:10px}
+.ob-ed .cd.phc img{width:96px;height:72px;object-fit:cover;border-radius:10px}
 .ob-ed .tms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ob-ed .tm{display:grid;gap:6px;text-align:left;background:#fff;border:2px solid #dde2ef;border-radius:14px;padding:12px;font-weight:400}
 .ob-ed .tm b{font-size:14px}.ob-ed .tm small{font-size:12px;color:#5a6285;line-height:1.35}
@@ -492,6 +492,7 @@ body.ops-open{overflow:hidden}
 /* Halaman A4 */
 .a4{--fs:12.5px;--gh:1;width:794px;height:1123px;background:#fff;color:#1b2033;box-shadow:0 10px 40px rgba(20,27,61,.18);overflow:hidden;font-family:"Nunito Sans",system-ui,sans-serif;font-size:var(--fs);line-height:1.42;box-sizing:border-box}
 .a4 *{box-sizing:border-box}
+.a4 div,.a4 figure,.a4 img{margin:0;border-radius:0}
 .a4 .pg{padding:26px 30px 20px;display:flex;flex-direction:column;gap:calc(var(--fs)*.75)}
 .a4 .oh{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;background:var(--p);color:var(--t);border-radius:14px;padding:14px 18px;position:relative;overflow:hidden}
 .a4 .oh.two{grid-template-columns:auto 1fr auto}
@@ -510,19 +511,19 @@ body.ops-open{overflow:hidden}
 .a4 .ic b{display:block;font-size:.95em;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
 .a4 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .a4 .ob{border:1.5px solid color-mix(in srgb,var(--p) 18%,#fff);border-radius:12px;padding:9px 11px;background:#fff;min-width:0}
-.a4 .ob h4{margin:0 0 5px;display:flex;align-items:center;gap:6px;font-size:.82em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--p)}
-.a4 .ob h4 svg{width:15px;height:15px;color:var(--a);flex:none}
-.a4 .ob h4 em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;opacity:.6}
+.a4 .ob .h4{margin:0 0 5px;display:flex;align-items:center;gap:6px;font-size:.82em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--p)}
+.a4 .ob .h4 svg{width:15px;height:15px;color:var(--a);flex:none}
+.a4 .ob .h4 em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;opacity:.6}
 .a4 .tx{white-space:pre-wrap;overflow-wrap:anywhere}
-.a4 .gal{background:var(--s);border-color:transparent}
+.a4 .galr{background:var(--s);border-color:transparent}
 .a4 .gg{display:grid;gap:6px}
 .a4 .gg.g1{grid-template-columns:1fr}.a4 .gg.g2{grid-template-columns:repeat(2,1fr)}.a4 .gg.g3{grid-template-columns:repeat(3,1fr)}
-.a4 .gg.g-satu{grid-template-columns:repeat(3,1fr)}.a4 .gg.g-satu .big{grid-column:span 2;grid-row:span 2}
+.a4 .gg.g-satu{grid-template-columns:repeat(3,1fr)}.a4 .gg.g-satu .bg1{grid-column:span 2;grid-row:span 2}
 .a4 .gg figure{margin:0;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
 .a4 .gg img{width:100%;aspect-ratio:var(--r);display:block;background:#e9ecf4;max-height:calc(300px*var(--gh))}
 .a4 .gg.g1 img{max-height:calc(330px*var(--gh))}
-.a4 .gg .big img{flex:1;aspect-ratio:auto;max-height:none;min-height:0;height:100%}
-.a4 .gg.g-satu .big{min-height:0}
+.a4 .gg .bg1 img{flex:1;aspect-ratio:auto;max-height:none;min-height:0;height:100%}
+.a4 .gg.g-satu .bg1{min-height:0}
 .a4 .gg figcaption{font-size:.78em;font-weight:700;padding:4px 7px;color:#3b4262;line-height:1.25}
 .a4 .of{margin-top:auto;display:grid;gap:8px;padding-top:6px}
 .a4 .sgs{display:grid;grid-template-columns:1fr 1fr;gap:26px}
