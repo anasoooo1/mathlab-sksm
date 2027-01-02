@@ -761,3 +761,4 @@ footer .harta:hover .hk-syiling{animation-duration:1.4s}
 .pd-siap{margin:10px 0 0;font-weight:700}.pd-kecil{margin:6px 0 0;font-size:13px;color:var(--soft)}
 @media(max-width:760px){.pd-minggu{grid-template-columns:1fr 1fr}.pd-rbs,.pd-hd,.pd-wa{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.pd-pn,.pd-hl,.pd-cur{animation:none}}
+footer .fcp{font-size:14px;color:#b9ae9f}
