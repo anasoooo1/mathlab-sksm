@@ -9,8 +9,8 @@ const hariIni=()=>{const h=q.get("hari");if(/^\d{4}-\d{2}-\d{2}$/.test(h||"")){c
  const n=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kuala_Lumpur",weekday:"short"}).format(new Date());return["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(n)};
 const W={ungu:"#7b3fb5",pink:"#e85aa8",merah:"#d8432f",kuning:"#f2c230",biru:"#2f55b8",putih:"#ffffff",navy:"#1f2a4d"};
 const sw=a=>a.map(c=>`<i class="pd-sw" style="background:${W[c]}" title="${c}"></i>`).join("");
-/* Jadual pakaian 2027 belum disahkan (jadual 24 Ogos 2026 sudah diganti). Isi PAKAIAN dengan jadual baharu, kemudian tukar PAKAIAN_SAH kepada true. */
-const PAKAIAN_SAH=false;
+/* Jadual pakaian semasa (disahkan oleh cikgu Anas, 3 Jan 2027). Tukar PAKAIAN_SAH kepada false untuk sembunyikan jadual jika ia berubah. */
+const PAKAIAN_SAH=true;
 const PAKAIAN=[
  {h:1,t:"Uniform sekolah",s:"Pakaian seragam sekolah lengkap.",w:["putih","navy"]},
  {h:2,t:"Baju PJ",s:"Warna ungu atau pink.",w:["ungu","pink"]},
@@ -21,7 +21,7 @@ const T_P=["pakaian","👕","Pakaian ikut hari"],T_R=[["rambut","✂️","Peratu
 const TAB=PAKAIAN_SAH?[T_P,...T_R]:[...T_R,T_P];
 let tab=TAB[0][0],langkah=0;
 function pakaian(){
- if(!PAKAIAN_SAH)return `<div class="pd-kini"><span class="pd-lbl">Sesi 2027</span><b>Jadual pakaian ikut hari</b><span class="eg">Dalam kemas kini</span></div><p style="margin:12px 0 0">Jadual pakaian murid bagi sesi 2027 akan dipaparkan di sini sebaik sahaja dimaklumkan oleh pihak sekolah.</p><ul class="pd-nota"><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`;
+ if(!PAKAIAN_SAH)return `<div class="pd-kini"><span class="pd-lbl">Sesi 2027</span><b>Jadual pakaian ikut hari</b><span class="eg">Dalam kemas kini</span></div><p style="margin:12px 0 0">Jadual pakaian murid bagi sesi 2027 akan dipaparkan di sini sebaik sahaja dimaklumkan oleh pihak sekolah.</p><ul class="pd-nota"><li>Semua murid dibenarkan memakai pakaian sukan sepanjang tempoh jadual ini berkuat kuasa.</li><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`;
  const d=hariIni(),sasar=d>=1&&d<=5?d:1,label=d>=1&&d<=5?"Hari ini · "+HN[d]:"Isnin depan";
  const p=PAKAIAN.find(x=>x.h===sasar);
  return `<div class="pd-kini"><span class="pd-lbl">${label}</span><b>${esc(p.t)}</b><span class="pd-sws">${sw(p.w)}</span></div>
