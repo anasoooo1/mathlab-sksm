@@ -656,6 +656,7 @@ function postSekolah_(b) {
       });
       return { ok: true, msg: "OPR siap.", id: id };
     }
+    if (b.action === "pbd") return pbd_(b, who);
     if (b.action === "saya") {
       // Papan peribadi: hanya kod milik Muhammad Anas bin Nazmi. Guru lain tidak dapat apa-apa.
       if (!pemilikPapan_(who)) throw new Error("Halaman ini peribadi.");
@@ -858,4 +859,114 @@ function tarikhKeKalendar() {
     n++;
   });
   tunjuk_(n + " tarikh penting dimasukkan ke Google Calendar anda. Tarikh yang sudah ada tidak ditambah semula.");
+}
+
+
+/* ---------- Perkembangan Murid (PBD) untuk guru ----------
+   Setiap guru yang ada kod sekolah mendapat satu fail JSON sendiri dalam folder peribadi
+   di Drive pemilik skrip. Folder dan fail TIDAK dikongsi dengan sesiapa, dan tiada data murid
+   masuk ke Sheet awam atau laman. Gambar projek juga disimpan peribadi dan hanya dihantar
+   semula kepada guru yang memuat naiknya, melalui kod gurunya. */
+const NAMA_FOLDER_PBD = "SKSM Perkembangan Murid 2027 (sulit, jangan kongsi)";
+const PBD_BAHAGIAN_SENARAI = ["tp", "tugasan", "projek", "catatan"];
+const PBD_BAHAGIAN_GANTI = ["kelas", "subjek", "akhir"];
+function folderPbd_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("PBD_FOLDER");
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const it = DriveApp.getFoldersByName(NAMA_FOLDER_PBD);
+  const f = it.hasNext() ? it.next() : DriveApp.createFolder(NAMA_FOLDER_PBD);
+  f.setDescription("Rekod perkembangan murid guru SK Seri Mendapat. Sulit: jangan kongsi folder ini.");
+  props.setProperty("PBD_FOLDER", f.getId());
+  return f;
+}
+function namaFailPbd_(who) { return "PBD " + String(who).replace(/[^\w '.-]+/g, "_").slice(0, 60) + ".json"; }
+function failPbd_(who) {
+  const folder = folderPbd_(), nama = namaFailPbd_(who);
+  const it = folder.getFilesByName(nama);
+  return it.hasNext() ? it.next() : folder.createFile(nama, "{}", "application/json");
+}
+function folderGambarPbd_(who) {
+  const induk = folderPbd_(), nama = "Gambar " + String(who).replace(/[^\w '.-]+/g, "_").slice(0, 60);
+  const it = induk.getFoldersByName(nama);
+  return it.hasNext() ? it.next() : induk.createFolder(nama);
+}
+function bacaPbd_(who) {
+  try { return JSON.parse(failPbd_(who).getBlob().getDataAsString("UTF-8") || "{}"); } catch (e) { return {}; }
+}
+// Bersihkan nilai secara rekursif: hanya teks, nombor, boolean, senarai dan objek kecil.
+function bersihPbd_(v, d) {
+  d = d || 0;
+  if (d > 6) return null;
+  if (v == null) return null;
+  if (typeof v === "string") return t_(v, 2000);
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v === "boolean") return v;
+  if (Array.isArray(v)) return v.slice(0, 400).map(function (x) { return bersihPbd_(x, d + 1); });
+  if (typeof v === "object") {
+    const o = {};
+    Object.keys(v).slice(0, 400).forEach(function (k) { o[t_(k, 160)] = bersihPbd_(v[k], d + 1); });
+    return o;
+  }
+  return null;
+}
+function pbd_(b, who) {
+  const op = String(b.op || "muat");
+  if (op === "muat") return { ok: true, who: who, data: bacaPbd_(who) };
+  if (op === "gambar") {
+    // Hantar semula gambar projek milik guru ini sahaja (semak folder induk fail).
+    const folderId = folderGambarPbd_(who).getId();
+    const out = {};
+    (Array.isArray(b.ids) ? b.ids : []).slice(0, 6).forEach(function (id) {
+      id = String(id || "");
+      if (!/^[\w-]{10,80}$/.test(id)) return;
+      try {
+        const f = DriveApp.getFileById(id);
+        let milik = false; const ps = f.getParents();
+        while (ps.hasNext()) if (ps.next().getId() === folderId) milik = true;
+        if (!milik) return;
+        const blob = f.getBlob();
+        out[id] = "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes());
+      } catch (e) {}
+    });
+    return { ok: true, gambar: out };
+  }
+  if (op !== "simpan") throw new Error("Tindakan Perkembangan Murid tidak dikenali.");
+  const bahagian = String(b.bahagian || "");
+  if (PBD_BAHAGIAN_SENARAI.indexOf(bahagian) < 0 && PBD_BAHAGIAN_GANTI.indexOf(bahagian) < 0) throw new Error("Bahagian tidak dikenali.");
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const f = failPbd_(who), data = bacaPbd_(who);
+    if (PBD_BAHAGIAN_GANTI.indexOf(bahagian) >= 0) {
+      data[bahagian] = bersihPbd_(b.nilai || {});
+    } else {
+      const item = bersihPbd_(b.nilai || {});
+      if (!item || typeof item !== "object" || !/^[\w-]{4,40}$/.test(String(item.id || ""))) throw new Error("Rekod tidak sah.");
+      const senarai = Array.isArray(data[bahagian]) ? data[bahagian] : [];
+      const lama = senarai.filter(function (x) { return x && x.id === item.id; })[0];
+      if (bahagian === "projek") {
+        // Gambar baharu (base64, sudah dikecilkan di peranti) disimpan peribadi dalam Drive.
+        const simpan = (lama && Array.isArray(lama.gambar) ? lama.gambar : []).filter(function (id) { return (item.gambarKekal || []).indexOf(id) >= 0; });
+        (Array.isArray(b.files) ? b.files : []).slice(0, Math.max(0, 6 - simpan.length)).forEach(function (file) {
+          const type = String(file && file.type || "").toLowerCase();
+          if (["image/jpeg", "image/png", "image/webp"].indexOf(type) < 0) return;
+          if (String(file.data || "").length > 3 * 1024 * 1024) throw new Error("Gambar terlalu besar.");
+          const blob = Utilities.newBlob(Utilities.base64Decode(file.data), type, "projek-" + item.id + "-" + simpan.length + ".jpg");
+          const g = folderGambarPbd_(who).createFile(blob);
+          g.setDescription("Gambar projek murid. Sulit.");
+          simpan.push(g.getId());
+        });
+        // Gambar yang dibuang oleh guru dialih ke tong sampah Drive pemilik.
+        if (lama && Array.isArray(lama.gambar)) lama.gambar.forEach(function (id) { if (simpan.indexOf(id) < 0) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} } });
+        item.gambar = simpan; delete item.gambarKekal;
+      }
+      const baki = senarai.filter(function (x) { return x && x.id !== item.id; });
+      if (!item.padam) baki.push(item);
+      else if (bahagian === "projek" && lama && Array.isArray(lama.gambar)) lama.gambar.forEach(function (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} });
+      data[bahagian] = baki;
+    }
+    data.dikemaskini = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd HH:mm");
+    f.setContent(JSON.stringify(data));
+    return { ok: true, msg: "Disimpan.", data: data };
+  } finally { lock.releaseLock(); }
 }
