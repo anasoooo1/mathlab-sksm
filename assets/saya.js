@@ -154,7 +154,7 @@ function statTab(id){
  const T=P.tugas||[];
  if(id==="hari"){const n=document.querySelectorAll("#kelas li:not(.empty)").length;return n?n+" kelas":"Tiada kelas"}
  if(id==="fokus"){const n=fokusList().length;return n?n+" perkara dekat":"Tiada yang mendesak"}
- if(id==="rujukan"){const R=P.rujukan;return R?R.j.length+" jawatan":"Belum ada"}
+ if(id==="rujukan"){const R=P.rujukan;return R?R.j.length+" jawatan":"Perlu kemas kini skrip"}
  if(id==="rph")return J?"Ikut jadual dan RPT":"Perlu jadual";
  if(id==="pbd")return "TP, tugasan, projek";
  if(id==="tahun"){const kj=T.filter(x=>!rehat(x));return kj.filter(x=>siap(x.id)).length+"/"+kj.length+" siap"}
@@ -227,7 +227,7 @@ function ingatBuka(code){let a=baruDibuka().filter(x=>x!==code);a.unshift(code);
 function cipF(code,F){const f=F[code];if(!f||!okId(f[1]))return"";return `<a class="fc" data-f="${esc(code)}" href="${urlF(f[1])}" target="_blank" rel="noopener">📁 ${esc(f[0])}</a>`}
 function rujukan(){
  const R=P.rujukan,box=$("#rujukan");
- if(!R||!R.j){box.innerHTML='<p class="empty">Senarai rujukan belum dimuatkan.</p>';$("#rj-tapis").innerHTML="";return}
+ if(!R||!R.j){box.innerHTML='<p class="empty">Senarai rujukan sudah disediakan dalam Drive peribadi cikgu. Ia akan muncul di sini selepas Code.gs terbaharu ditampal dalam Sheet sekolah dan versi baharu di-deploy (Deploy, Manage deployments, edit, New version).</p>';$("#rj-tapis").innerHTML="";return}
  const F=R.f||{};
  $("#rj-sub").textContent="Daripada folder kongsi "+(R.nama||"")+", disusun ikut "+R.j.length+" jawatan cikgu.";
  $("#rj-tapis").innerHTML=["",...Object.keys(KW)].map(k=>`<button type="button" data-rk="${esc(k)}" aria-pressed="${RJ_K===k}">${k||"Semua"}</button>`).join("");

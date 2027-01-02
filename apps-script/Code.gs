@@ -123,6 +123,8 @@ const NAMA_JADUAL_GURU = "SKSM jadual guru 2027 (sulit, jangan kongsi).json";
 // Papan peribadi Cikgu Anas (/saya/). Kandungan dalam fail peribadi di Drive, hanya untuk kod pemiliknya.
 const FAIL_PAPAN_SAYA = "1BLmrxgaOe2O75vt03TdAkqAIqdKT7JbY";
 const NAMA_PAPAN_SAYA = "SKSM papan peribadi Anas 2027 (peribadi, jangan kongsi).json";
+const FAIL_RUJUKAN_SAYA = "1MoCxvVXie7s9O9B4s60RaMau32ZiBd7S";
+const NAMA_RUJUKAN_SAYA = "SKSM rujukan jawatan Anas 2027 (peribadi, jangan kongsi).json";
 function pemilikPapan_(who) { const n = String(who || "").toUpperCase(); return n.indexOf("ANAS") >= 0 && n.indexOf("NAZMI") >= 0; }
 function failNama_(id, nama) {
   let f = null;
@@ -678,7 +680,9 @@ function postSekolah_(b) {
       let jadual = null;
       const fj = failNama_(FAIL_JADUAL_GURU, NAMA_JADUAL_GURU);
       if (fj) { try { (JSON.parse(fj.getBlob().getDataAsString("UTF-8")).guru || []).forEach(function (g) { if (pemilikPapan_(g.n)) jadual = g; }); } catch (e) {} }
-      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")), jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}"), peringatan: peringatanHidup_() };
+      const dataPapan = JSON.parse(f.getBlob().getDataAsString("UTF-8"));
+      try { const fr = failNama_(FAIL_RUJUKAN_SAYA, NAMA_RUJUKAN_SAYA); if (fr) { const r = JSON.parse(fr.getBlob().getDataAsString("UTF-8")); if (r && r.rujukan) dataPapan.rujukan = r.rujukan; } } catch (e) {}
+      return { ok: true, who: who, data: dataPapan, jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}"), peringatan: peringatanHidup_() };
     }
     if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
     if (b.action === "jadualGuru") {
