@@ -1,6 +1,7 @@
 /* Perkembangan Murid (/pbd/) : ruang guru */
 :root{--bg:#f1f7fc;--card:#fff;--ink:#1f1d2b;--soft:#6b6f80;--line:#e2e8f0;--pk:#c2306a;--pk2:#fbe4ee;--rad:18px;
  --tp1:#b3261e;--tp2:#b5561c;--tp3:#8a6a00;--tp4:#1f7a3d;--tp5:#1f4fa8;--tp6:#6d3aa8;--td:#5f6368}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:110px}
 h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
