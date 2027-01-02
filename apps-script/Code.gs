@@ -1016,10 +1016,11 @@ const SUSUN_DRIVE = {
     "1w51JVIpcran4OAZ3hLU57ETZAuUWNQEax7vi4UtpGQQ"]
 };
 function susunDrive() {
-  const ui = SpreadsheetApp.getUi();
+  // Boleh dijalankan dari menu Sheet atau terus dari editor Apps Script (pilih susunDrive, tekan Run).
+  const papar = function (m) { Logger.log(m); try { SpreadsheetApp.getUi().alert(m); } catch (e) {} };
   let induk = null;
   try { induk = DriveApp.getFolderById(DRIVE_INDUK); } catch (e) {}
-  if (!induk) { ui.alert("Folder \"SKSM Laman Sekolah 2027\" tidak dijumpai dalam Drive."); return; }
+  if (!induk) { papar("Folder \"SKSM Laman Sekolah 2027\" tidak dijumpai dalam Drive."); return; }
   let pindah = 0, sudah = 0, gagal = 0;
   Object.keys(SUSUN_DRIVE).forEach(function (k) {
     const tuju = subDrive_(k);
@@ -1036,6 +1037,6 @@ function susunDrive() {
       } catch (e) { gagal++; }
     });
   });
-  ui.alert("Drive disusun.\n\nDipindahkan: " + pindah + "\nSudah di tempatnya: " + sudah + (gagal ? "\nTidak dapat dipindah: " + gagal : "") +
+  papar("Drive disusun.\n\nDipindahkan: " + pindah + "\nSudah di tempatnya: " + sudah + (gagal ? "\nTidak dapat dipindah: " + gagal : "") +
     "\n\nSemua fail laman kini dalam folder \"SKSM Laman Sekolah 2027\". Pautan dan perkongsian tidak berubah.");
 }
