@@ -704,5 +704,5 @@ footer .harta:hover .hk-syiling{animation-duration:1.4s}
 .bld .kbj{animation:kibar 1.5s ease-in-out infinite;will-change:transform}
 .bld .kbl{fill:#000;opacity:0;animation:kibarLorek 1.5s ease-in-out infinite;pointer-events:none}
 @keyframes kibar{0%,100%{transform:translateY(calc(var(--a) * -1.6px))}50%{transform:translateY(calc(var(--a) * 1.6px))}}
-@keyframes kibarLorek{0%,100%{opacity:0}25%{opacity:.16}75%{opacity:0}}
+@keyframes kibarLorek{0%,100%{opacity:0}25%{opacity:.1}75%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bld .kbj,.bld .kbl{animation:none}}
