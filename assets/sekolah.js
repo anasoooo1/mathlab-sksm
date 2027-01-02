@@ -125,7 +125,10 @@ function orang(p){
 /* ---------- Bangunan hero ---------- */
 function bangunan(){
  let win="";for(let i=0;i<12;i++){const x=40+i*98;if(i===5||i===6)continue;win+=`<g><rect x="${x}" y="122" width="58" height="34" rx="4" fill="#fdfbf5" stroke="#5a3a1c" stroke-width="2"/><path d="M${x+6} 130h46M${x+6} 138h46M${x+6} 146h46" stroke="#cfc6b6" stroke-width="2"/><rect x="${x}" y="196" width="58" height="34" rx="4" fill="#fdfbf5" stroke="#5a3a1c" stroke-width="2"/><path d="M${x+6} 204h46M${x+6} 212h46M${x+6} 220h46" stroke="#cfc6b6" stroke-width="2"/></g>`}
- const flag=(x,body)=>`<rect x="${x}" y="30" width="4" height="150" fill="#e8e4dc"/><g transform="translate(${x+4} 34)">${body}</g>`;
+ /* Bendera berkibar: bendera dipotong kepada jalur menegak, setiap jalur beralun sedikit lewat daripada jalur sebelumnya */
+ const NK=16,WK=62/NK;
+ const kibarDef=`<defs>${Array.from({length:NK},(_,i)=>`<clipPath id="kbs${i}"><rect x="${(i*WK-.35).toFixed(2)}" y="-6" width="${(WK+.7).toFixed(2)}" height="50"/></clipPath>`).join("")}</defs>`;
+ const flag=(x,body,k)=>`<rect x="${x}" y="30" width="4" height="150" fill="#e8e4dc"/><circle cx="${x+2}" cy="29" r="3.2" fill="#f2c94c"/><g class="kibar" transform="translate(${x+4} 34)">${Array.from({length:NK},(_,i)=>{const a=(.25+i*.16).toFixed(2),d=(-(i*.075+k*.37)).toFixed(3);return`<g class="kbj" style="--a:${a};animation-delay:${d}s"><g clip-path="url(#kbs${i})">${body}</g><rect class="kbl" x="${(i*WK).toFixed(2)}" y="0" width="${WK.toFixed(2)}" height="38" style="animation-delay:${d}s"/></g>`}).join("")}</g>`;
  /* Jalur Gemilang: 14 jalur merah putih, bulan sabit dan bintang pecah 14 */
  const SH=38/14,bintang=(cx,cy,R,r)=>{let d="";for(let i=0;i<28;i++){const a=-Math.PI/2+i*Math.PI/14,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(2)+" "+(cy+q*Math.sin(a)).toFixed(2)}return d+"Z"};
  const my=`<rect width="62" height="38" fill="#fff"/>${[0,2,4,6,8,10,12].map(i=>`<rect y="${(i*SH).toFixed(2)}" width="62" height="${SH.toFixed(2)}" fill="#cc0001"/>`).join("")}<rect width="31" height="${(SH*8).toFixed(2)}" fill="#010066"/><circle cx="11.5" cy="10.86" r="7.2" fill="#fc0"/><circle cx="13.8" cy="10.86" r="6.1" fill="#010066"/><path d="${bintang(23.4,10.86,6.2,2.6)}" fill="#fc0"/>`;
@@ -142,7 +145,7 @@ function bangunan(){
  <rect x="520" y="208" width="160" height="16" rx="3" fill="#3b2412"/><text x="600" y="220" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#f7efe0" letter-spacing="2">RAJIN USAHA</text>
  <rect x="236" y="104" width="76" height="14" rx="2" fill="#7a2e2a"/><text x="274" y="114" text-anchor="middle" font-size="8" font-family="sans-serif" font-weight="700" fill="#fff">BILIK GURU</text>
  <rect x="888" y="104" width="84" height="14" rx="2" fill="#7a2e2a"/><text x="930" y="114" text-anchor="middle" font-size="8" font-family="sans-serif" font-weight="700" fill="#fff">PUSAT SUMBER</text>
- ${flag(520,mlk)}${flag(590,my)}${flag(660,sek)}
+ ${kibarDef}${flag(520,mlk,0)}${flag(590,my,1)}${flag(660,sek,2)}
 </svg>`;
 }
 
