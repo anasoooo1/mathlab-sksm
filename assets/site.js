@@ -26,7 +26,7 @@ function render(){
  const sch=T("Nama sekolah")||"SK Seri Mendapat";
  $("sch-name").textContent=sch;$("sch-loc").textContent=T("Lokasi");
  {let mi=T("Misi").trim();if(!mi||(P.misiLama||[]).includes(mi))mi=P.misi||"";$("lead").textContent=`${P.brand} merupakan laman sesawang rasmi ${P.panitia} ${sch}, tempat murid, ibu bapa dan guru mengikuti program, takwim dan pencapaian panitia. ${mi}`.trim()}
- {const kp=T("Ketua Panitia");if(kp)$("f-kp").textContent=kp;else $("f-kp").innerHTML='<span class="upd">Dalam kemas kini</span>'}$("f-bilik").textContent=T("Bilik");$("f-sal").textContent=T("Saluran");$("f-bal").textContent=T("Balasan");
+ {const kp=kpNama();if(kp)$("f-kp").textContent=kp;else $("f-kp").innerHTML='<span class="upd">Dalam kemas kini</span>'}$("f-bilik").textContent=T("Bilik");$("f-sal").textContent=T("Saluran");$("f-bal").textContent=T("Balasan");
  $("samaran").hidden=T("Tunjuk label data samaran").trim().toUpperCase()==="TIDAK";
  $("tick").innerHTML=loop(tab("Topik").map(r=>g(r,"Topik")));
  const sp=tab("Penyokong").map(r=>g(r,"Nama")),h=Math.ceil(sp.length/2);$("m1").innerHTML=loop(sp.slice(0,h));$("m2").innerHTML=loop(sp.slice(h).length?sp.slice(h):sp);
@@ -107,7 +107,7 @@ function openOpr(o,opt){opt=opt||{};const body=$("oprbody");body.replaceChildren
  const sec=el("table",{className:"secs"});[["Objektif","Objektif"],["Ringkasan aktiviti","Aktiviti"],["Hasil / impak","Hasil"],["Kekuatan","Kekuatan"],["Penambahbaikan","Penambahbaikan"]].forEach(([l,k])=>{const v=g(o,k);if(v)sec.append(el("tr",{},[el("th",{textContent:l}),el("td",{textContent:v})]))});s.append(sec);
  const ims=(opt.imgs||g(o,"Gambar").split(";").map(okImg).filter(Boolean)).slice(0,8);if(ims.length){const ph=el("div",{className:"ph"+(ims.length>4?" many":"")});ims.forEach(u=>ph.append(el("img",{src:u,alt:"Gambar aktiviti"})));s.append(el("div",{className:"phw"},[el("b",{textContent:"Gambar aktiviti"}),ph]))}
  const sig=(t,n)=>el("div",{className:"sig"},[el("span",{textContent:t}),el("div",{className:"ln"}),el("b",{textContent:n}),el("small",{textContent:"Tarikh:"})]);
- s.append(el("div",{className:"sigs"},[sig("Disediakan oleh:",g(o,"Disediakan oleh")),sig("Disemak oleh:",(T("Ketua Panitia")||"Ketua Panitia")+" (Ketua "+P.panitia+")")]));
+ s.append(el("div",{className:"sigs"},[sig("Disediakan oleh:",g(o,"Disediakan oleh")),sig("Disemak oleh:",(kpNama()||"Ketua Panitia")+" (Ketua "+P.panitia+")")]));
  s.append(el("div",{className:"ft"},[el("span",{textContent:P.brand+" · "+P.panitia+" "+sek}),el("span",{textContent:[g(o,"ID"),g(o,"Dihantar")].filter(Boolean).join(" · ")})]));
  body.append(s);$("oprok").hidden=!opt.preview;$("oprprint").hidden=!!opt.preview;$("oprclose").textContent=opt.preview?"Kembali ubah":"Tutup";$("oprdlg").showModal()}
 $("oprclose").onclick=()=>$("oprdlg").close();
@@ -127,6 +127,7 @@ function crewPlace(){const n=CREW.length,others=[];for(let k=1;k<n;k++)others.pu
  const cap=$("crewcap");cap.replaceChildren(el("b",{textContent:c.full}));if(c.lead)cap.append(el("span",{textContent:"Ketua "+P.panitia}));
  if(tags.length){const tg=el("div",{className:"tags"});tags.forEach(x=>tg.append(el("span",{textContent:x})));cap.append(tg)}}
 /* Ahli panitia: gabung tab Pasukan Sheet dengan senarai rasmi 2027 (Buku Pengurusan dan jadual waktu) dalam P.AHLI */
+function kpNama(){const t=T("Ketua Panitia");if(t)return t;const k=(P.AHLI||[]).filter(a=>/^(ketua panitia|kp\b)/i.test(a[1]||""));return k.map(a=>{const x=a[1].replace(/^(ketua panitia|kp)\s*/i,"").trim();return a[0]+(x?" ("+x+")":"")}).join(" dan ")}
 function ahliSemua(){const nk=x=>String(x||"").toLowerCase().replace(/\b(bin|binti|bt|hj|haji|hajah)\b/g,"").replace(/[^a-z]/g,"");const out=[];const add=(n,r)=>{n=String(n||"").trim();if(!n)return;const k=nk(n),j=out.findIndex(o=>{const a=nk(o.n);return a===k||(Math.min(a.length,k.length)>=4&&(a.includes(k)||k.includes(a)))});const gen=x=>!x||/^ahli panitia$/i.test(x)||/^guru\b/i.test(x)&&!/ketua|setiausaha/i.test(x);if(j<0)out.push({n,r:r||""});else{if(n.length>out[j].n.length)out[j].n=n;if(gen(out[j].r)&&r&&!gen(r))out[j].r=r;else if(!out[j].r)out[j].r=r}};
  (P.AHLI||[]).forEach(a=>add(a[0],a[1]));(TEAM||[]).filter(r=>g(r,"Nama").trim()).forEach(r=>add(g(r,"Nama"),g(r,"Peranan")));
  const rk=o=>/ketua/i.test(o.r)?0:/setiausaha/i.test(o.r)?1:/ajk/i.test(o.r)?2:3;return out.sort((a,b)=>rk(a)-rk(b))}
