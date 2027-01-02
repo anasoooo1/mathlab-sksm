@@ -125,3 +125,4 @@ nav.jt .jw{display:flex;align-items:center;justify-content:space-between;height:
 .kunci h2{font-size:26px;margin-bottom:6px}.kunci p{color:var(--soft);margin:0 0 12px}
 .kf{display:flex;gap:8px;flex-wrap:wrap}.kf input{flex:1;min-width:180px;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit}.kf input:focus{outline:none;border-color:var(--ink)}
 .kf .btn{background:var(--yel)}.kunci .msg{margin:10px 0 0;color:#b3261e;font-weight:700;font-size:14px}
+.cari[hidden],.kunci[hidden]{display:none}
