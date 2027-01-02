@@ -589,7 +589,7 @@ footer a{color:#fff}
 .alu p{margin:10px 0 0;color:var(--soft)}
 .tag27{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;letter-spacing:.03em;background:var(--yel);border:2px solid var(--ink);border-radius:10px;padding:4px 10px}
 .aspi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.aspi span{font-weight:800;font-size:14px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 14px}
+.aspi span{font-weight:800;font-size:15px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:6px 16px;box-shadow:0 3px 0 var(--ink)}
 .piagam{margin-top:18px}
 .piagam ol{margin:10px 0 0;padding-left:22px;display:grid;gap:6px;color:var(--soft)}
 .kecemasan{margin-top:18px;background:#fff1ee;border:2px solid #d9634f;border-radius:var(--rad);padding:18px}

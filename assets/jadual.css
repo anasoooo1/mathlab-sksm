@@ -43,10 +43,10 @@ nav.jt .jw{display:flex;align-items:center;justify-content:space-between;height:
 .kb{display:flex;gap:8px}
 .btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:8px 14px;font-weight:800;cursor:pointer}
 .btn:hover{background:var(--yel)}
-.live{margin:14px 0 6px;padding:12px 16px;border-radius:16px;background:var(--yel);border:2px solid var(--ink);display:grid;gap:2px}
-.live b{font-size:16px}.live span{font-weight:600}.live small{color:#4a4338}
-.live.off{background:#efe9df;border-color:var(--line)}
-.live:empty{display:none}
+#live{margin:14px 0 6px;padding:12px 16px;border-radius:16px;background:var(--yel);border:2px solid var(--ink);display:grid;gap:2px}
+#live b{font-size:16px}#live span{font-weight:600}#live small{color:#4a4338}
+#live.off{background:#efe9df;border-color:var(--line)}
+#live:empty{display:none}
 .gridw{overflow-x:auto;margin-top:14px;-webkit-overflow-scrolling:touch}
 .grid{display:grid;grid-template-columns:78px repeat(13,minmax(64px,1fr));gap:4px;min-width:980px}
 .c{border-radius:10px;min-height:62px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px 3px;font-size:12px;line-height:1.2}
@@ -103,14 +103,16 @@ nav.jt .jw{display:flex;align-items:center;justify-content:space-between;height:
 @media(max-width:759px){
  .gridw{display:none}.days{display:flex}.list{display:grid}
  .bnav{display:flex}
- .kc{padding:7px 10px}.kc b{font-size:14px}
+ .kc{padding:7px 10px;flex:none}.kc b{font-size:14px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .gl{grid-template-columns:1fr 1fr;max-height:46vh;overflow-y:auto}
  .jb{display:none}
 }
 @media(min-width:760px){body{padding-bottom:0}}
 @media print{
  @page{size:A4 landscape;margin:10mm}
  body{background:#fff;padding:0}
- nav.jt,.jh .mode,.jh .lead,.now,.pick,.kb,.live,.days,.list,.bnav,.src,.pop{display:none!important}
+ nav.jt,.jh .mode,.jh .lead,.now,.pick,.kb,#live,.days,.list,.bnav,.src,.pop{display:none!important}
  .card{box-shadow:none;border:0;padding:0;margin:0}
  .gridw{display:block!important;overflow:visible}.grid{min-width:0}
  .c.sl{border:1px solid #999}
