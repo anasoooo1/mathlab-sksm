@@ -34,3 +34,17 @@ Untuk menukar model, tambah property `GEMINI_MODEL` (lalai: `gemini-flash-latest
 ## Paparan TV: tab tambahan dalam Sheet laman utama
 - Tab **Segera**: lajur Mesej, Aktif (YA atau TIDAK), Tamat (pilihan, contoh 29/12/2026 3.00 ptg). Mesej aktif muncul sebagai jalur merah di atas skrin TV dalam masa seminit.
 - Tab **Video**: lajur Tajuk, Pautan YouTube, Saat (pilihan, tempoh tayangan), Aktif. Jika tab ini tiada, TV memainkan beberapa video TV PSS Semenda yang ditetapkan dalam assets/tv.js.
+
+## Sheet laman utama sekolah (pentadbiran dan 5 panitia baharu)
+
+Kod yang sama (Code.gs) juga dipasang dalam Sheet "Laman SK Seri Mendapat · Kandungan Laman Utama 2027".
+Kod mengenal Sheet ini sebagai Sheet sekolah kerana ada tab IbuBapa.
+
+1. Buka Sheet sekolah > Sambungan > Apps Script. Padam kod lama, tampal Code.gs, Simpan.
+2. Muat semula Sheet. Menu "Laman SKSM" muncul.
+3. Laman SKSM > 1. Sediakan Sheet dan folder. Tab Pasukan diisi dengan senarai guru. Lajur "Boleh kemas kini laman (YA)" menentukan siapa boleh siar berita, acara, pengumuman segera, pencapaian dan video.
+4. Laman SKSM > 5. Sediakan 5 laman panitia baharu. Sheet Bahasa, PJK, Sejarah, Muzik dan Pendidikan Islam dicipta dalam Drive.
+5. Laman SKSM > 2. Jana kod guru. Setiap guru dapat satu kod untuk Ruang guru sekolah, jadual guru dan 5 laman panitia baharu.
+6. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Salin URL Web app dan beri kepada pentadbir laman.
+
+Jadual guru disimpan dalam fail peribadi "SKSM jadual guru 2027 (sulit, jangan kongsi).json" dalam Drive pemilik. Jangan kongsi fail itu.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jadual Waktu 2027 · SK Seri Mendapat</title>
-<meta name="description" content="Jadual waktu kelas dan jadual waktu guru SK Seri Mendapat sesi akademik 2027. Tekan kelas atau nama guru untuk lihat jadual, dan waktu sekarang ditanda.">
+<meta name="description" content="Jadual waktu kelas SK Seri Mendapat sesi akademik 2027. Waktu sekarang ditanda, dan setiap petak boleh ditekan untuk butiran.">
 <link rel="icon" type="image/png" href="/gambar/logo.png">
 <link rel="apple-touch-icon" href="/gambar/ikon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/jadual.css?v=20270102d">
+<link rel="stylesheet" href="/assets/jadual.css?v=20270102e">
 </head>
 <body>
 <nav class="jt">
@@ -38,6 +38,8 @@
 <main class="jw">
  <section class="pick" id="pick-kelas" aria-label="Pilih kelas"></section>
  <section class="pick" id="pick-guru" aria-label="Pilih guru" hidden>
+  <div class="kunci" id="kunci" hidden><span class="kick">Untuk guru sahaja</span><h2>Jadual guru perlukan kod guru<span class="dot">.</span></h2><p>Jadual kelas dan guru bertugas terbuka kepada semua. Jadual setiap guru hanya dibuka dengan kod guru sekolah.</p>
+   <div class="kf"><input id="k-kod" type="password" autocomplete="off" placeholder="Kod guru" aria-label="Kod guru"><button type="button" class="btn" id="k-ok">Buka jadual guru</button></div><p class="msg" id="k-msg" aria-live="polite"></p></div>
   <div class="cari"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="cari-guru" type="search" placeholder="Cari nama guru" autocomplete="off" aria-label="Cari nama guru"></div>
   <div class="gl" id="guru-list"></div>
  </section>
@@ -69,8 +71,8 @@
  <a href="/#hubungi"><i aria-hidden="true">☎</i>Hubungi</a>
 </nav>
 
-<script src="/assets/data-2027.js?v=20270102d"></script>
-<script src="/assets/jadual.js?v=20270102d"></script>
-<script src="/assets/pwa.js?v=20270102d" defer></script>
+<script src="/assets/data-2027.js?v=20270102e"></script>
+<script src="/assets/jadual.js?v=20270102e"></script>
+<script src="/assets/pwa.js?v=20270102e" defer></script>
 </body>
 </html>

@@ -4,20 +4,85 @@
  * melalui Sambungan > Apps Script. Lihat PANDUAN.md untuk langkah penuh.
  * Kod yang sama digunakan oleh semua panitia. Nama panitia dibaca dari tab Tetapan:
  * baris "Nama panitia" dan "Jenama". Jika tiada, kod menganggap Panitia Matematik.
+ * Untuk Sheet laman utama sekolah, tab Tetapan ada baris "Jenis" = sekolah. Pentadbir dan
+ * penyelaras unit dalam tab Pasukan boleh hantar berita, acara, pengumuman segera, pencapaian
+ * dan video dari laman (Ruang guru > Kemas kini laman).
  */
 
+// Sheet sasaran untuk permintaan ini. Biasanya Sheet tempat kod ini ditampal.
+// Dalam Sheet sekolah, kod ini juga melayan 5 laman panitia baharu (pautan Web app ?p=bahasa dan lain-lain).
+let SS = null, HUB_P = "";
+function ss_() { return SS || SpreadsheetApp.getActive(); }
+const HUB = {
+  "bahasa": { panitia: "Panitia Bahasa", jenama: "Bahasa Semenda", kp: "Norhaniza binti Ahmad", kod: ["BM", "BI"] },
+  "pjk": { panitia: "Panitia PJK", jenama: "PJK Semenda", kp: "Nur Amalina binti Abd Razak", kod: ["PJ", "PJ(1)", "PK"] },
+  "sejarah": { panitia: "Panitia Sejarah", jenama: "Sejarah Semenda", kp: "Nurul Hidayah binti Kamal", kod: ["SEJ."] },
+  "muzik": { panitia: "Panitia Muzik", jenama: "Muzik Semenda", kp: "Zaiton binti Abu Bakar", kod: ["PMZ"] },
+  "pendidikan-islam": { panitia: "Panitia Pendidikan Islam", jenama: "Pendidikan Islam Semenda", kp: "Mohd Khairudin bin Hashim", kod: ["PI", "TASMIK"] }
+};
+const HUB_AHLI = {
+  "bahasa": ["Norhaniza binti Ahmad", "Haslina binti Hassim", "Muhd Faiq bin Suhaimi", "Muhammad Nafie bin Wahid", "Nazlin binti Abdol Rais", "Norhanani binti Rahman", "Norhazlina binti Jus", "Nur Amalina binti Abd Razak", "Nurul Hidayah binti Kamal", "Siti Sawiyah", "Yuzana binti Md Yunus", "Zaiton binti Abu Bakar"],
+  "pjk": ["Nur Amalina binti Abd Razak", "Muhammad Anas bin Nazmi", "Muhammad Nafie bin Wahid", "Muhd Faiq bin Suhaimi", "Nazlin binti Abdol Rais", "Nurul Hidayah binti Kamal", "Yuzana binti Md Yunus"],
+  "sejarah": ["Nurul Hidayah binti Kamal", "Muhd Faiq bin Suhaimi"],
+  "muzik": ["Zaiton binti Abu Bakar"],
+  "pendidikan-islam": ["Mohd Khairudin bin Hashim", "Muzdalifah binti Muhammad Zain", "Nik Noraini binti Abdullah", "Khairani binti Salim"]
+};
+const SEMUA_GURU = [
+  ["Khairani binti Salim", "Guru Besar", "YA"], ["Maziah binti Mazlan", "PK Pentadbiran", "YA"], ["Norjarina binti Taijulddin", "PK Hal Ehwal Murid", "YA"],
+  ["Muhd Faiq bin Suhaimi", "PK Kokurikulum", "YA"], ["Siti Sawiyah", "Penyelaras PPKI", "YA"], ["Muhammad Anas bin Nazmi", "Ketua Panitia Matematik dan RBT", "YA"],
+  ["Haslina binti Hassim", "Guru", ""], ["Jalilah binti Yusuf", "Guru", ""], ["Mohd Khairudin bin Hashim", "Guru", ""], ["Muhammad Mirza bin Mohd Masa'ud", "Guru", ""],
+  ["Muhammad Nafie bin Wahid", "Guru", ""], ["Muzdalifah binti Muhammad Zain", "Guru", ""], ["Nazlin binti Abdol Rais", "Guru", ""], ["Nik Noraini binti Abdullah", "Guru", ""],
+  ["Norhanani binti Rahman", "Guru", ""], ["Norhaniza binti Ahmad", "Guru", ""], ["Norhazlina binti Jus", "Guru", ""], ["Nur Amalina binti Abd Razak", "Guru", ""],
+  ["Nur Jazilah binti Mohd Sharif", "Guru", ""], ["Nurul Hidayah binti Kamal", "Guru", ""], ["Yuzana binti Md Yunus", "Guru", ""], ["Zaiton binti Abu Bakar", "Guru", ""],
+  ["Sitina 'Aisah binti Abdullah", "Guru Prasekolah", ""]
+];
+// Pilih Sheet panitia jika permintaan datang dengan ?p=. Pulangkan false jika panitia belum disediakan.
+function pilihHub_(e) {
+  const p = String(e && e.parameter && e.parameter.p || "").trim().toLowerCase();
+  if (!p || !HUB[p]) return true;
+  const id = PropertiesService.getScriptProperties().getProperty("HUB_" + p);
+  if (!id) return false;
+  SS = SpreadsheetApp.openById(id); HUB_P = p;
+  return true;
+}
+// Menu 5 (Sheet sekolah sahaja): cipta atau sambung Sheet bagi 5 panitia baharu.
+function sediakanPanitia() {
+  const props = PropertiesService.getScriptProperties(), out = [];
+  Object.keys(HUB).forEach(function (p) {
+    const c = HUB[p], tajuk = c.jenama + " SK Seri Mendapat · Kandungan Laman 2027";
+    let id = props.getProperty("HUB_" + p), s = null;
+    if (id) { try { s = SpreadsheetApp.openById(id); } catch (e) { s = null; } }
+    if (!s) { const it = DriveApp.getFilesByName(tajuk); s = it.hasNext() ? SpreadsheetApp.open(it.next()) : SpreadsheetApp.create(tajuk); }
+    props.setProperty("HUB_" + p, s.getId());
+    SS = s; HUB_P = p;
+    let t = s.getSheetByName("Tetapan");
+    if (!t) { t = s.getSheets()[0]; t.setName("Tetapan"); }
+    if (t.getLastRow() < 2) { t.getRange(1, 1, 4, 2).setValues([["Perkara", "Nilai"], ["Nama panitia", c.panitia], ["Jenama", c.jenama], ["Ketua Panitia", c.kp]]); }
+    siapkanTab_();
+    const ps = s.getSheetByName("Pasukan");
+    if (ps.getLastRow() < 2) ps.getRange(2, 1, HUB_AHLI[p].length, 2).setValues(HUB_AHLI[p].map(function (n) { return [n, n === c.kp ? "Ketua Panitia" : "Ahli panitia"]; }));
+    folder_("gambar"); folder_("sumber");
+    out.push(c.panitia + ": " + s.getUrl());
+    SS = null; HUB_P = "";
+  });
+  tunjuk_("Siap. Sheet 5 panitia baharu sudah disediakan:\n\n" + out.join("\n") + "\n\nKod guru daripada tab Pasukan Sheet sekolah boleh digunakan di semua laman panitia ini.");
+}
+
 function info_() {
-  const o = { panitia: "Panitia Matematik", jenama: "MathSemenda" };
+  const o = { panitia: "Panitia Matematik", jenama: "MathSemenda", jenis: "panitia" };
   try {
-    const sh = SpreadsheetApp.getActive().getSheetByName("Tetapan");
+    const sh = ss_().getSheetByName("Tetapan");
     if (sh && sh.getLastRow() > 1) {
       sh.getRange(1, 1, sh.getLastRow(), 2).getDisplayValues().forEach(function (r) {
         const k = String(r[0]).trim().toLowerCase(), v = String(r[1]).trim();
         if (!v) return;
         if (k === "nama panitia") o.panitia = v;
         if (k === "jenama") o.jenama = v;
+        if (k === "jenis") o.jenis = v.toLowerCase();
       });
     }
+    // Sheet laman utama sekolah dikenali melalui tab IbuBapa, walaupun tiada baris Jenis.
+    if (o.jenis === "panitia" && ss_().getSheetByName("IbuBapa")) { o.jenis = "sekolah"; if (o.jenama === "MathSemenda") o.jenama = "Laman SKSM"; o.panitia = "SK Seri Mendapat"; }
   } catch (e) {}
   return o;
 }
@@ -40,6 +105,19 @@ const TABS_LAIN = {
   Alatan: ["ID", "Nama alatan", "Kategori", "Kuantiti", "Lokasi", "Gambar", "Ditambah oleh"],
   Pinjaman: ["ID", "ID alatan", "Alatan", "Kuantiti", "Guru", "Tujuan", "Dipinjam", "Jangka pulang", "Dipulangkan", "Dipulangkan oleh"]
 };
+// Tab untuk Sheet laman utama sekolah (Jenis = sekolah).
+const TABS_SEKOLAH = {
+  Pasukan: ["Nama", "Jawatan", "Boleh kemas kini laman (YA)"],
+  Berita: ["Tarikh", "Kategori", "Tajuk", "Ringkasan", "Pautan", "Contoh (YA/TIDAK)", "Dihantar oleh"],
+  Acara: ["Tarikh", "Acara", "Keterangan", "Dihantar oleh"],
+  Pencapaian: ["Gambar", "Tajuk", "Peringkat", "Tahun", "Dihantar oleh"],
+  Segera: ["Mesej", "Aktif", "Tamat", "Dihantar oleh"],
+  Video: ["Tajuk", "Pautan YouTube", "Saat", "Aktif", "Dihantar oleh"]
+};
+// Fail jadual guru (peribadi, dalam Drive pemilik Sheet). Hanya dihantar kepada guru yang ada kod.
+const FAIL_JADUAL_GURU = "1MHjPqb6sGIeC_F9ZofTyt4by0hjoUVqw";
+const NAMA_JADUAL_GURU = "SKSM jadual guru 2027 (sulit, jangan kongsi).json";
+const sekolah_ = function () { return !HUB_P && info_().jenis === "sekolah"; };
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const DOC_TYPES = IMG_TYPES.concat([
   "application/pdf",
@@ -59,10 +137,19 @@ function onOpen() {
     .addItem("Lihat kod guru", "lihatKod")
     .addItem("3. Uji AI untuk draf OPR", "ujiAI")
     .addItem("4. Sediakan alatan bengkel (QR)", "sediakanAlatan")
+    .addItem("5. Sediakan 5 laman panitia baharu (Sheet sekolah)", "sediakanPanitia")
     .addToUi();
 }
 
 function setup() {
+  if (sekolah_()) {
+    siapkanTab_(TABS_SEKOLAH);
+    const ps = ss_().getSheetByName("Pasukan");
+    if (ps.getLastRow() < 2) ps.getRange(2, 1, SEMUA_GURU.length, 3).setValues(SEMUA_GURU);
+    folder_("gambar");
+    tunjuk_("Siap. Tab laman sekolah dan senarai guru dalam tab Pasukan sudah disediakan. Seterusnya pilih " + info_().jenama + " > 5 untuk laman panitia, kemudian 2. Jana kod guru.");
+    return;
+  }
   siapkanTab_();
   folder_("gambar");
   folder_("sumber");
@@ -72,7 +159,7 @@ function setup() {
 
 // Pastikan setiap tab dan tajuk lajur yang diperlukan wujud (dipanggil juga sebelum setiap simpanan).
 function siapkanTab_(senarai) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = ss_();
   const L = senarai || TABS;
   Object.keys(L).forEach(function (name) {
     let sh = ss.getSheetByName(name);
@@ -104,7 +191,7 @@ function tunjuk_(msg) {
 
 function folder_(kind) {
   const props = PropertiesService.getScriptProperties();
-  const key = "FOLDER_" + kind;
+  const key = "FOLDER_" + (HUB_P ? HUB_P + "_" : "") + kind;
   const id = props.getProperty(key);
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   const f = DriveApp.createFolder(info_().jenama + " " + (kind === "gambar" ? "Gambar" : "Sumber"));
@@ -114,7 +201,7 @@ function folder_(kind) {
 }
 
 function janaKod() {
-  const sh = SpreadsheetApp.getActive().getSheetByName("Pasukan");
+  const sh = ss_().getSheetByName("Pasukan");
   const names = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getDisplayValues()
     .map(function (r) { return String(r[0]).trim(); }).filter(String);
   // Kod = nama guru (huruf besar) + 4 nombor rawak, contoh ANAS4821.
@@ -172,8 +259,9 @@ const TAB_AWAM = ["Tetapan", "Pasukan", "Program", "Acara", "Takwim", "Sasaran",
 function lajurAwam_(h) { h = String(h).trim().toLowerCase(); return h && h.charAt(0) !== "_" && h.indexOf("dalaman") < 0; }
 function barisRahsia_(perkara) { const k = String(perkara).trim().toLowerCase(); return k.charAt(0) === "_" || /kunci|key|kata laluan|password|token|kod guru/.test(k); }
 
-function doGet() {
-  const ss = SpreadsheetApp.getActive();
+function doGet(e) {
+  if (!pilihHub_(e)) return out_({ ok: false, error: "Laman panitia ini belum disediakan." });
+  const ss = ss_();
   const data = {};
   TAB_AWAM.forEach(function (name) {
     const sh = ss.getSheetByName(name);
@@ -211,7 +299,7 @@ function tarikhIso_(v) {
 }
 
 function nilai_(perkara) {
-  const sh = SpreadsheetApp.getActive().getSheetByName("Tetapan");
+  const sh = ss_().getSheetByName("Tetapan");
   if (!sh || sh.getLastRow() < 2) return "";
   const r = sh.getRange(1, 1, sh.getLastRow(), 2).getDisplayValues().filter(function (x) { return String(x[0]).trim().toLowerCase() === perkara.toLowerCase(); })[0];
   return r ? String(r[1]).trim() : "";
@@ -230,7 +318,7 @@ function sediakanAlatan() {
 function lajur_(sh) { return sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (x) { return String(x).trim(); }); }
 
 function isiIdAlatan_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName("Alatan");
+  const sh = ss_().getSheetByName("Alatan");
   if (!sh || sh.getLastRow() < 2) return 0;
   const h = lajur_(sh), iD = h.indexOf("ID"), iN = h.indexOf("Nama alatan");
   if (iD < 0 || iN < 0) return 0;
@@ -244,7 +332,7 @@ function isiIdAlatan_() {
 }
 
 function idAlatanBaru_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName("Alatan");
+  const sh = ss_().getSheetByName("Alatan");
   let max = 0;
   if (sh && sh.getLastRow() > 1) {
     const iD = lajur_(sh).indexOf("ID");
@@ -254,7 +342,7 @@ function idAlatanBaru_() {
 }
 
 function cariAlatan_(id) {
-  const sh = SpreadsheetApp.getActive().getSheetByName("Alatan");
+  const sh = ss_().getSheetByName("Alatan");
   if (!sh || sh.getLastRow() < 2) return null;
   const h = lajur_(sh), rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
   const r = rows.filter(function (x) { return String(x[h.indexOf("ID")]).trim().toUpperCase() === String(id || "").trim().toUpperCase() && id; })[0];
@@ -264,7 +352,7 @@ function cariAlatan_(id) {
 }
 
 function unitDipinjam_(id) {
-  const sh = SpreadsheetApp.getActive().getSheetByName("Pinjaman");
+  const sh = ss_().getSheetByName("Pinjaman");
   if (!sh || sh.getLastRow() < 2) return 0;
   const h = lajur_(sh), rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
   const iA = h.indexOf("ID alatan"), iQ = h.indexOf("Kuantiti"), iR = h.indexOf("Dipulangkan");
@@ -277,7 +365,7 @@ function unitDipinjam_(id) {
 function imgUrl_(f) { return "https://lh3.googleusercontent.com/d/" + f.getId(); }
 
 function append_(name, obj) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  const sh = ss_().getSheetByName(name);
   const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
   const row = head.map(function (h) {
     h = String(h).trim();
@@ -328,6 +416,7 @@ function ujiAI() {
 }
 
 function doPost(e) {
+  if (!pilihHub_(e)) return out_({ ok: false, error: "Laman panitia ini belum disediakan. Minta pentadbir laman jalankan menu 5." });
   let pre = null;
   try { pre = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "Permintaan tidak sah." }); }
   if (pre.action === "draf") {
@@ -340,6 +429,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const b = pre;
+    if (sekolah_()) return out_(postSekolah_(b));
     siapkanTab_();
     const sk = semakKod_(b.kod);
     if (!sk.who) return out_({ ok: false, error: sk.error });
@@ -359,7 +449,7 @@ function doPost(e) {
     if (b.action === "profil") {
       if (String(b.nama).trim() !== who) throw new Error("Hanya gambar profil sendiri boleh ditukar.");
       const f = save_(b.file, "gambar", IMG_TYPES, who);
-      const sh = SpreadsheetApp.getActive().getSheetByName("Pasukan");
+      const sh = ss_().getSheetByName("Pasukan");
       const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
       let col = head.findIndex(function (h) { h = String(h).trim(); return h === "Gambar" || h.indexOf("Gambar (") === 0 || h.indexOf("Gambar(") === 0; }) + 1;
       if (col < 1) { col = sh.getLastColumn() + 1; sh.getRange(1, col).setValue("Gambar"); }
@@ -417,7 +507,7 @@ function doPost(e) {
       const hariIni = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd");
       if (tarikh < hariIni) throw new Error("Tarikh itu sudah lepas.");
       siapkanTab_({ Tempahan: TABS_LAIN.Tempahan });
-      const rows = SpreadsheetApp.getActive().getSheetByName("Tempahan").getDataRange().getDisplayValues();
+      const rows = ss_().getSheetByName("Tempahan").getDataRange().getDisplayValues();
       const h = rows[0].map(function (x) { return String(x).trim(); });
       const iT = h.indexOf("Tarikh"), iS = h.indexOf("Slot"), iG = h.indexOf("Guru");
       for (let i = 1; i < rows.length; i++) {
@@ -430,7 +520,7 @@ function doPost(e) {
     }
 
     if (b.action === "batalTempahan") {
-      const sh = SpreadsheetApp.getActive().getSheetByName("Tempahan");
+      const sh = ss_().getSheetByName("Tempahan");
       if (!sh) throw new Error("Tempahan tidak dijumpai.");
       const rows = sh.getDataRange().getDisplayValues();
       const h = rows[0].map(function (x) { return String(x).trim(); });
@@ -486,7 +576,7 @@ function doPost(e) {
     }
 
     if (b.action === "pulang") {
-      const sh = SpreadsheetApp.getActive().getSheetByName("Pinjaman");
+      const sh = ss_().getSheetByName("Pinjaman");
       if (!sh || sh.getLastRow() < 2) throw new Error("Pinjaman tidak dijumpai.");
       const h = lajur_(sh), rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues();
       const iD = h.indexOf("ID"), iG = h.indexOf("Guru"), iR = h.indexOf("Dipulangkan"), iO = h.indexOf("Dipulangkan oleh");
@@ -517,4 +607,72 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (e) {}
   }
+}
+
+
+// ---------- Laman utama sekolah: kemas kini oleh pentadbir dan unit ----------
+function postSekolah_(b) {
+  siapkanTab_(TABS_SEKOLAH);
+  const sk = semakKod_(b.kod);
+  if (!sk.who) return { ok: false, error: sk.error };
+  const who = sk.who;
+  const now = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "d MMM yyyy, h:mm a");
+  const hari = function (v) { const iso = tarikhIso_(v); if (!iso) return t_(v, 40); const p = iso.split("-"); return +p[2] + " " + ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"][+p[1] - 1] + " " + p[0]; };
+  try {
+    if (b.action === "semak") return { ok: true, who: who, laman: bolehLaman_(who) };
+    if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
+    if (b.action === "jadualGuru") {
+      // Jadual guru disimpan dalam fail peribadi di Drive pemilik Sheet, bukan dalam laman awam.
+      let f = null;
+      try { f = DriveApp.getFileById(FAIL_JADUAL_GURU); } catch (e) {}
+      if (!f) { const it = DriveApp.getFilesByName(NAMA_JADUAL_GURU); if (it.hasNext()) f = it.next(); }
+      if (!f) throw new Error("Fail jadual guru tidak dijumpai dalam Drive.");
+      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")) };
+    }
+    if (b.action === "berita") {
+      if (!t_(b.tajuk)) throw new Error("Isi tajuk berita.");
+      append_("Berita", { "Tarikh": hari(b.tarikh) || now, "Kategori": t_(b.kategori, 40) || "Pengumuman", "Tajuk": t_(b.tajuk, 160), "Ringkasan": t_(b.ringkasan, 600), "Pautan": /^https:\/\//i.test(String(b.pautan || "")) ? t_(b.pautan, 400) : "", "Contoh": "TIDAK", "Dihantar oleh": who + ", " + now });
+      return { ok: true, msg: "Berita disiarkan di laman sekolah dan paparan TV." };
+    }
+    if (b.action === "acara") {
+      if (!t_(b.acara)) throw new Error("Isi nama acara.");
+      append_("Acara", { "Tarikh": hari(b.tarikh), "Acara": t_(b.acara, 160), "Keterangan": t_(b.keterangan, 300), "Dihantar oleh": who + ", " + now });
+      return { ok: true, msg: "Acara ditambah ke takwim laman sekolah." };
+    }
+    if (b.action === "segera") {
+      if (!t_(b.mesej)) throw new Error("Tulis mesej pengumuman segera.");
+      append_("Segera", { "Mesej": t_(b.mesej, 200), "Aktif": "YA", "Tamat": t_(b.tamat, 40), "Dihantar oleh": who + ", " + now });
+      return { ok: true, msg: "Pengumuman segera dipaparkan di TV dan laman dalam masa satu minit." };
+    }
+    if (b.action === "hentiSegera") {
+      const sh = ss_().getSheetByName("Segera");
+      const h = lajur_(sh), iA = h.indexOf("Aktif");
+      let n = 0;
+      if (sh.getLastRow() > 1) sh.getRange(2, iA + 1, sh.getLastRow() - 1, 1).getDisplayValues().forEach(function (r, i) { if (!/^(tidak|no|x)$/i.test(String(r[0]).trim())) { sh.getRange(i + 2, iA + 1).setValue("TIDAK"); n++; } });
+      return { ok: true, msg: n ? n + " pengumuman segera dihentikan." : "Tiada pengumuman segera yang aktif." };
+    }
+    if (b.action === "pencapaian") {
+      if (!t_(b.tajuk)) throw new Error("Isi tajuk pencapaian.");
+      const f = b.file ? save_(b.file, "gambar", IMG_TYPES, who) : null;
+      append_("Pencapaian", { "Gambar": f ? imgUrl_(f) : "", "Tajuk": t_(b.tajuk, 160), "Peringkat": t_(b.peringkat, 40), "Tahun": t_(b.tahun, 10), "Dihantar oleh": who + ", " + now });
+      return { ok: true, msg: "Pencapaian ditambah ke galeri laman sekolah." };
+    }
+    if (b.action === "video") {
+      const u = t_(b.pautan, 300);
+      if (!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(u)) throw new Error("Tampal pautan YouTube yang bermula dengan https://.");
+      append_("Video", { "Tajuk": t_(b.tajuk, 120), "Pautan YouTube": u, "Saat": Math.max(0, Math.min(600, parseInt(b.saat, 10) || 0)) || "", "Aktif": "YA", "Dihantar oleh": who + ", " + now });
+      return { ok: true, msg: "Video ditambah ke paparan TV." };
+    }
+    return { ok: false, error: "Tindakan tidak dikenali." };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message || err) };
+  }
+}
+
+function bolehLaman_(who) {
+  const sh = ss_().getSheetByName("Pasukan");
+  if (!sh || sh.getLastRow() < 2) return false;
+  const h = lajur_(sh), iL = h.findIndex(function (x) { return /kemas kini laman/i.test(x); });
+  if (iL < 0) return true;
+  return sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues().some(function (r) { return String(r[0]).trim() === who && /^ya$/i.test(String(r[iL]).trim()); });
 }

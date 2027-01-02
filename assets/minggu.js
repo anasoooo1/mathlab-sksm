@@ -19,7 +19,8 @@ function indeksMinggu(h){let k=-1;D.minggu.forEach((m,i)=>{if(m[1]<=h)k=i});
  if(k<0)return 0;const m=D.minggu[k];if(h>tambah(m[1],6)){const nx=D.minggu.findIndex(x=>x[1]>h);return nx<0?D.minggu.length-1:nx}return k}
 const cutiPada=h=>(D.cuti||[]).filter(c=>h>=c[0]&&h<=c[1]);
 let idx=indeksMinggu(HARI_INI);
-const guruAda=n=>{const G=D.guru||[],k=n.replace(/^(Pn|En|Cik|Tn)\.?\s+/i,"").toLowerCase();return G.find(g=>g.n.toLowerCase().includes(k.split(" binti ")[0].split(" bin ")[0]))};
+const NAMA=[...new Set(D.kelas.flatMap(k=>(k.leg||[]).flatMap(r=>String(r[1]).split(", ")).concat(Object.values(k.h).flat().flatMap(c=>c.g||[]))))].filter(Boolean).map(n=>({n}));
+const guruAda=n=>{const G=NAMA,k=n.replace(/^(Pn|En|Cik|Tn)\.?\s+/i,"").toLowerCase();return G.find(g=>g.n.toLowerCase().includes(k.split(" binti ")[0].split(" bin ")[0]))};
 function lukis(){
  const m=D.minggu[idx],mula=m[1],akhir=tambah(mula,4),k=m[2],ahli=k?D.kump[String(k)]||[]:[];
  const minggu0=HARI_INI<D.minggu[0][1];

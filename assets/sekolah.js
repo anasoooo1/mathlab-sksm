@@ -185,10 +185,10 @@ function setTab(id,scroll){
 
 /* ---------- Ruang guru setiap unit ---------- */
 const TOOLS={
- hem:[["hadir","Kehadiran Harian Murid","Rekod murid tidak hadir setiap kelas, terus ke papan pemuka.","cal"],["bertugas","Laporan Guru Bertugas","Laporan harian guru bertugas minggu berkenaan.","whistle"],["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["disiplin","Laporan Disiplin","Rekod kes disiplin dan tindakan susulan.","shield",1],["pelan","Pelan Operasi","Akan datang.","plan",1]],
- kurikulum:[["panitia","Fail Panitia","Semua panitia mata pelajaran, sekali tekan.","books"],["jadual","Jadual Waktu Kelas","Jadual waktu setiap kelas.","table"],["idea","Cadangan Aktiviti PdP","Malas fikir aktiviti? Dapatkan cadangan segera.","bulb"],["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["pbd","Analisis PBD","Rumusan tahap penguasaan murid.","trophy",1],["pelan","Pelan Operasi","Akan datang.","plan",1]],
- kokurikulum:[["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["failunit","Fail Laporan Unit","Edit terus dan muat turun PDF.","folder"],["perjumpaan","Laporan Perjumpaan","Rekod perjumpaan mingguan unit.","cal"],["ahli","Nama Ahli Unit","Bilangan ahli setiap unit mengikut tahun.","people"],["rumah","Laporan Rumah Sukan","Hijau, Biru, Merah dan Kuning.","tents"],["luar","Daftar Pertandingan Luar","Data penyertaan dan pencapaian murid.","trophy"],["pelan","Pelan Operasi","Akan datang.","plan",1]],
- pendkhas:[["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["inklusif","Program Pendidikan Inklusif","Senarai program dan murid terlibat.","puzzle",1],["rpi","Rancangan Pendidikan Individu","Akan datang.","heart",1]]
+ hem:[["laman","Kemas kini laman","Siarkan berita, acara, pengumuman segera, pencapaian dan video ke laman dan TV.","plan"],["hadir","Kehadiran Harian Murid","Rekod murid tidak hadir setiap kelas, terus ke papan pemuka.","cal"],["bertugas","Laporan Guru Bertugas","Laporan harian guru bertugas minggu berkenaan.","whistle"],["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["disiplin","Laporan Disiplin","Rekod kes disiplin dan tindakan susulan.","shield",1],["pelan","Pelan Operasi","Akan datang.","plan",1]],
+ kurikulum:[["laman","Kemas kini laman","Siarkan berita, acara, pengumuman segera, pencapaian dan video ke laman dan TV.","plan"],["panitia","Fail Panitia","Semua panitia mata pelajaran, sekali tekan.","books"],["jadual","Jadual Waktu Kelas","Jadual waktu setiap kelas.","table"],["idea","Cadangan Aktiviti PdP","Malas fikir aktiviti? Dapatkan cadangan segera.","bulb"],["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["pbd","Analisis PBD","Rumusan tahap penguasaan murid.","trophy",1],["pelan","Pelan Operasi","Akan datang.","plan",1]],
+ kokurikulum:[["laman","Kemas kini laman","Siarkan berita, acara, pengumuman segera, pencapaian dan video ke laman dan TV.","plan"],["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["failunit","Fail Laporan Unit","Edit terus dan muat turun PDF.","folder"],["perjumpaan","Laporan Perjumpaan","Rekod perjumpaan mingguan unit.","cal"],["ahli","Nama Ahli Unit","Bilangan ahli setiap unit mengikut tahun.","people"],["rumah","Laporan Rumah Sukan","Hijau, Biru, Merah dan Kuning.","tents"],["luar","Daftar Pertandingan Luar","Data penyertaan dan pencapaian murid.","trophy"],["pelan","Pelan Operasi","Akan datang.","plan",1]],
+ pendkhas:[["laman","Kemas kini laman","Siarkan berita, acara, pengumuman segera, pencapaian dan video ke laman dan TV.","plan"],["opr","One Page Report","Laporan program satu halaman, siap PDF.","clip"],["inklusif","Program Pendidikan Inklusif","Senarai program dan murid terlibat.","puzzle",1],["rpi","Rancangan Pendidikan Individu","Akan datang.","heart",1]]
 };
 const BEBAS={panitia:1,jadual:1,idea:1};
 function renderRuang(id){
@@ -199,15 +199,21 @@ function renderRuang(id){
 
 /* ---------- Kod guru ---------- */
 let pending=null;
+const API=()=>String(S.apiUrl||(window.SKSM27&&SKSM27.api)||"").trim();
+const kodSek=()=>{try{return sessionStorage.getItem("sksm-kod-sekolah")||""}catch(e){return""}};
+async function hantar(body){const r=await fetch(API(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,kod:kodSek()})});return r.json()}
 function gate(t,unit){
- if(BEBAS[t[0]]||sessionStorage.getItem("sksm-guru")){openTool(t,unit);return}
+ if(t[0]==="jadual"){location.href="/jadual/";return}
+ if(BEBAS[t[0]]||(API()?kodSek():sessionStorage.getItem("sksm-guru"))){openTool(t,unit);return}
  pending=[t,unit];const m=$("#gate");
- $(".stk",m).outerHTML=ic(t[3]);$("h3",m).textContent=t[1];$("#gate-in").value="";$("#gate-msg").textContent="";
+ $(".stk",m).outerHTML=ic(t[3]);$("h3",m).textContent=t[1];$("#gate-in").value="";$("#gate-msg").textContent="";$("p",m).textContent=API()?"Masukkan kod guru sekolah anda untuk teruskan.":"Masukkan kod guru untuk teruskan. Dalam mod contoh, gunakan DEMO.";
  m.classList.add("on");setTimeout(()=>$("#gate-in").focus(),60);
 }
-function gateOk(){
+async function gateOk(){
  const v=$("#gate-in").value.trim();
  if(!v){$("#gate-msg").textContent="Masukkan kod guru.";return}
+ if(API()){$("#gate-msg").textContent="Menyemak kod...";try{const r=await fetch(API(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"semak",kod:v})});const j=await r.json();
+  if(!j.ok){$("#gate-msg").textContent=j.error||"Kod tidak sah.";return}sessionStorage.setItem("sksm-kod-sekolah",v);sessionStorage.setItem("sksm-nama",j.who||"");sessionStorage.setItem("sksm-laman",j.laman===false?"0":"1");$("#gate").classList.remove("on");if(pending)openTool(...pending);pending=null}catch(e){$("#gate-msg").textContent="Tidak dapat menghubungi pelayan. Cuba lagi."}return}
  if(v.toUpperCase()!==(S.kodContoh||"DEMO")){$("#gate-msg").textContent="Kod tidak sah. Dalam mod contoh, gunakan DEMO.";return}
  sessionStorage.setItem("sksm-guru","1");$("#gate").classList.remove("on");if(pending)openTool(...pending);pending=null;
 }
@@ -277,6 +283,31 @@ function hadirData(){
 }
 
 const RUN={
+ laman(body,t,unit){
+  const siap=!!API(),nama=sessionStorage.getItem("sksm-nama")||"";
+  const J=[["berita","Berita"],["acara","Acara"],["segera","Segera (TV)"],["pencapaian","Pencapaian"],["video","Video TV"]];
+  const F={
+   berita:`<label class="fld"><span>Tajuk <em>*</em></span><input name="tajuk" maxlength="160"></label><label class="fld"><span>Kategori</span><select name="kategori"><option>Pengumuman</option><option>${esc(C.TAB[unit].unit)}</option><option>PIBG</option><option>Kejayaan</option></select></label><label class="fld"><span>Ringkasan</span><textarea name="ringkasan" maxlength="600"></textarea></label><label class="fld"><span>Tarikh</span><input type="date" name="tarikh" value="${today()}"></label><label class="fld"><span>Pautan (pilihan)</span><small>Mesti bermula dengan https://</small><input name="pautan" inputmode="url"></label>`,
+   acara:`<label class="fld"><span>Nama acara <em>*</em></span><input name="acara" maxlength="160"></label><label class="fld"><span>Tarikh <em>*</em></span><input type="date" name="tarikh"></label><label class="fld"><span>Keterangan</span><input name="keterangan" maxlength="300" placeholder="Contoh: Dewan Syura, 8.00 pagi"></label>`,
+   segera:`<p class="hint">Jalur merah di paparan TV dan laman utama, muncul dalam masa satu minit.</p><label class="fld"><span>Mesej <em>*</em></span><input name="mesej" maxlength="200" placeholder="Contoh: Murid Tahun 6 sila ke dewan sekarang"></label><label class="fld"><span>Tamat (pilihan)</span><small>Contoh: 2/1/2027 12.30 ptg. Kosongkan untuk papar sehingga dihentikan.</small><input name="tamat" maxlength="40"></label><button type="button" class="btn ghost" id="lm-henti" style="margin-top:8px">Hentikan semua pengumuman segera</button>`,
+   pencapaian:`<label class="fld"><span>Tajuk pencapaian <em>*</em></span><input name="tajuk" maxlength="160" placeholder="Contoh: Johan Pidato Bahasa Melayu"></label><label class="fld"><span>Peringkat</span><select name="peringkat"><option>Sekolah</option><option>Daerah</option><option>Negeri</option><option>Kebangsaan</option><option>Antarabangsa</option></select></label><label class="fld"><span>Tahun</span><input name="tahun" value="${new Date().getFullYear()}"></label><label class="fld"><span>Gambar (pilihan)</span><small>Gambar murid hanya dengan kebenaran ibu bapa.</small><input type="file" name="gambar" accept="image/*"></label>`,
+   video:`<label class="fld"><span>Pautan YouTube <em>*</em></span><input name="pautan" inputmode="url" placeholder="https://youtu.be/..."></label><label class="fld"><span>Tajuk</span><input name="tajuk" maxlength="120"></label><label class="fld"><span>Saat dipaparkan (pilihan)</span><input type="number" name="saat" min="0" max="600"></label>`};
+  body.innerHTML=banner(unit,t,"Apa yang anda hantar di sini terus keluar di laman utama sekolah dan paparan TV.")+(siap&&sessionStorage.getItem("sksm-laman")==="0"?`<div class="demo noprint"><b>Belum dibenarkan.</b> Kod anda sah, tetapi hanya pentadbir yang ditanda YA dalam tab Pasukan Sheet sekolah boleh menyiarkan ke laman.</div>`:"")+(siap?`<p class="hint">Log masuk sebagai <b>${esc(nama)}</b>. Nama anda direkod bersama setiap hantaran.</p>`:`<div class="demo noprint"><b>Belum disambung.</b> Kemas kini laman akan berfungsi selepas Web app Sheet sekolah dipasang.</div>`)+
+   `<div class="ltabs" role="tablist" id="lm-t">${J.map((x,i)=>`<button type="button" role="tab" data-j="${x[0]}" aria-selected="${!i}">${x[1]}</button>`).join("")}</div><form class="sec" id="lm-f" novalidate></form><p class="msg" id="lm-m" aria-live="polite"></p>`;
+  let jenis="berita";const f=$("#lm-f",body),m=$("#lm-m",body);
+  const bar=$("#savebar"),btn=$("#savebar .btn");
+  const tunjuk=()=>{f.innerHTML=F[jenis];$$("#lm-t button",body).forEach(b=>b.setAttribute("aria-selected",b.dataset.j===jenis?"true":"false"));m.textContent="";
+   const hb=$("#lm-henti",f);if(hb)hb.onclick=async()=>{if(!siap)return;m.textContent="Menghentikan...";try{const j=await hantar({action:"hentiSegera"});m.textContent=j.ok?j.msg:j.error}catch(e){m.textContent="Tidak dapat menghubungi pelayan."}};
+   bar.hidden=false;$("#savebar small").textContent=siap?"":"Belum disambung";btn.textContent="Hantar"};
+  $$("#lm-t button",body).forEach(b=>b.onclick=()=>{jenis=b.dataset.j;tunjuk()});tunjuk();
+  btn.onclick=async()=>{if(!siap){toast("Kemas kini laman belum disambung.");return}
+   const o={action:jenis};[...f.elements].forEach(el=>{if(el.name&&el.type!=="file")o[el.name]=el.value.trim()});
+   const wajib={berita:"tajuk",acara:"acara",segera:"mesej",pencapaian:"tajuk",video:"pautan"}[jenis];if(!o[wajib]){m.textContent="Sila isi ruangan bertanda *.";return}
+   const fi=f.elements.gambar&&f.elements.gambar.files[0];
+   if(fi){if(fi.size>8e6){m.textContent="Gambar terlalu besar (had 8 MB).";return}o.file=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r({name:fi.name,type:fi.type,data:String(rd.result).split(",")[1]});rd.readAsDataURL(fi)})}
+   btn.disabled=true;m.textContent="Menghantar...";
+   try{const j=await hantar(o);if(j.ok){m.textContent=j.msg;toast(j.msg);f.reset();load()}else{m.textContent=j.error||"Tidak berjaya.";if(/kod/i.test(j.error||""))sessionStorage.removeItem("sksm-kod-sekolah")}}catch(e){m.textContent="Tidak dapat menghubungi pelayan. Cuba lagi."}finally{btn.disabled=false}};
+ },
  hadir(body,t,unit){
   const d=hadirData(),k=today(),now=new Date(),hhmm=pad(now.getHours())+":"+pad(now.getMinutes()),cuti=now.getDay()===0||now.getDay()===6;
   const hari=d[k]||{},sudah=C.KELAS.filter(c=>hari[c]),lewat=!cuti&&hhmm>C.HADIR_LEWAT;
@@ -437,6 +468,9 @@ const BLN3=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","D
 const tk=s=>{const[y,m,d]=s.split("-").map(Number);return d+" "+BLN3[m-1]};
 function render(){
  const B=rows("Berita").filter(r=>!(R27&&/^Mesyuarat Agung PIBG$/i.test(String(r[2]).trim())&&/23 Jan/.test(r[0])));
+ {const sg=rows("Segera").filter(r=>String(r[0]||"").trim()&&!/^(tidak|no|x)$/i.test(String(r[1]||"").trim())&&(()=>{const m=String(r[2]||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return true;return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`>=today()})());
+  let el=$("#segera");if(!el){el=document.createElement("div");el.id="segera";el.setAttribute("role","alert");const tb=$("#tabs");tb.parentNode.insertBefore(el,tb)}
+  el.hidden=!sg.length;el.innerHTML=sg.length?`<b>Segera</b><span>${sg.map(r=>esc(r[0])).join(" · ")}</span>`:""}
  set("notice-t",B.length?esc(B[B.length-1][2])+" "+eg(B[B.length-1][5])+' <a href="#berita">Baca</a>':"Tiada pengumuman baharu.");
  set("news",B.slice().reverse().map(r=>`<article class="card soft"><span class="d">${esc(r[0])}</span><span class="chip">${esc(r[1])}</span><h3>${esc(r[2])} ${eg(r[5])}</h3><p style="color:var(--soft);margin:0">${esc(r[3])}</p>${hrefOk(r[4])?`<a href="${hrefOk(r[4])}" style="font-weight:800;color:var(--tc);margin-top:auto">Baca lanjut →</a>`:""}</article>`).join(""));
  const T=rows("Takwim"),tot=T.reduce((a,r)=>a+(+r[3]||0),0)||365;

@@ -25,8 +25,11 @@ function cuti(iso){return (D.cuti||[]).find(c=>iso>=c[0]&&iso<=c[1])}
 function slotKini(h,min){const A=masaArr(h);for(let i=0;i<A.length-1;i++){if(min>=minit(A[i])&&min<minit(A[i+1]))return i+1}return 0}
 
 let mode="kelas",pilih=null,hariPilih=0;
-const K=D.kelas,G=D.guru;
+const K=D.kelas;let G=D.guru||[];
+const API=()=>(D.api||"").trim();
+let mahuGuru=null;
 const cariKelas=s=>K.find(k=>slug(k.n)===s),cariGuru=s=>G.find(g=>slug(g.n)===s);
+const keGuru=s=>{const g=cariGuru(s);if(g){sel("guru",g);return}mahuGuru=s;mode="guru";pilih=null;simpan();lukis()};
 function sel(m,x){mode=m;pilih=x;simpan();lukis();
  const u=new URL(location.href);u.searchParams.delete("kelas");u.searchParams.delete("guru");if(x)u.searchParams.set(m,slug(x.n));history.replaceState(null,"",u)}
 function simpan(){try{localStorage.setItem("jadual-pilih",JSON.stringify([mode,pilih?slug(pilih.n):""]))}catch(e){}}
@@ -37,25 +40,43 @@ function pemilih(){
  const kump=[["Tahap 1",K.filter(k=>/^[123] /.test(k.n))],["Tahap 2",K.filter(k=>/^[456] /.test(k.n))],["Prasekolah dan PPKI",K.filter(k=>!/^\d /.test(k.n))]];
  pk.innerHTML=kump.map(([t,L])=>`<div class="grp"><small>${t}</small><div class="chips">${L.map(k=>`<button type="button" class="kc" data-k="${esc(slug(k.n))}"><b>${esc(k.n.replace(/\s*\(PPKI\)/,""))}</b><span>${esc(k.gk)}</span></button>`).join("")}</div></div>`).join("");
  pk.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)sel("kelas",cariKelas(b.dataset.k))});
+ senaraiGuru();
+ $("#cari-guru").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();$$(".gc",$("#guru-list")).forEach(b=>b.hidden=q&&!b.textContent.toLowerCase().includes(q))});
+ $("#guru-list").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){sel("guru",cariGuru(b.dataset.g));$("#kad").scrollIntoView({behavior:"smooth",block:"start"})}});
+ $$(".mode [data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;const x=mode==="kelas"?(pilih&&K.includes(pilih)?pilih:null):(pilih&&G.includes(pilih)?pilih:null);sel(mode,x||(mode==="kelas"?K[0]:null))});
+}
+function senaraiGuru(){
  const gl=$("#guru-list");
  const pimpin=["Khairani","Maziah","Norjarina","Faiq"];
  const urut=G.slice().sort((a,b)=>{const pa=pimpin.findIndex(p=>a.n.includes(p)),pb=pimpin.findIndex(p=>b.n.includes(p));return (pa<0?9:pa)-(pb<0?9:pb)||a.n.localeCompare(b.n)});
  gl.innerHTML=urut.map(g=>`<button type="button" class="gc" data-g="${esc(slug(g.n))}"><b>${esc(g.n)}</b><span>${g.w} waktu seminggu</span></button>`).join("");
- gl.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){sel("guru",cariGuru(b.dataset.g));$("#kad").scrollIntoView({behavior:"smooth",block:"start"})}});
- $("#cari-guru").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();$$(".gc",gl).forEach(b=>b.hidden=q&&!b.textContent.toLowerCase().includes(q))});
- $$(".mode [data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;const x=mode==="kelas"?(pilih&&K.includes(pilih)?pilih:null):(pilih&&G.includes(pilih)?pilih:null);sel(mode,x||(mode==="kelas"?K[0]:null))});
+}
+/* Jadual guru hanya dibuka dengan kod guru (disemak oleh Web app sekolah) */
+function kunci(){
+ const box=$("#kunci");if(!box)return;
+ box.hidden=!(mode==="guru"&&!G.length);$("#cari-guru").parentElement.hidden=!G.length;
+}
+async function buka_kunci(kod,senyap){
+ const m=$("#k-msg");if(!API()){m.textContent="Jadual guru belum disambungkan. Cuba lagi kemudian.";return}
+ if(!kod){m.textContent="Masukkan kod guru.";return}
+ m.textContent=senyap?"":"Menyemak kod...";$("#k-ok").disabled=true;
+ try{const r=await fetch(API(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"jadualGuru",kod})});const j=await r.json();
+  if(!j.ok){m.textContent=senyap?"":j.error||"Kod tidak sah.";try{sessionStorage.removeItem("sksm-kod-guru")}catch(e){}return}
+  G=(j.data&&j.data.guru)||[];try{sessionStorage.setItem("sksm-kod-guru",kod)}catch(e){}
+  senaraiGuru();m.textContent="";const g=mahuGuru&&cariGuru(mahuGuru);mahuGuru=null;sel("guru",g||null);
+ }catch(e){m.textContent=senyap?"":"Tidak dapat menghubungi pelayan. Semak internet dan cuba lagi."}finally{$("#k-ok").disabled=false}
 }
 
 /* petak */
 function isi(c){return mode==="kelas"?(c.g||[]).map(n=>n.replace(/ bin(ti)? .*/,"")).join(" / "):(c.k||"")}
 function lukis(){
  $$(".mode [data-mode]").forEach(b=>b.setAttribute("aria-selected",b.dataset.mode===mode?"true":"false"));
- $("#pick-kelas").hidden=mode!=="kelas";$("#pick-guru").hidden=mode!=="guru";
+ $("#pick-kelas").hidden=mode!=="kelas";$("#pick-guru").hidden=mode!=="guru";kunci();
  $$(".kc").forEach(b=>b.classList.toggle("on",!!pilih&&mode==="kelas"&&b.dataset.k===slug(pilih.n)));
  $$(".gc").forEach(b=>b.classList.toggle("on",!!pilih&&mode==="guru"&&b.dataset.g===slug(pilih.n)));
  const kad=$("#kad");
- if(!pilih){kad.classList.add("kosong");$("#k-jenis").textContent=mode==="kelas"?"Jadual kelas":"Jadual guru";$("#k-nama").textContent=mode==="kelas"?"Pilih kelas di atas":"Pilih nama guru di atas";$("#k-sub").textContent="";$("#grid").innerHTML="";$("#list").innerHTML="";$("#leg").innerHTML="";$("#live").innerHTML="";$("#days").innerHTML="";return}
- kad.classList.remove("kosong");
+ if(!pilih){kad.hidden=mode==="guru"&&!G.length;kad.classList.add("kosong");$("#k-jenis").textContent=mode==="kelas"?"Jadual kelas":"Jadual guru";$("#k-nama").textContent=mode==="kelas"?"Pilih kelas di atas":"Pilih nama guru di atas";$("#k-sub").textContent="";$("#grid").innerHTML="";$("#list").innerHTML="";$("#leg").innerHTML="";$("#live").innerHTML="";$("#days").innerHTML="";return}
+ kad.hidden=false;kad.classList.remove("kosong");
  $("#k-jenis").textContent=mode==="kelas"?"Jadual kelas":"Jadual guru";
  $("#k-nama").textContent=pilih.n;
  $("#k-sub").innerHTML=mode==="kelas"?`Guru kelas: <b>${esc(pilih.gk)}</b>`:`${pilih.w} waktu seminggu`;
@@ -83,7 +104,7 @@ function lukis(){
  /* sekarang */
  liveBar();
  /* legenda */
- if(mode==="kelas"&&pilih.leg)$("#leg").innerHTML=`<h3>Mata pelajaran dan guru</h3><table><thead><tr><th>Subjek</th><th>Guru</th><th>Waktu</th></tr></thead><tbody>${pilih.leg.map(r=>`<tr><td><i style="background:${warna(r[0])}"></i>${esc(r[0])}<small>${esc(mp(r[0])!==r[0]?mp(r[0]):"")}</small></td><td>${r[1].split(", ").map(nm=>{const g=G.find(x=>x.n.toLowerCase()===nm.toLowerCase());return g?`<button type="button" class="lk" data-g="${esc(slug(g.n))}">${esc(g.n)}</button>`:esc(nm)}).join(", ")}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table>`;
+ if(mode==="kelas"&&pilih.leg)$("#leg").innerHTML=`<h3>Mata pelajaran dan guru</h3><table><thead><tr><th>Subjek</th><th>Guru</th><th>Waktu</th></tr></thead><tbody>${pilih.leg.map(r=>`<tr><td><i style="background:${warna(r[0])}"></i>${esc(r[0])}<small>${esc(mp(r[0])!==r[0]?mp(r[0]):"")}</small></td><td>${r[1].split(", ").map(nm=>`<button type="button" class="lk" data-g="${esc(slug(nm))}">${esc(nm)}</button>`).join(", ")}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table>`;
  else{const kira={};HARI.forEach(h=>(pilih.h[h]||[]).forEach(c=>{if(c.m==="PER.")return;const k=c.m+"|"+(c.k||"");kira[k]=(kira[k]||0)+(c.e-c.s+1)}));
   $("#leg").innerHTML=`<h3>Ringkasan</h3><table><thead><tr><th>Subjek</th><th>Kelas</th><th>Waktu</th></tr></thead><tbody>${Object.entries(kira).sort().map(([k,v])=>{const[m,kl]=k.split("|");const kk=K.find(x=>x.n===kl);return`<tr><td><i style="background:${warna(m)}"></i>${esc(m)}<small>${esc(mp(m)!==m?mp(m):"")}</small></td><td>${kk?`<button type="button" class="lk" data-k="${esc(slug(kk.n))}">${esc(kl)}</button>`:esc(kl||"-")}</td><td>${v}</td></tr>`}).join("")}</tbody></table>`}
 }
@@ -114,7 +135,7 @@ function buka(hi,s){
  const c=(pilih.h[HARI[hi]]||[]).find(x=>x.s===s);if(!c)return;const[a,b]=rentang(hi,c.s,c.e);
  $("#pop-k").textContent=`${HN[hi]} · waktu ${c.s}${c.e>c.s?" hingga "+c.e:""}`;$("#pop-h").textContent=mp(c.m);
  let d=`<dt>Masa</dt><dd>${fmt(a)} hingga ${fmt(b)}</dd>`;
- if(mode==="kelas"){d+=`<dt>Kelas</dt><dd>${esc(pilih.n)}</dd>`;if((c.g||[]).length)d+=`<dt>Guru</dt><dd>${c.g.map(nm=>{const g=G.find(x=>x.n.toLowerCase()===nm.toLowerCase());return g?`<button type="button" class="lk" data-g="${esc(slug(g.n))}">${esc(nm)}</button>`:esc(nm)}).join("<br>")}</dd>`}
+ if(mode==="kelas"){d+=`<dt>Kelas</dt><dd>${esc(pilih.n)}</dd>`;if((c.g||[]).length)d+=`<dt>Guru</dt><dd>${c.g.map(nm=>`<button type="button" class="lk" data-g="${esc(slug(nm))}">${esc(nm)}</button>`).join("<br>")}</dd>`}
  else{d+=`<dt>Guru</dt><dd>${esc(pilih.n)}</dd>`;if(c.k){const kk=K.find(x=>x.n===c.k);d+=`<dt>Kelas</dt><dd>${kk?`<button type="button" class="lk" data-k="${esc(slug(kk.n))}">${esc(c.k)}</button>`:esc(c.k)}</dd>`;
   if(kk){const kc=(kk.h[HARI[hi]]||[]).find(x=>x.s<=s&&x.e>=s);if(kc&&kc.b)d+=`<dt>Tempat</dt><dd>${esc(kc.b)}</dd>`}}}
  if(c.b)d+=`<dt>Tempat</dt><dd>${esc(c.b)}</dd>`;
@@ -122,7 +143,7 @@ function buka(hi,s){
  $("#pop-d").innerHTML=d;$("#pop").hidden=false;$("#pop-x").focus()}
 document.addEventListener("click",e=>{
  const s=e.target.closest("[data-h][data-s]");if(s){buka(+s.dataset.h,+s.dataset.s);return}
- const lg=e.target.closest(".lk[data-g]");if(lg){$("#pop").hidden=true;sel("guru",cariGuru(lg.dataset.g));$("#kad").scrollIntoView({behavior:"smooth"});return}
+ const lg=e.target.closest(".lk[data-g]");if(lg){$("#pop").hidden=true;keGuru(lg.dataset.g);(G.length?$("#kad"):$(".jh")).scrollIntoView({behavior:"smooth"});return}
  const lk=e.target.closest(".lk[data-k]");if(lk){$("#pop").hidden=true;sel("kelas",cariKelas(lk.dataset.k));$("#kad").scrollIntoView({behavior:"smooth"});return}
  const d=e.target.closest("#days [data-d]");if(d){hariPilih=+d.dataset.d;$$("#days [data-d]").forEach(x=>x.setAttribute("aria-selected",x===d?"true":"false"));senarai();return}
  if(e.target.id==="pop"||e.target.id==="pop-x")$("#pop").hidden=true});
@@ -136,12 +157,14 @@ $("#b-kongsi").onclick=async()=>{const url=location.href,t=`Jadual ${pilih?pilih
 pemilih();
 const q=new URLSearchParams(location.search);let st=null;try{st=JSON.parse(localStorage.getItem("jadual-pilih")||"null")}catch(e){}
 const n0=kini();hariPilih=n0.hari>=0&&n0.hari<=4?n0.hari:0;
-if(q.get("guru")&&cariGuru(q.get("guru"))){mode="guru";pilih=cariGuru(q.get("guru"))}
+if(q.get("guru")){mode="guru";pilih=cariGuru(q.get("guru"))||null;if(!pilih)mahuGuru=q.get("guru")}
 else if(q.get("kelas")&&cariKelas(q.get("kelas"))){mode="kelas";pilih=cariKelas(q.get("kelas"))}
-else if(st&&st[0]==="guru"&&cariGuru(st[1])){mode="guru";pilih=cariGuru(st[1])}
+else if(st&&st[0]==="guru"&&G.length&&cariGuru(st[1])){mode="guru";pilih=cariGuru(st[1])}
 else if(st&&st[0]==="kelas"&&cariKelas(st[1])){mode="kelas";pilih=cariKelas(st[1])}
 else if(q.get("mod")==="guru"){mode="guru"}
 else{mode="kelas";pilih=K[0]}
-lukis();jam();setInterval(()=>{jam();if(pilih){liveBar();lukisLive()}},30000);
+$("#k-ok").onclick=()=>buka_kunci($("#k-kod").value.trim());$("#k-kod").addEventListener("keydown",e=>{if(e.key==="Enter")buka_kunci($("#k-kod").value.trim())});
+lukis();jam();
+{let k0="";try{k0=sessionStorage.getItem("sksm-kod-guru")||""}catch(e){}if(k0&&!G.length)buka_kunci(k0,true)}setInterval(()=>{jam();if(pilih){liveBar();lukisLive()}},30000);
 function lukisLive(){const n=kini();$$("#grid .sl").forEach(b=>{const hi=+b.dataset.h,s=+b.dataset.s,c=(pilih.h[HARI[hi]]||[]).find(x=>x.s===s);const k=slotKini(hi,n.min);b.classList.toggle("live",!!c&&n.hari===hi&&!cuti(n.iso)&&k>=c.s&&k<=c.e)});senarai()}
 })();

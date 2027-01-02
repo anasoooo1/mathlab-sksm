@@ -605,3 +605,6 @@ footer a{color:#fff}
 .bnav a i{font-style:normal;font-size:20px;line-height:1}
 .bnav a.on{color:var(--ink);background:#ece4d4}
 @media(max-width:759px){.bnav{display:flex}body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}.totop{bottom:calc(84px + env(safe-area-inset-bottom))!important}}
+#segera{background:#c62828;color:#fff;display:flex;gap:12px;align-items:center;padding:10px max(4vw,16px);font-weight:700;position:relative;z-index:5}
+#segera[hidden]{display:none}#segera b{background:#fff;color:#c62828;border-radius:8px;padding:2px 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;animation:sgk 1.2s infinite}
+@keyframes sgk{50%{opacity:.55}}
