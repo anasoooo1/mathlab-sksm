@@ -138,6 +138,25 @@ const css=`
 .mk.balik .mk-fig svg{transform:scaleX(-1)}
 .mk.kanan .mk-bual{left:auto;right:calc(var(--mk) - 8px);border-radius:16px 16px 4px 16px}
 .mk.kanan .mk-panel{left:auto;right:0}
+.mk-tanya{position:absolute;left:calc(var(--mk) - 8px);bottom:calc(var(--mk) - 10px);background:#fffdf8;color:#1d1a16;border:2px solid #1d1a16;border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 #1d1a16;width:max-content;max-width:min(250px,70vw);font-size:14px;font-weight:700}
+.mk-tanya[hidden]{display:none}
+.mk.kanan .mk-tanya{left:auto;right:calc(var(--mk) - 8px)}
+.mk-tanya div{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mk-tanya button{border:2px solid #1d1a16;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;cursor:pointer;background:#fff;color:#1d1a16}
+.mk-tanya button.utama{background:#e0513a;color:#fff;border-color:#e0513a}
+.mk-kacau{border-top:1px dashed #e5dccb;padding-top:10px;margin-bottom:10px}
+.mk-kacau p{margin:0 0 6px;font-size:12px;color:#6b6257}
+.mk-kacau .mk-rasa{margin:0}
+.mk-nota{position:fixed;z-index:59;width:170px;min-height:110px;background:#fff59d;color:#1d1a16;border:2px solid #1d1a16;box-shadow:3px 4px 0 rgba(29,26,22,.35);padding:22px 12px 12px;font:700 15px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;transform:rotate(var(--r,-3deg));animation:mkNota .5s cubic-bezier(.3,1.6,.5,1)}
+.mk-nota button{position:absolute;top:2px;right:4px;border:0;background:none;font-size:18px;font-weight:800;cursor:pointer;color:#1d1a16}
+.mk-nota small{display:block;margin-top:8px;font-size:11px;color:#6b6257;font-weight:600}
+.mk-tapak{position:fixed;z-index:58;width:14px;height:14px;pointer-events:none;opacity:.55;animation:mkTapak 4s forwards}
+.mk-tapak svg{width:100%;height:100%}
+.mk.kejar .mk-tubuh{animation:mkJalan .3s ease-in-out infinite!important}
+body.mk-gegar{animation:mkGegarBadan .5s}
+@keyframes mkNota{from{transform:scale(.2) rotate(40deg);opacity:0}}
+@keyframes mkTapak{0%{opacity:.6}80%{opacity:.4}100%{opacity:0}}
+@keyframes mkGegarBadan{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 @keyframes mkJalan{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.mk *{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.mk{transition:none!important}}
@@ -147,8 +166,8 @@ let id=ID[0],m="gembira",tBual=null,tRawak=null,tLena=null,cucuk=[],kunciRasa=0;
 try{const s=JSON.parse(localStorage.getItem(KS)||"null");if(s&&F[s.id])id=s.id}catch(e){}
 const st=document.createElement("style");st.textContent=css;document.head.append(st);
 const box=document.createElement("div");box.className="mk";box.setAttribute("data-m",m);
-box.innerHTML=`<div class="mk-bual" role="status" aria-live="polite"></div><div class="mk-panel" hidden role="dialog" aria-label="Pilih kawan"></div><button type="button" class="mk-fig" aria-label="Kawan laman. Tekan untuk tukar figura atau perasaan." aria-expanded="false"></button><button type="button" class="mk-kecil" aria-label="Tunjuk kawan laman"></button>`;
-const fig=box.querySelector(".mk-fig"),bual=box.querySelector(".mk-bual"),panel=box.querySelector(".mk-panel"),kecil=box.querySelector(".mk-kecil");
+box.innerHTML=`<div class="mk-bual" role="status" aria-live="polite"></div><div class="mk-panel" hidden role="dialog" aria-label="Pilih kawan"></div><div class="mk-tanya" hidden role="dialog" aria-label="Kawan sedang mengacau"></div><button type="button" class="mk-fig" aria-label="Kawan laman. Tekan untuk tukar figura atau perasaan." aria-expanded="false"></button><button type="button" class="mk-kecil" aria-label="Tunjuk kawan laman"></button>`;
+const tanya=box.querySelector(".mk-tanya"),fig=box.querySelector(".mk-fig"),bual=box.querySelector(".mk-bual"),panel=box.querySelector(".mk-panel"),kecil=box.querySelector(".mk-kecil");
 function simpan(){try{localStorage.setItem(KS,JSON.stringify({id}))}catch(e){}}
 function lukis(){box.setAttribute("data-m",m);fig.innerHTML=svg(id,m);kecil.innerHTML=svg(id,"gembira");if(!panel.hidden)lukisPanel()}
 function cakap(teks,lama){if(!panel.hidden)return;const f=F[id];bual.innerHTML=`<small>${f.nama}</small>${teks}`;bual.classList.add("on");clearTimeout(tBual);tBual=setTimeout(()=>bual.classList.remove("on"),lama||3600)}
@@ -158,10 +177,12 @@ function lukisPanel(){
  const f=F[id];
  panel.innerHTML=`<h4>Pilih kawan</h4><div class="mk-pilih">${ID.map(k=>`<button type="button" data-id="${k}" aria-pressed="${k===id}" title="${F[k].nama}: ${F[k].ciri}">${svg(k,"gembira")}${F[k].nama}</button>`).join("")}</div>
  <p class="mk-ciri"><b>${f.nama}</b>: ${f.ciri}.</p><h4>Perasaan</h4><div class="mk-rasa">${MOOD.map(x=>`<button type="button" data-m="${x}" aria-pressed="${x===m}">${MLABEL[x]}</button>`).join("")}</div>
+ <div class="mk-kacau"><h4>Mod kacau</h4><p>${kacauHidup()?"Hidup: "+f.nama+" akan mengusik cikgu semasa bekerja.":(rehatHingga()>Date.now()?"Berehat hingga "+new Date(rehatHingga()).toLocaleTimeString("ms-MY",{hour:"numeric",minute:"2-digit"})+".":"Mati: "+f.nama+" duduk diam.")}</p><div class="mk-rasa">${kacauHidup()?'<button type="button" data-a="henti">Berhenti kacau</button><button type="button" data-a="rehat">Rehat 30 minit</button>':'<button type="button" data-a="mula">Hidupkan kacau</button>'}</div></div>
  <div class="mk-bawah"><button type="button" data-a="sorok">Sorokkan</button><button type="button" data-a="tutup">Tutup</button></div>`;
 }
 function bukaPanel(v){panel.hidden=!v;if(v){bual.classList.remove("on");clearTimeout(tBual)}fig.setAttribute("aria-expanded",String(v));if(v)lukisPanel()}
 fig.addEventListener("click",()=>{
+ if(sedangKacau){tanyaKacau();return}
  const now=Date.now();cucuk=cucuk.filter(t=>now-t<1500);cucuk.push(now);
  if(cucuk.length>=4){cucuk=[];bukaPanel(false);rasa("marah",false,true);return}
  if(m==="mengantuk"){rasa("terkejut");setTimeout(()=>rasa("gembira",true),1400);return}
@@ -172,11 +193,14 @@ panel.addEventListener("click",e=>{
  if(b.dataset.id){id=b.dataset.id;simpan();lukis()}
  else if(b.dataset.m){rasa(b.dataset.m,true,true)}
  else if(b.dataset.a==="sorok"){bukaPanel(false);box.classList.add("sorok");try{localStorage.setItem(HS,"1")}catch(e){}}
+ else if(b.dataset.a==="henti"){setKacau("0");lukisPanel();}
+ else if(b.dataset.a==="mula"){setKacau("1");lukisPanel();}
+ else if(b.dataset.a==="rehat"){rehat(30);lukisPanel();}
  else if(b.dataset.a==="tutup"){bukaPanel(false);cakap((m==="gembira"?"Hai! Saya "+F[id].nama+". ":"")+ayat(),4000)}
 });
 kecil.addEventListener("click",()=>{box.classList.remove("sorok");try{localStorage.removeItem(HS)}catch(e){}rasa("gembira")});
 document.addEventListener("click",e=>{if(!box.contains(e.target)&&!panel.hidden){bukaPanel(false);cakap(ayat(),3000)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)bukaPanel(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!panel.hidden)bukaPanel(false);if(sedangKacau)tamatKacau()}});
 // Mata ikut kursor
 let raf=0;document.addEventListener("pointermove",e=>{if(raf||m==="mengantuk"||box.classList.contains("sorok"))return;raf=requestAnimationFrame(()=>{raf=0;const r=fig.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1;const a=fig.querySelector(".mk-anak");if(a)a.style.transform=`translate(${(dx/d*2.6).toFixed(2)}px,${(dy/d*2.6).toFixed(2)}px)`});segar()},{passive:true});
 // Perasaan hidup: mengantuk bila lama tiada aktiviti, terkejut bila skrol laju, berubah sendiri sekali-sekala
@@ -191,7 +215,7 @@ function hadX(){const w=box.querySelector(".mk-fig").offsetWidth||96;return Math
 function letak(x,animasi){box.style.left=Math.round(Math.min(Math.max(8,x),hadX()))+"px";box.classList.toggle("kanan",x>innerWidth/2)}
 function jalan(){
  clearTimeout(tJalan);tJalan=setTimeout(jalan,18000+Math.random()*20000);
- if(kurangGerak||document.hidden||box.classList.contains("sorok")||!panel.hidden||m==="mengantuk"||m==="marah")return;
+ if(kurangGerak||document.hidden||sedangKacau||box.classList.contains("sorok")||!panel.hidden||m==="mengantuk"||m==="marah")return;
  const x0=box.getBoundingClientRect().left,x1=8+Math.random()*(hadX()-8),jarak=Math.abs(x1-x0);if(jarak<60)return;
  const saat=Math.min(7,Math.max(1.6,jarak/70));
  box.classList.toggle("balik",x1>x0&&id!=="pipi");box.classList.add("jalan");box.style.transition=`left ${saat}s linear`;
@@ -200,7 +224,66 @@ function jalan(){
  setTimeout(()=>{box.classList.remove("jalan","balik");box.style.transition="";try{sessionStorage.setItem("sksm-maskot-x",String(Math.round(x1)))}catch(e){}},saat*1000);
 }
 addEventListener("resize",()=>letak(box.getBoundingClientRect().left));
-function pasang(){document.body.append(box);if(document.querySelector(".bnav"))box.classList.add("bn");try{if(localStorage.getItem(HS))box.classList.add("sorok")}catch(e){}lukis();segar();let x0=14;try{x0=+sessionStorage.getItem("sksm-maskot-x")||14}catch(e){}letak(x0);tJalan=setTimeout(jalan,7000);if(!box.classList.contains("sorok"))setTimeout(()=>cakap(F[id].ayat.gembira[0],3200),1800)}
+// ---------- Mod kacau: figura mengusik semasa cikgu bekerja ----------
+const KK="sksm-maskot-kacau",KR="sksm-maskot-rehat";
+const halamanKerja=/^\/saya\//.test(location.pathname)||/[?&]guru\b/.test(location.search);
+function kacauTetapan(){try{return localStorage.getItem(KK)}catch(e){return null}}
+function rehatHingga(){try{return +localStorage.getItem(KR)||0}catch(e){return 0}}
+function kacauHidup(){const t=kacauTetapan();const on=t==="1"||(t===null&&halamanKerja);return on&&rehatHingga()<Date.now()}
+function setKacau(v){try{localStorage.setItem(KK,v);localStorage.removeItem(KR)}catch(e){}if(v==="0"){tamatKacau();cakap("Baiklah... saya duduk diam. Tekan saya kalau rindu.",3600)}else{cakap("Hehe. Bersedialah!",2600);jadualKacau(8000)}}
+function rehat(min){try{localStorage.setItem(KR,String(Date.now()+min*60000))}catch(e){}tamatKacau();cakap("Saya rehat "+min+" minit. Lepas tu saya datang balik!",3600);jadualKacau(min*60000+2000)}
+let sedangKacau=false,tKacau=null,rafK=0,tuju={x:0,y:0};
+const NOTA=["Dah minum air hari ni?","Rehat mata 20 saat. Pandang jauh!","Senyum sikit, cikgu!","Jangan lupa tanda siap!","Saya lapar... ada biskut?","Regang badan kejap, jom!","Kerja banyak? Satu-satu dulu.","Hari ni hebat. Esok lagi hebat!","Dah semak RPH esok?","Siapa makan kuih saya?!"];
+const KATA={oyen:{kejar:"Tikus! Eh, tetikus!",duduk:"Saya nak tidur atas kerja cikgu.",nota:"Nah, surat cinta daripada Oyen.",gegar:"Meow! Saya tolak meja!",taip:"Tulis apa tu? Nak tengok!"},
+ bolt:{kejar:"Sasaran dikesan: tetikus.",duduk:"Memasang kem di tengah skrin.",nota:"Mencetak nota penting...",gegar:"Gegaran 2.0 skala Bolt!",taip:"Mengimbas ketikan... 97% typo."},
+ hoot:{kejar:"Hoo! Nak ikut cikgu.",duduk:"Saya jaga halaman ini. Shhh.",nota:"Nota kecil untuk cikgu bijak.",gegar:"Hoo! Siapa hentak rak buku?",taip:"Ejaan itu betul ke?"},
+ dino:{kejar:"Kejar! Siapa lambat, dia kalah!",duduk:"Dino berehat di sini. RAWR.",nota:"Surat daripada Dino. Jangan gigit.",gegar:"RAWR! Gempa Dino!",taip:"Taip laju lagi! Lumba dengan saya!"},
+ pipi:{kejar:"Jarak ke tetikus: π sentimeter.",duduk:"Saya duduk tepat di tengah. Simetri!",nota:"Nota: 1 + 1 = kawan.",gegar:"Bergetar seperti graf sinus!",taip:"Ada nombor dalam ayat tu?"}};
+function kata(k){return (KATA[id]||KATA.oyen)[k]}
+function jadualKacau(ms){clearTimeout(tKacau);tKacau=setTimeout(kacau,ms==null?(25000+Math.random()*30000):ms)}
+function bolehKacau(){return kacauHidup()&&!kurangGerak&&!document.hidden&&!box.classList.contains("sorok")&&panel.hidden&&tanya.hidden&&!sedangKacau}
+function pindah(x,yBawah,saat){box.style.transition=`left ${saat}s ease-in-out,bottom ${saat}s ease-in-out`;box.style.left=Math.round(Math.max(4,Math.min(x,innerWidth-(fig.offsetWidth||96)-4)))+"px";box.style.bottom=Math.round(Math.max(8,Math.min(yBawah,innerHeight-(fig.offsetHeight||96)-70)))+"px";box.classList.toggle("kanan",x>innerWidth/2)}
+function balikBawah(){const x=box.getBoundingClientRect().left;box.classList.add("jalan");pindah(x,14,1.6);setTimeout(()=>{box.classList.remove("jalan","kejar");box.style.transition="";box.style.bottom="";},1700)}
+function tapak(x,y){const t=document.createElement("span");t.className="mk-tapak";t.style.left=x+"px";t.style.top=y+"px";t.innerHTML='<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4" fill="#6b4a2f"/><circle cx="4" cy="7" r="2.2" fill="#6b4a2f"/><circle cx="9" cy="4" r="2.2" fill="#6b4a2f"/><circle cx="15" cy="6" r="2.2" fill="#6b4a2f"/></svg>';document.body.append(t);setTimeout(()=>t.remove(),4100)}
+function tamatKacau(){if(!sedangKacau)return;sedangKacau=false;cancelAnimationFrame(rafK);box.classList.remove("kejar");tanya.hidden=true;balikBawah();rasa("gembira",true)}
+function kejar(){ // kejar kursor selama 6 saat, tinggalkan tapak
+ rasa("gembira",true);cakap(kata("kejar"),2600);box.classList.add("kejar");box.style.transition="none";
+ const w=fig.offsetWidth||96,mula=Date.now();let r=box.getBoundingClientRect(),x=r.left,yb=innerHeight-r.bottom,lastT=0;
+ (function langkah(){if(!sedangKacau)return;const tx=tuju.x-w/2,tyb=innerHeight-tuju.y-w*.2;x+=(tx-x)*.045;yb+=(tyb-yb)*.045;box.style.left=Math.round(Math.max(4,Math.min(x,innerWidth-w-4)))+"px";box.style.bottom=Math.round(Math.max(8,Math.min(yb,innerHeight-w-70)))+"px";box.classList.toggle("balik",tx>x&&id!=="pipi");
+  if(Date.now()-lastT>260){lastT=Date.now();tapak(x+w/2,innerHeight-yb-8)}
+  if(Date.now()-mula<6500)rafK=requestAnimationFrame(langkah);else{cakap("Hehe, penat!",2000);setTimeout(selesai,800)}})();
+}
+function duduk(){ // duduk di tengah skrin sehingga dihalau
+ const w=fig.offsetWidth||96;box.classList.add("jalan");pindah(innerWidth/2-w/2,innerHeight/2-w/2,2.4);
+ setTimeout(()=>{box.classList.remove("jalan");rasa("mengantuk",true);cakap(kata("duduk")+" Tekan saya untuk halau.",5000)},2500);
+ setTimeout(()=>{if(sedangKacau)selesai()},22000);
+}
+function nota(){ // bawa nota kuning ke skrin
+ const w=fig.offsetWidth||96,nx=60+Math.random()*(innerWidth-300),ny=90+Math.random()*(innerHeight-300);
+ box.classList.add("jalan");pindah(nx-w+20,innerHeight-ny-140,2.2);
+ setTimeout(()=>{box.classList.remove("jalan");if(!sedangKacau)return;if(document.querySelectorAll(".mk-nota").length>=3)document.querySelector(".mk-nota").remove();
+  const n=document.createElement("div");n.className="mk-nota";n.style.left=Math.round(nx)+"px";n.style.top=Math.round(ny)+"px";n.style.setProperty("--r",(Math.random()*8-4).toFixed(1)+"deg");
+  n.innerHTML=`<button type="button" aria-label="Buang nota">×</button>${NOTA[Math.floor(Math.random()*NOTA.length)]}<small>daripada ${F[id].nama}</small>`;n.querySelector("button").onclick=()=>n.remove();document.body.append(n);
+  rasa("gembira",true);cakap(kata("nota"),2800);setTimeout(selesai,2600)},2300);
+}
+function gegar(){rasa("marah",true);cakap(kata("gegar"),2400);document.body.classList.add("mk-gegar");setTimeout(()=>document.body.classList.remove("mk-gegar"),520);setTimeout(selesai,2200)}
+function selesai(){if(!sedangKacau)return;sedangKacau=false;tanya.hidden=true;balikBawah();setTimeout(()=>rasa("gembira",true),1700);jadualKacau()}
+function kacau(){
+ if(!bolehKacau()){jadualKacau(kacauHidup()?15000:60000);return}
+ sedangKacau=true;clearTimeout(tJalan);const p=Math.random();
+ if(p<.3)kejar();else if(p<.55)nota();else if(p<.8)duduk();else gegar();
+}
+function tanyaKacau(){
+ cancelAnimationFrame(rafK);box.classList.remove("kejar","jalan");box.style.transition="";
+ tanya.innerHTML=`Alamak, kantoi! Nak saya berhenti kacau?<div><button type="button" class="utama" data-k="henti">Berhenti kacau</button><button type="button" data-k="rehat">Rehat 30 minit</button><button type="button" data-k="terus">Teruskan</button></div>`;
+ bual.classList.remove("on");tanya.hidden=false;rasa("terkejut",true);
+}
+tanya.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;tanya.hidden=true;
+ if(k==="henti"){sedangKacau=false;setKacau("0");balikBawah()}else if(k==="rehat"){sedangKacau=false;rehat(30);balikBawah()}else{sedangKacau=false;cakap("Yeay! Saya sambung main.",2200);balikBawah();jadualKacau()}});
+document.addEventListener("pointermove",e=>{tuju.x=e.clientX;tuju.y=e.clientY},{passive:true});
+// Komen kecil bila cikgu menaip lama (tidak mengubah apa-apa teks)
+let taipN=0,taipT=0;document.addEventListener("input",e=>{if(!kacauHidup()||sedangKacau||!e.target.matches("textarea,input[type=text],input:not([type])"))return;taipN++;if(taipN>60&&Date.now()>taipT){taipN=0;taipT=Date.now()+90000;rasa("terkejut",true);cakap(kata("taip"),2600);setTimeout(()=>rasa("gembira",true),2600)}},true);
+function pasang(){document.body.append(box);if(document.querySelector(".bnav"))box.classList.add("bn");try{if(localStorage.getItem(HS))box.classList.add("sorok")}catch(e){}lukis();segar();let x0=14;try{x0=+sessionStorage.getItem("sksm-maskot-x")||14}catch(e){}letak(x0);tJalan=setTimeout(jalan,7000);jadualKacau(halamanKerja?20000:null);if(!box.classList.contains("sorok"))setTimeout(()=>cakap(F[id].ayat.gembira[0],3200),1800)}
 if(document.body)pasang();else document.addEventListener("DOMContentLoaded",pasang);
-window.SKSMKawan={tukar:k=>{if(F[k]){id=k;simpan();lukis()}},rasa:x=>MOOD.includes(x)&&rasa(x,false,true),senarai:ID};
+window.SKSMKawan={kacau:()=>{try{localStorage.setItem(KK,"1")}catch(e){}sedangKacau=false;kacau()},tukar:k=>{if(F[k]){id=k;simpan();lukis()}},rasa:x=>MOOD.includes(x)&&rasa(x,false,true),senarai:ID};
 })();
