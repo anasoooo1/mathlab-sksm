@@ -160,6 +160,11 @@ body.mk-gegar{animation:mkGegarBadan .5s}
 @keyframes mkJalan{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.mk *{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.mk{transition:none!important}}
+.mk-fig{touch-action:none;user-select:none;-webkit-user-select:none}
+.mk.angkat .mk-fig{cursor:grabbing;filter:drop-shadow(0 14px 8px rgba(29,26,22,.28))}
+.mk.angkat .mk-tubuh{animation:mkAngkat .5s ease-in-out infinite!important}
+.mk.sedia .mk-fig{transform:scale(1.08);transition:transform .15s}
+@keyframes mkAngkat{0%,100%{transform:rotate(-8deg) translateY(-4px)}50%{transform:rotate(8deg) translateY(-8px)}}
 @media print{.mk{display:none}}`;
 
 let id=ID[0],m="gembira",tBual=null,tRawak=null,tLena=null,cucuk=[],kunciRasa=0;
@@ -181,7 +186,49 @@ function lukisPanel(){
  <div class="mk-bawah"><button type="button" data-a="sorok">Sorokkan</button><button type="button" data-a="tutup">Tutup</button></div>`;
 }
 function bukaPanel(v){panel.hidden=!v;if(v){bual.classList.remove("on");clearTimeout(tBual)}fig.setAttribute("aria-expanded",String(v));if(v)lukisPanel()}
-fig.addEventListener("click",()=>{
+// ---------- Tekan lama dan seret ke tempat lain ----------
+let sr=null,abaiKlik=false,tRehatJalan=0;
+const ANGKAT={oyen:"Meow! Turunkan saya!",bolt:"Mod terbang diaktifkan!",hoot:"Hoo! Saya boleh terbang sendiri...",dino:"RAWR! Tinggi sangat!",pipi:"Wah, koordinat baharu!"};
+const LETAK={oyen:"Tempat baharu. Boleh tidur sini.",bolt:"Koordinat disimpan.",hoot:"Pemandangan bagus dari sini.",dino:"Dino suka tempat ni!",pipi:"Kedudukan tepat. Simetri!"};
+fig.addEventListener("pointerdown",e=>{
+ if(e.button!==0||sr)return;
+ const r=box.getBoundingClientRect();
+ sr={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:r.bottom-e.clientY,aktif:false,t:setTimeout(()=>mulaAngkat(),320)};
+ box.classList.add("sedia");
+});
+function mulaAngkat(){
+ if(!sr||sr.aktif)return;sr.aktif=true;box.classList.remove("sedia");
+ if(sedangKacau){sedangKacau=false;cancelAnimationFrame(rafK);box.classList.remove("kejar");tanya.hidden=true}
+ bukaPanel(false);box.classList.remove("jalan","balik");box.style.transition="none";box.classList.add("angkat");
+ try{fig.setPointerCapture(sr.id)}catch(e){}
+ rasa("terkejut",true);cakap(ANGKAT[id]||"Wah!",2400);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+}
+function gerakAngkat(x,y){
+ const w=fig.offsetWidth||96;
+ const L=Math.max(4,Math.min(x-sr.dx,innerWidth-w-4)),B=Math.max(8,Math.min(innerHeight-y-sr.dy,innerHeight-w-8));
+ box.style.left=Math.round(L)+"px";box.style.bottom=Math.round(B)+"px";box.classList.toggle("kanan",L>innerWidth/2);
+}
+fig.addEventListener("pointermove",e=>{
+ if(!sr||e.pointerId!==sr.id)return;
+ if(!sr.aktif){if(Math.hypot(e.clientX-sr.x0,e.clientY-sr.y0)>10){clearTimeout(sr.t);mulaAngkat()}else return}
+ e.preventDefault();gerakAngkat(e.clientX,e.clientY);
+});
+function habisAngkat(e){
+ if(!sr||(e&&e.pointerId!==sr.id))return;
+ clearTimeout(sr.t);box.classList.remove("sedia");
+ if(sr.aktif){
+  abaiKlik=true;setTimeout(()=>{abaiKlik=false},400);
+  box.classList.remove("angkat");box.style.transition="";
+  const r=box.getBoundingClientRect();
+  try{sessionStorage.setItem("sksm-maskot-x",String(Math.round(r.left)));sessionStorage.setItem("sksm-maskot-b",String(Math.round(innerHeight-r.bottom)))}catch(err){}
+  tRehatJalan=Date.now()+60000;rasa("gembira",true,true);cakap(LETAK[id]||"Terima kasih!",2600);
+ }
+ sr=null;
+}
+fig.addEventListener("pointerup",habisAngkat);fig.addEventListener("pointercancel",habisAngkat);
+fig.addEventListener("contextmenu",e=>{if(sr)e.preventDefault()});
+fig.addEventListener("click",e=>{
+ if(abaiKlik){e.preventDefault();e.stopImmediatePropagation();return}
  if(sedangKacau){tanyaKacau();return}
  const now=Date.now();cucuk=cucuk.filter(t=>now-t<1500);cucuk.push(now);
  if(cucuk.length>=4){cucuk=[];bukaPanel(false);rasa("marah",false,true);return}
@@ -215,7 +262,7 @@ function hadX(){const w=box.querySelector(".mk-fig").offsetWidth||96;return Math
 function letak(x,animasi){box.style.left=Math.round(Math.min(Math.max(8,x),hadX()))+"px";box.classList.toggle("kanan",x>innerWidth/2)}
 function jalan(){
  clearTimeout(tJalan);tJalan=setTimeout(jalan,18000+Math.random()*20000);
- if(kurangGerak||document.hidden||sedangKacau||box.classList.contains("sorok")||!panel.hidden||m==="mengantuk"||m==="marah")return;
+ if(kurangGerak||document.hidden||sedangKacau||sr||Date.now()<tRehatJalan||box.classList.contains("sorok")||!panel.hidden||m==="mengantuk"||m==="marah")return;
  const x0=box.getBoundingClientRect().left,x1=8+Math.random()*(hadX()-8),jarak=Math.abs(x1-x0);if(jarak<60)return;
  const saat=Math.min(7,Math.max(1.6,jarak/70));
  box.classList.toggle("balik",x1>x0&&id!=="pipi");box.classList.add("jalan");box.style.transition=`left ${saat}s linear`;
@@ -241,9 +288,9 @@ const KATA={oyen:{kejar:"Tikus! Eh, tetikus!",duduk:"Saya nak tidur atas kerja c
  pipi:{kejar:"Jarak ke tetikus: π sentimeter.",duduk:"Saya duduk tepat di tengah. Simetri!",nota:"Nota: 1 + 1 = kawan.",gegar:"Bergetar seperti graf sinus!",taip:"Ada nombor dalam ayat tu?"}};
 function kata(k){return (KATA[id]||KATA.oyen)[k]}
 function jadualKacau(ms){clearTimeout(tKacau);tKacau=setTimeout(kacau,ms==null?(25000+Math.random()*30000):ms)}
-function bolehKacau(){return kacauHidup()&&!kurangGerak&&!document.hidden&&!box.classList.contains("sorok")&&panel.hidden&&tanya.hidden&&!sedangKacau}
+function bolehKacau(){return kacauHidup()&&!sr&&Date.now()>tRehatJalan&&!kurangGerak&&!document.hidden&&!box.classList.contains("sorok")&&panel.hidden&&tanya.hidden&&!sedangKacau}
 function pindah(x,yBawah,saat){box.style.transition=`left ${saat}s ease-in-out,bottom ${saat}s ease-in-out`;box.style.left=Math.round(Math.max(4,Math.min(x,innerWidth-(fig.offsetWidth||96)-4)))+"px";box.style.bottom=Math.round(Math.max(8,Math.min(yBawah,innerHeight-(fig.offsetHeight||96)-70)))+"px";box.classList.toggle("kanan",x>innerWidth/2)}
-function balikBawah(){const x=box.getBoundingClientRect().left;box.classList.add("jalan");pindah(x,14,1.6);setTimeout(()=>{box.classList.remove("jalan","kejar");box.style.transition="";box.style.bottom="";},1700)}
+function balikBawah(){try{sessionStorage.removeItem("sksm-maskot-b")}catch(e){}const x=box.getBoundingClientRect().left;box.classList.add("jalan");pindah(x,14,1.6);setTimeout(()=>{box.classList.remove("jalan","kejar");box.style.transition="";box.style.bottom="";},1700)}
 function tapak(x,y){const t=document.createElement("span");t.className="mk-tapak";t.style.left=x+"px";t.style.top=y+"px";t.innerHTML='<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4" fill="#6b4a2f"/><circle cx="4" cy="7" r="2.2" fill="#6b4a2f"/><circle cx="9" cy="4" r="2.2" fill="#6b4a2f"/><circle cx="15" cy="6" r="2.2" fill="#6b4a2f"/></svg>';document.body.append(t);setTimeout(()=>t.remove(),4100)}
 function tamatKacau(){if(!sedangKacau)return;sedangKacau=false;cancelAnimationFrame(rafK);box.classList.remove("kejar");tanya.hidden=true;balikBawah();rasa("gembira",true)}
 function kejar(){ // kejar kursor selama 6 saat, tinggalkan tapak
@@ -283,7 +330,7 @@ tanya.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)retu
 document.addEventListener("pointermove",e=>{tuju.x=e.clientX;tuju.y=e.clientY},{passive:true});
 // Komen kecil bila cikgu menaip lama (tidak mengubah apa-apa teks)
 let taipN=0,taipT=0;document.addEventListener("input",e=>{if(!kacauHidup()||sedangKacau||!e.target.matches("textarea,input[type=text],input:not([type])"))return;taipN++;if(taipN>60&&Date.now()>taipT){taipN=0;taipT=Date.now()+90000;rasa("terkejut",true);cakap(kata("taip"),2600);setTimeout(()=>rasa("gembira",true),2600)}},true);
-function pasang(){document.body.append(box);if(document.querySelector(".bnav"))box.classList.add("bn");try{if(localStorage.getItem(HS))box.classList.add("sorok")}catch(e){}lukis();segar();let x0=14;try{x0=+sessionStorage.getItem("sksm-maskot-x")||14}catch(e){}letak(x0);tJalan=setTimeout(jalan,7000);jadualKacau(halamanKerja?20000:null);if(!box.classList.contains("sorok"))setTimeout(()=>cakap(F[id].ayat.gembira[0],3200),1800)}
+function pasang(){document.body.append(box);if(document.querySelector(".bnav"))box.classList.add("bn");try{if(localStorage.getItem(HS))box.classList.add("sorok")}catch(e){}lukis();segar();let x0=14;try{x0=+sessionStorage.getItem("sksm-maskot-x")||14;const b0=+sessionStorage.getItem("sksm-maskot-b");if(b0>20)box.style.bottom=Math.min(b0,innerHeight-120)+"px"}catch(e){}letak(x0);tJalan=setTimeout(jalan,7000);jadualKacau(halamanKerja?20000:null);if(!box.classList.contains("sorok"))setTimeout(()=>cakap(F[id].ayat.gembira[0],3200),1800)}
 if(document.body)pasang();else document.addEventListener("DOMContentLoaded",pasang);
 window.SKSMKawan={kacau:()=>{try{localStorage.setItem(KK,"1")}catch(e){}sedangKacau=false;kacau()},tukar:k=>{if(F[k]){id=k;simpan();lukis()}},rasa:x=>MOOD.includes(x)&&rasa(x,false,true),senarai:ID};
 })();

@@ -66,7 +66,8 @@ function itemH(x,opt){
   if(n>0)w+=" · "+(n===1?"esok":n+" hari lagi");else if(n<=0&&na>=0)w+=" · sedang berjalan";else if(opt.lewat)w+=" · sudah lepas";}
  else w=BLNP[x.b-1]+" · cadangan persediaan";
  const lewat=opt.lewat&&d&&beza(tgl(x.e)||d)<0;
- return `<li class="${siap(x.id)?"done":""} ${lewat?"late":""}">${kotak(x.id,x.t)}<div class="it"><div class="t"><span class="tg ${esc(x.k.split(" ")[0])}">${esc(x.k)}</span>${esc(x.t)}${hintH(x)}</div><div class="w">${w}</div></div></li>`;
+ const jj=!opt.tanpaJ&&P.peranan?(petaJawatan()[x.id]||[]):[];
+ return `<li class="${siap(x.id)?"done":""} ${lewat?"late":""}">${kotak(x.id,x.t)}<div class="it"><div class="t">${opt.tanpaJ?"":`<span class="tg ${esc(x.k.split(" ")[0])}">${esc(x.k)}</span>`}${esc(x.t)}${hintH(x)}</div><div class="w">${w}${jj.length?` · <span class="jwn">${esc(jj.slice(0,2).join(", "))}${jj.length>2?" dan "+(jj.length-2)+" lagi":""}</span>`:""}</div></div></li>`;
 }
 
 function fokusList(){
@@ -135,13 +136,14 @@ function lukis(){
 
  $("#rutin").innerHTML=(P.rutin||[]).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("");
  $("#pautan").innerHTML=(P.pautan||[]).filter(p=>/^(https:\/\/|\/)/.test(p[1])).map(p=>`<a href="${esc(p[1])}" ${/^https/.test(p[1])?'target="_blank" rel="noopener"':""}>${esc(p[0])}</a>`).join("");
- rujukan();dek();pantas();
+ rujukan();jawatan();dek();pantas();
 }
 
 /* ---------- Dek kad, tab dan pelekat (gaya laman PdP interaktif) ---------- */
 const TABS=[
  {id:"hari",t:"Hari ini",e:"☀️",c:"#f2a900",bg:"#fff5d9"},
  {id:"fokus",t:"Fokus",e:"🎯",c:"#e0513a",bg:"#fde9e4"},
+ {id:"jawatan",t:"Jawatan",e:"🧭",c:"#0e7490",bg:"#e0f3f7"},
  {id:"rujukan",t:"Rujukan",e:"📂",c:"#1f9d6b",bg:"#e2f5ec"},
  {id:"rph",t:"RPH",e:"📝",c:"#2f6fd6",bg:"#e5eefc"},
  {id:"pbd",t:"PBD",e:"🏆",c:"#8a55c9",bg:"#f0e8fa"},
@@ -153,7 +155,8 @@ function idxDari(h){const i=TABS.findIndex(t=>t.id===h);return i<0?0:i}
 function statTab(id){
  const T=P.tugas||[];
  if(id==="hari"){const n=document.querySelectorAll("#kelas li:not(.empty)").length;return n?n+" kelas":"Tiada kelas"}
- if(id==="fokus"){const n=fokusList().length;return n?n+" perkara dekat":"Tiada yang mendesak"}
+ if(id==="fokus"){const n=fokusList().length;return n?(n>5?"5 perkara dahulu":n+" perkara dekat"):"Tiada yang mendesak"}
+ if(id==="jawatan"){const R=P.peranan;if(!R)return "Perlu kemas kini skrip";const ada={};T.forEach(x=>{if(!rehat(x))ada[x.id]=1});const ids=[...new Set(R.flatMap(r=>r.mula.concat(r.tahun)))].filter(i=>ada[i]);return ids.filter(siap).length+"/"+ids.length+" siap"}
  if(id==="rujukan"){const R=P.rujukan;return R?R.j.length+" jawatan":"Perlu kemas kini skrip"}
  if(id==="rph")return J?"Ikut jadual dan RPT":"Perlu jadual";
  if(id==="pbd")return "TP, tugasan, projek";
@@ -218,6 +221,39 @@ function gelembung(){
  if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))tGel=setInterval(tukar,6000);
 }
 
+/* ---------- Kerja ikut jawatan ---------- */
+let JW_K="",JW_Q="",JW_SIAP=false;const JW_BUKA=new Set();
+function petaJawatan(){const m={};(P.peranan||[]).forEach(r=>r.mula.concat(r.tahun).forEach(id=>{(m[id]=m[id]||[]).push(r.j)}));return m}
+function jawatan(){
+ const R=P.peranan,box=$("#jawatan");if(!box)return;
+ if(!R){box.innerHTML='<p class="empty">Senarai kerja terperinci bagi 28 jawatan sudah disediakan dalam Drive peribadi cikgu. Ia akan muncul di sini selepas Code.gs terbaharu ditampal dalam Sheet sekolah dan versi baharu di-deploy.</p>';$("#jw-tapis").innerHTML="";$("#jw-ring").textContent="";return}
+ const byId={};(P.tugas||[]).forEach(x=>byId[x.id]=x);
+ const F=(P.rujukan&&P.rujukan.f)||{};
+ $("#jw-tapis").innerHTML=["",...Object.keys(KW)].map(k=>`<button type="button" data-jk="${esc(k)}" aria-pressed="${JW_K===k}">${k||"Semua"}</button>`).join("")+`<button type="button" data-jsiap aria-pressed="${JW_SIAP}">Sembunyi yang siap</button>`;
+ const q=JW_Q.toLowerCase();
+ const L=R.filter(r=>(!JW_K||r.k===JW_K)&&(!q||r.j.toLowerCase().includes(q)||r.ringkas.toLowerCase().includes(q)||r.mula.concat(r.tahun).some(id=>byId[id]&&byId[id].t.toLowerCase().includes(q))||r.rutin.some(x=>x.toLowerCase().includes(q))));
+ let jum=0,ok=0;
+ box.innerHTML=L.length?L.map(r=>{
+  const ids=r.mula.concat(r.tahun).filter(id=>byId[id]&&!rehat(byId[id]));
+  const s=ids.filter(siap).length;jum+=ids.length;ok+=s;
+  const pc=ids.length?Math.round(s/ids.length*100):0;
+  const li=id=>{const x=byId[id];if(!x||(JW_SIAP&&siap(id)))return"";return itemH(x,{lewat:true,tanpaJ:true})};
+  const mula=r.mula.map(li).join("");
+  const bul={};r.tahun.forEach(id=>{const x=byId[id];if(x)(bul[x.b]=bul[x.b]||[]).push(id)});
+  const tahun=Object.keys(bul).sort((a,b)=>a-b).map(b=>{const h=bul[b].map(li).join("");return h?`<h4>${BLNP[b-1]}</h4><ul class="ck">${h}</ul>`:""}).join("");
+  const sb=(r.sumber||[]).map(x=>F[x[1]]&&okId(F[x[1]][1])?`<a class="fc" data-f="${esc(x[1])}" href="${urlF(F[x[1]][1])}" target="_blank" rel="noopener">📁 ${esc(x[0])}</a>`:"").join("");
+  const buka=JW_BUKA.has(r.j)||!!q;
+  return `<details class="jw" style="--c:${KW[r.k]||"var(--ink)"}" data-j="${esc(r.j)}" ${buka?"open":""}><summary><span class="tg ${esc(r.k.split(" ")[0])}">${esc(r.k)}</span><b>${esc(r.j)}</b><span class="jwp"><i style="width:${pc}%"></i></span><small>${s}/${ids.length}</small></summary>
+   <p class="jwr">${esc(r.ringkas)}</p>
+   ${mula?`<h4>Mula dahulu</h4><ul class="ck">${mula}</ul>`:""}
+   ${tahun?`<div class="jwt">${tahun}</div>`:""}
+   ${r.rutin.length?`<h4>Rutin dan peringatan</h4><ul class="jwu">${r.rutin.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+   ${sb?`<h4>Sumber</h4><div class="rjf">${sb}</div>`:""}
+   ${r.nota?`<p class="leg">${esc(r.nota)}</p>`:""}
+  </details>`}).join(""):'<p class="empty">Tiada jawatan atau kerja yang sepadan.</p>';
+ $("#jw-ring").textContent=ok+" daripada "+jum+" kerja siap dalam "+L.length+" jawatan";
+}
+
 /* ---------- Rujukan ikut jawatan ---------- */
 let RJ_K="",RJ_Q="";
 const okId=id=>/^[A-Za-z0-9_-]{10,80}$/.test(id||"");
@@ -271,6 +307,7 @@ document.addEventListener("click",e=>{
  const pl=e.target.closest("#pills button");if(pl){pilih(+pl.dataset.i);return}
  const ap=e.target.closest("[data-tab]");if(ap){pilih(idxDari(ap.dataset.tab),{tatal:true});return}
  const fc=e.target.closest("a.fc[data-f]");if(fc){ingatBuka(fc.dataset.f);setTimeout(rujukan,300);return}
+ const jk=e.target.closest("#jw-tapis button");if(jk){if(jk.hasAttribute("data-jsiap"))JW_SIAP=!JW_SIAP;else JW_K=jk.dataset.jk;jawatan();return}
  const rk=e.target.closest("#rj-tapis button");if(rk){RJ_K=rk.dataset.rk;rujukan();return}
  const st=e.target.closest("#stk span");if(st){st.classList.remove("lompat");void st.offsetWidth;st.classList.add("lompat");return}
  const b=e.target.closest(".box");if(b){tanda(b.dataset.id,b.getAttribute("aria-pressed")!=="true");return}
@@ -278,6 +315,8 @@ document.addEventListener("click",e=>{
 });
 $("#f-more").onclick=()=>{semua=!semua;lukis()};
 $("#rj-cari").addEventListener("input",e=>{RJ_Q=e.target.value.trim();rujukan()});
+$("#jw-cari").addEventListener("input",e=>{JW_Q=e.target.value.trim();jawatan()});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("jw")){if(d.open)JW_BUKA.add(d.dataset.j);else JW_BUKA.delete(d.dataset.j)}},true);
 $("#dk-kiri").onclick=()=>pilih(AKTIF-1);
 $("#dk-kanan").onclick=()=>pilih(AKTIF+1);
 (function(){

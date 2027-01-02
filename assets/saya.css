@@ -212,3 +212,23 @@ body:has(#papan:not([hidden])){background:var(--temabg)}
 .rbaru h3,.rumum h3{font-size:15px;font-weight:800;margin-bottom:8px}
 @media(max-width:560px){.rj{grid-template-columns:1fr}.ap{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.bunting svg,.stk span,.kd.on .ke,.bub.pop,.pn.masuk{animation:none!important}.kd{transition:none}}
+/* Kerja ikut jawatan */
+#jawatan{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+details.jw{border:2px solid var(--ink);border-left:10px solid var(--c);border-radius:18px;background:#fff;box-shadow:0 3px 0 var(--ink);padding:0 14px}
+details.jw summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;cursor:pointer}
+details.jw summary::-webkit-details-marker{display:none}
+details.jw summary b{font-weight:800;flex:1;min-width:160px}
+details.jw summary .tg{margin:0}
+details.jw summary small{font-size:12px;font-weight:800;color:var(--soft)}
+.jwp{width:80px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.jwp i{display:block;height:100%;background:var(--kelas)}
+details.jw[open] summary{border-bottom:1px dashed var(--line)}
+.jwr{margin:10px 0 4px;color:var(--soft);font-size:14px}
+details.jw h4{font-size:14px;font-weight:800;margin:14px 0 2px;color:var(--c)}
+.jwt h4{color:var(--ink)}
+.jwu{margin:4px 0 0;padding-left:20px;font-size:14px}
+.jwu li{margin:3px 0}
+details.jw .rjf{margin-bottom:4px}
+details.jw > .leg{margin-bottom:12px}
+details.jw > :last-child{margin-bottom:12px}
+.jwn{color:#0e7490;font-weight:700}

@@ -125,6 +125,7 @@ const FAIL_PAPAN_SAYA = "1BLmrxgaOe2O75vt03TdAkqAIqdKT7JbY";
 const NAMA_PAPAN_SAYA = "SKSM papan peribadi Anas 2027 (peribadi, jangan kongsi).json";
 const FAIL_RUJUKAN_SAYA = "1MoCxvVXie7s9O9B4s60RaMau32ZiBd7S";
 const NAMA_RUJUKAN_SAYA = "SKSM rujukan jawatan Anas 2027 (peribadi, jangan kongsi).json";
+const NAMA_TUGASAN_SAYA = "SKSM tugasan jawatan Anas 2027 (peribadi, jangan kongsi).json";
 function pemilikPapan_(who) { const n = String(who || "").toUpperCase(); return n.indexOf("ANAS") >= 0 && n.indexOf("NAZMI") >= 0; }
 function failNama_(id, nama) {
   let f = null;
@@ -680,8 +681,7 @@ function postSekolah_(b) {
       let jadual = null;
       const fj = failNama_(FAIL_JADUAL_GURU, NAMA_JADUAL_GURU);
       if (fj) { try { (JSON.parse(fj.getBlob().getDataAsString("UTF-8")).guru || []).forEach(function (g) { if (pemilikPapan_(g.n)) jadual = g; }); } catch (e) {} }
-      const dataPapan = JSON.parse(f.getBlob().getDataAsString("UTF-8"));
-      try { const fr = failNama_(FAIL_RUJUKAN_SAYA, NAMA_RUJUKAN_SAYA); if (fr) { const r = JSON.parse(fr.getBlob().getDataAsString("UTF-8")); if (r && r.rujukan) dataPapan.rujukan = r.rujukan; } } catch (e) {}
+      const dataPapan = papanSaya_();
       return { ok: true, who: who, data: dataPapan, jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}"), peringatan: peringatanHidup_() };
     }
     if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
@@ -808,7 +808,26 @@ function rphBaca_(r) {
 function papanSaya_() {
   const f = failNama_(FAIL_PAPAN_SAYA, NAMA_PAPAN_SAYA);
   if (!f) throw new Error("Fail papan peribadi tidak dijumpai dalam Drive.");
-  return JSON.parse(f.getBlob().getDataAsString("UTF-8"));
+  const P = JSON.parse(f.getBlob().getDataAsString("UTF-8"));
+  // Fail tambahan peribadi: versi terbaharu dengan nama yang sama digunakan.
+  const r = jsonTerkini_(NAMA_RUJUKAN_SAYA);
+  if (r && r.rujukan) P.rujukan = r.rujukan;
+  const t = jsonTerkini_(NAMA_TUGASAN_SAYA);
+  if (t) {
+    if (Array.isArray(t.peranan)) P.peranan = t.peranan;
+    if (Array.isArray(t.tugasTambah)) {
+      const ada = {}; (P.tugas || []).forEach(function (x) { ada[x.id] = 1; });
+      P.tugas = (P.tugas || []).concat(t.tugasTambah.filter(function (x) { return x && x.id && !ada[x.id]; }));
+    }
+  }
+  return P;
+}
+function jsonTerkini_(nama) {
+  try {
+    const it = DriveApp.getFilesByName(nama); let best = null;
+    while (it.hasNext()) { const f = it.next(); if (f.isTrashed()) continue; if (!best || f.getDateCreated() > best.getDateCreated()) best = f; }
+    return best ? JSON.parse(best.getBlob().getDataAsString("UTF-8")) : null;
+  } catch (e) { return null; }
 }
 function tarikhKL_(d) { return Utilities.formatDate(d || new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd"); }
 function tambahHari_(iso, n) { const p = iso.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2] + n, 12); return Utilities.formatDate(d, "Asia/Kuala_Lumpur", "yyyy-MM-dd"); }
