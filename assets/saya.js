@@ -35,7 +35,7 @@ async function buka(k,senyap){
  m.textContent=senyap?"Membuka...":"Menyemak kod...";$("#g-ok").disabled=true;
  try{
   const j=await panggil({action:"saya",kod:k});
-  if(!j.ok){buangKod();m.textContent=/tidak sah|Terlalu/.test(j.error||"")?j.error:(/peribadi/.test(j.error||"")?"Halaman ini peribadi.":(j.error||"Tidak dapat dibuka."));if(/Tindakan tidak dikenali|action/i.test(j.error||""))m.textContent="Skrip sekolah perlu dikemas kini (tampal Code.gs baharu dan deploy versi baharu).";return}
+  if(!j.ok){buangKod();m.textContent=/tidak sah|Terlalu/.test(j.error||"")?j.error:(/peribadi/.test(j.error||"")?"Halaman ini peribadi.":(j.error||"Tidak dapat dibuka."));if(/Tindakan tidak dikenali|action/i.test(j.error||""))m.textContent="Skrip sekolah perlu dikemas kini (tampal Code.gs baharu dan deploy versi baharu).";if(/permission|kebenaran/i.test(j.error||""))m.textContent="Skrip sekolah perlukan kebenaran baharu. Dalam Sheet sekolah, pilih menu Papan saya: hidupkan peringatan e-mel, kemudian tekan Allow.";return}
   kod=k;simpanKod(k,$("#g-ingat").checked||!!(function(){try{return localStorage.getItem(KS)}catch(e){}})());
   P=j.data||{};J=j.jadual||null;
   let lokal={};try{lokal=JSON.parse(localStorage.getItem("sksm-saya-tanda")||"{}")}catch(e){}

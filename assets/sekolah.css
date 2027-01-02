@@ -639,3 +639,18 @@ footer a{color:#fff}
 .oprlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .oprit{display:grid;gap:4px;text-align:left;cursor:pointer;font:inherit;padding:14px}
 .oprit small{color:var(--soft)}.oprit span{font-weight:800;color:var(--tc,#c0562a);font-size:13px}
+/* Pintu peti harta karun ke papan peribadi */
+footer .harta{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:rgba(255,216,77,.08);border:1.5px dashed rgba(255,216,77,.35);transition:transform .2s,background .2s}
+footer .harta:hover,footer .harta:focus-visible{background:rgba(255,216,77,.18);transform:translateY(-3px) rotate(-3deg)}
+footer .harta svg{width:54px;height:54px;overflow:visible}
+.hk-peti{transform-origin:32px 56px;animation:hkGoyang 3s ease-in-out infinite}
+.hk-tutup{transform-origin:10px 34px;animation:hkBuka 4.5s ease-in-out infinite}
+.hk-syiling{transform-origin:31px 34px;animation:hkSyiling 4.5s ease-in-out infinite}
+.hk-kilau{animation:hkKilau 1.6s ease-in-out infinite}
+footer .harta:hover .hk-tutup{animation-duration:1.4s}
+footer .harta:hover .hk-syiling{animation-duration:1.4s}
+@keyframes hkGoyang{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2px) rotate(-3deg)}75%{transform:translateY(-1px) rotate(3deg)}}
+@keyframes hkBuka{0%,45%,100%{transform:rotate(0)}60%,80%{transform:rotate(-32deg)}}
+@keyframes hkSyiling{0%,48%,100%{transform:translateY(8px) scale(.6);opacity:0}62%,80%{transform:translateY(-6px) scale(1);opacity:1}}
+@keyframes hkKilau{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.hk-peti,.hk-tutup,.hk-syiling,.hk-kilau{animation:none}}

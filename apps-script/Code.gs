@@ -674,7 +674,7 @@ function postSekolah_(b) {
       let jadual = null;
       const fj = failNama_(FAIL_JADUAL_GURU, NAMA_JADUAL_GURU);
       if (fj) { try { (JSON.parse(fj.getBlob().getDataAsString("UTF-8")).guru || []).forEach(function (g) { if (pemilikPapan_(g.n)) jadual = g; }); } catch (e) {} }
-      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")), jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}"), peringatan: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "peringatanHarian"; }) };
+      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")), jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}"), peringatan: peringatanHidup_() };
     }
     if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
     if (b.action === "jadualGuru") {
@@ -826,6 +826,10 @@ function peringatanHarian() {
   txt += "Tanda siap dan bina RPH di https://skserimendapat.org/saya/\n";
   const n = hariIni.length + esokL.length;
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (ahad ? "Papan kerja: minggu ini" : "Papan kerja: " + n + " perkara hari ini dan esok"), txt);
+}
+function peringatanHidup_() {
+  try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "peringatanHarian"; }); }
+  catch (e) { return null; } // kebenaran pencetus belum diberi: papan tetap dibuka
 }
 function hidupkanPeringatan() {
   hentikanPeringatan_(true);

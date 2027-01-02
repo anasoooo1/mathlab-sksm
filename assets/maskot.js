@@ -134,7 +134,13 @@ const css=`
 @keyframes mkAir{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
 @keyframes mkZ{0%,100%{opacity:.2;transform:translateY(2px)}50%{opacity:1;transform:translateY(-3px)}}
 @keyframes mkUrat{to{transform:scale(1.2)}}
+.mk.jalan .mk-tubuh{animation:mkJalan .42s ease-in-out infinite!important}
+.mk.balik .mk-fig svg{transform:scaleX(-1)}
+.mk.kanan .mk-bual{left:auto;right:calc(var(--mk) - 8px);border-radius:16px 16px 4px 16px}
+.mk.kanan .mk-panel{left:auto;right:0}
+@keyframes mkJalan{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.mk *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.mk{transition:none!important}}
 @media print{.mk{display:none}}`;
 
 let id=ID[0],m="gembira",tBual=null,tRawak=null,tLena=null,cucuk=[],kunciRasa=0;
@@ -178,7 +184,23 @@ function segar(){clearTimeout(tLena);if(m==="mengantuk"&&Date.now()>kunciRasa)ra
 let yL=scrollY,tS=0;addEventListener("scroll",()=>{const dy=Math.abs(scrollY-yL);yL=scrollY;segar();if(dy>260&&Date.now()>tS&&Date.now()>kunciRasa&&!box.classList.contains("sorok")){tS=Date.now()+8000;const lama=m;rasa("terkejut");setTimeout(()=>{if(m==="terkejut")rasa(lama==="mengantuk"?"gembira":lama,true)},1800)}},{passive:true});
 document.addEventListener("keydown",segar);
 tRawak=setInterval(()=>{if(document.hidden||Date.now()<kunciRasa||!panel.hidden||box.classList.contains("sorok")||m==="mengantuk")return;const p=Math.random();rasa(p<.55?"gembira":p<.7?"sedih":p<.82?"terkejut":"marah",Math.random()<.4);setTimeout(()=>{if(Date.now()>kunciRasa&&m!=="mengantuk")rasa("gembira",true)},5000)},26000);
-function pasang(){document.body.append(box);if(document.querySelector(".bnav"))box.classList.add("bn");try{if(localStorage.getItem(HS))box.classList.add("sorok")}catch(e){}lukis();segar();if(!box.classList.contains("sorok"))setTimeout(()=>cakap(F[id].ayat.gembira[0],3200),1800)}
+// Berjalan sendiri di bahagian bawah skrin
+const kurangGerak=matchMedia("(prefers-reduced-motion: reduce)").matches;let tJalan=null;
+const JALAN={oyen:["Jalan-jalan cari ikan...","Meow, tempat ni lebih cerah."],bolt:["Bergerak ke koordinat baharu.","Bip, roda saya laju!"],hoot:["Meronda perpustakaan...","Hoo, nak tengok sebelah sana."],dino:["Pemanasan badan dulu!","Lari, lari, lari!"],pipi:["Mengukur jarak... 3.14 langkah!","Jom cari nombor tersembunyi."]};
+function hadX(){const w=box.querySelector(".mk-fig").offsetWidth||96;return Math.max(8,innerWidth-w-84)}
+function letak(x,animasi){box.style.left=Math.round(Math.min(Math.max(8,x),hadX()))+"px";box.classList.toggle("kanan",x>innerWidth/2)}
+function jalan(){
+ clearTimeout(tJalan);tJalan=setTimeout(jalan,18000+Math.random()*20000);
+ if(kurangGerak||document.hidden||box.classList.contains("sorok")||!panel.hidden||m==="mengantuk"||m==="marah")return;
+ const x0=box.getBoundingClientRect().left,x1=8+Math.random()*(hadX()-8),jarak=Math.abs(x1-x0);if(jarak<60)return;
+ const saat=Math.min(7,Math.max(1.6,jarak/70));
+ box.classList.toggle("balik",x1>x0&&id!=="pipi");box.classList.add("jalan");box.style.transition=`left ${saat}s linear`;
+ if(Math.random()<.45){const a=JALAN[id];cakap(a[Math.floor(Math.random()*a.length)],2400)}
+ letak(x1);
+ setTimeout(()=>{box.classList.remove("jalan","balik");box.style.transition="";try{sessionStorage.setItem("sksm-maskot-x",String(Math.round(x1)))}catch(e){}},saat*1000);
+}
+addEventListener("resize",()=>letak(box.getBoundingClientRect().left));
+function pasang(){document.body.append(box);if(document.querySelector(".bnav"))box.classList.add("bn");try{if(localStorage.getItem(HS))box.classList.add("sorok")}catch(e){}lukis();segar();let x0=14;try{x0=+sessionStorage.getItem("sksm-maskot-x")||14}catch(e){}letak(x0);tJalan=setTimeout(jalan,7000);if(!box.classList.contains("sorok"))setTimeout(()=>cakap(F[id].ayat.gembira[0],3200),1800)}
 if(document.body)pasang();else document.addEventListener("DOMContentLoaded",pasang);
 window.SKSMKawan={tukar:k=>{if(F[k]){id=k;simpan();lukis()}},rasa:x=>MOOD.includes(x)&&rasa(x,false,true),senarai:ID};
 })();
