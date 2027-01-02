@@ -320,7 +320,7 @@ render();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
 document.querySelectorAll(".rv").forEach(x=>io.observe(x));
 async function load(){
- if(API_URL){for(let n=0;n<3;n++){try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(API_URL+(API_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",signal:ac.signal});clearTimeout(tm);const j=await r.json();if(j&&j.ok&&j.data){D=Object.assign({},DEF,j.data);render();$("src").textContent="Kandungan dikemas kini dari Google Sheet panitia.";return}}catch(e){}await new Promise(r=>setTimeout(r,1500))}}
+ if(API_URL){for(let n=0;n<3;n++){try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(API_URL+(API_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",signal:ac.signal});clearTimeout(tm);const j=await r.json();if(j&&j.ok&&j.data){const jd={};Object.keys(j.data).forEach(k=>{const v=j.data[k];if(Array.isArray(v)&&(v.length>1||!DEF[k]))jd[k]=v});D=Object.assign({},DEF,jd);render();$("src").textContent="Kandungan dikemas kini dari Google Sheet panitia.";return}}catch(e){}await new Promise(r=>setTimeout(r,1500))}}
  if(!SHEET_ID)return;
  const tabs=[...new Set(Object.keys(DEF).concat(["OPR","Sumber","Pencapaian"]))],nd={};let got=0;
  await Promise.all(tabs.map(async t=>{try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(t)}`,{cache:"no-store"});if(!r.ok)return;const tx=await r.text();if(/^\s*</.test(tx))return;const a=csv(tx);if(a.length&&a[0].length>1||t==="Penyokong"||t==="Topik"){nd[t]=a;got++}}catch(e){}}));
