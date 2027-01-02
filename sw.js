@@ -1,7 +1,7 @@
 /* Service worker SK Seri Mendapat: laman boleh dibuka semula tanpa internet.
    Halaman: cuba rangkaian dahulu, guna salinan jika luar talian. Fail lain dari laman ini: salinan dahulu, kemas kini di belakang. */
-const V="sksm-20270102b";
-const AWAL=["/","/jadual/","/assets/data-2027.js?v=20270102b","/assets/jadual.js?v=20270102b","/assets/jadual.css?v=20270102b","/gambar/logo.png","/gambar/ikon-192.png"];
+const V="sksm-20270102c";
+const AWAL=["/","/jadual/","/assets/data-2027.js?v=20270102c","/assets/jadual.js?v=20270102c","/assets/jadual.css?v=20270102c","/gambar/logo.png","/gambar/ikon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(AWAL).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
