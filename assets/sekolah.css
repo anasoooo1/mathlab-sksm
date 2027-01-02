@@ -654,3 +654,48 @@ footer .harta:hover .hk-syiling{animation-duration:1.4s}
 @keyframes hkSyiling{0%,48%,100%{transform:translateY(8px) scale(.6);opacity:0}62%,80%{transform:translateY(-6px) scale(1);opacity:1}}
 @keyframes hkKilau{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.hk-peti,.hk-tutup,.hk-syiling,.hk-kilau{animation:none}}
+/* Cerita lencana */
+.lstory{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px auto 0;max-width:560px}
+.lsn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--card,#fffdf8);font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.lsn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.lsf{position:relative;width:min(380px,78vw);aspect-ratio:3/4;border:2px solid var(--ink);border-radius:24px;overflow:hidden;background:#fbf6ea;box-shadow:0 6px 0 var(--ink);touch-action:pan-y;user-select:none;outline:none}
+.lsf:focus-visible{outline:3px solid var(--yel,#ffd84d);outline-offset:3px}
+.lsbg{position:absolute;inset:0;display:grid;place-items:center;filter:blur(14px) saturate(1.2);opacity:.35;transform:scale(1.25);transition:opacity .5s,filter .5s}
+.lsbg img{width:80%}
+.lstory.penuh .lsbg{opacity:.18}
+.lsk{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:13px;font-weight:800;color:var(--tc,#9a4a1f)}
+.lsart{position:absolute;left:10%;right:10%;top:12%;height:56%;display:grid;place-items:center}
+.lsart svg,.lsart img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(29,26,22,.25))}
+.lsart.masuk{animation:lsMasuk .7s cubic-bezier(.2,1.5,.4,1) both}
+.lstory[data-arah="kiri"] .lsart.masuk{animation-name:lsMasukKiri}
+.lsart svg{animation:lsApung 3.2s ease-in-out .7s infinite}
+.lstory.penuh .lsart img{animation:lsNadi 2.6s ease-in-out infinite}
+.ls-kilau{transform-origin:135px 100px;animation:lsPusing 3s ease-in-out infinite}
+.ls-g{stroke-dasharray:130;animation:lsLukis 1.6s ease-out both}
+.ls-g:nth-child(2){animation-delay:.15s}.ls-g:nth-child(3){animation-delay:.3s}.ls-g:nth-child(4){animation-delay:.45s}.ls-g:nth-child(5){animation-delay:.6s}
+.ls-muka{animation:lsKelip 2.4s ease-in-out infinite}
+.lstx{position:absolute;left:14px;right:14px;bottom:52px;text-align:center}
+.lstx b{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:800}
+.lstx b i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.lstx span{display:block;margin-top:6px;font-size:14px;color:var(--soft,#6b6257);line-height:1.4}
+.lstx.masuk{animation:lsTeks .6s ease-out .15s both}
+.lsdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:6px}
+.lsdots button{width:8px;height:8px;border-radius:9px;border:0;padding:0;background:rgba(29,26,22,.25);cursor:pointer;overflow:hidden;transition:width .3s}
+.lsdots button.on{width:30px;background:rgba(29,26,22,.18)}
+.lsdots button.lalu{background:var(--tc,#9a4a1f)}
+.lsdots button i{display:block;height:100%;width:0;background:var(--tc,#9a4a1f)}
+.lstory.main .lsdots button.on i{animation:lsBar var(--lama,4.8s) linear forwards}
+.lstory.tahan .lsdots button.on i{animation-play-state:paused}
+.lstory:not(.main) .lsdots button.on i{width:100%}
+.lsp{position:absolute;right:12px;bottom:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(29,26,22,.55);color:#fff;font-size:11px;cursor:pointer}
+@media(max-width:560px){.lsn{display:none}.lsf{width:min(360px,88vw)}}
+@keyframes lsMasuk{from{opacity:0;transform:translateX(40px) scale(.6) rotate(8deg)}}
+@keyframes lsMasukKiri{from{opacity:0;transform:translateX(-40px) scale(.6) rotate(-8deg)}}
+@keyframes lsApung{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes lsNadi{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes lsPusing{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(20deg) scale(1.12)}}
+@keyframes lsLukis{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}
+@keyframes lsKelip{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes lsTeks{from{opacity:0;transform:translateY(12px)}}
+@keyframes lsBar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.lstory *{animation:none!important}}
