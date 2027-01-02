@@ -14,10 +14,10 @@ const PAKAIAN_SAH=true;
 const PAKAIAN=[
  {h:1,t:"Uniform sekolah",s:"Pakaian seragam sekolah lengkap.",w:["putih","navy"]},
  {h:2,t:"Baju PJ",s:"Warna ungu atau pink.",w:["ungu","pink"]},
- {h:3,t:"Baju sukan rumah atau T-shirt unit beruniform",s:"Ikut rumah sukan atau unit beruniform murid.",w:["merah","kuning","biru","navy"]},
+ {h:3,t:"Baju sukan rumah",s:"Atau T-shirt unit beruniform.",w:["merah","kuning","biru","navy"]},
  {h:4,t:"Baju PJ",s:"Warna ungu atau pink.",w:["ungu","pink"]},
  {h:5,t:"Uniform sekolah",s:"Pakaian seragam sekolah lengkap.",w:["putih","navy"]}];
-const T_P=["pakaian","👕","Pakaian ikut hari"],T_R=[["rambut","✂️","Peraturan rambut"],["hadir","🎒","Kehadiran"],["wa","💬","Nama anak dalam WhatsApp kelas"]];
+const T_P=["pakaian","👕","Pakaian"],T_R=[["rambut","✂️","Rambut"],["hadir","🎒","Kehadiran"],["wa","💬","WhatsApp kelas"]];
 const TAB=PAKAIAN_SAH?[T_P,...T_R]:[...T_R,T_P];
 let tab=TAB[0][0],langkah=0;
 function pakaian(){
@@ -25,7 +25,7 @@ function pakaian(){
  const d=hariIni(),sasar=d>=1&&d<=5?d:1,label=d>=1&&d<=5?"Hari ini · "+HN[d]:"Isnin depan";
  const p=PAKAIAN.find(x=>x.h===sasar);
  return `<div class="pd-kini"><span class="pd-lbl">${label}</span><b>${esc(p.t)}</b><span class="pd-sws">${sw(p.w)}</span></div>
- <div class="pd-minggu">${PAKAIAN.map(x=>`<div class="pd-hari${x.h===sasar?" on":""}"><span class="pd-hn">${HN[x.h]}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small><span class="pd-sws">${sw(x.w)}</span></div>`).join("")}</div>
+ <div class="pd-minggu">${PAKAIAN.map(x=>`<div class="pd-hari${x.h===sasar?" on":""}"><span class="pd-hn">${HN[x.h]}</span><span class="pd-ht"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="pd-sws">${sw(x.w)}</span></div>`).join("")}</div>
  <ul class="pd-nota"><li>Semua murid dibenarkan memakai pakaian sukan sepanjang tempoh jadual ini berkuat kuasa.</li><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`}
 function rambut(){
  const blok=(k,ic,t,ok,no)=>`<div class="pd-rb ${k}"><div class="pd-rbh"><span>${ic}</span><h3>${t}</h3></div>

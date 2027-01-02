@@ -708,24 +708,24 @@ footer .harta:hover .hk-syiling{animation-duration:1.4s}
 @media (prefers-reduced-motion:reduce){.bld .kbj,.bld .kbl{animation:none}}
 /* Panduan murid (assets/panduan.js) */
 .mgk{display:grid;gap:18px;min-width:0}
-.pd{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;min-width:0;scroll-margin-top:90px}
-.pd>h3{margin:2px 0 12px}
+.pd{container:pd/inline-size;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;min-width:0;scroll-margin-top:90px}
+.pd>h3{margin:2px 0 12px;font-size:19px}
 #ibubapa .pd{margin-top:18px}
 .pd-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .pd-tabs::-webkit-scrollbar{display:none}
-.pd-tabs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:var(--card);font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s,background .15s}
+.pd-tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;border-radius:99px;border:2px solid var(--ink);background:var(--card);font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s,background .15s}
 .pd-tabs button[aria-selected=true]{background:var(--yel);box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)}
 .pd-pn{margin-top:14px;animation:pdIn .3s ease}
 @keyframes pdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.pd-kini{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--yel);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
-.pd-kini b{font-size:20px}.pd-lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pd-kini{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--yel);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.pd-kini b{font-size:18px}.pd-lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .pd-sws{display:inline-flex;gap:4px}.pd-sw{width:18px;height:18px;border-radius:6px;border:2px solid var(--ink);display:inline-block}
-.pd-minggu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
-.pd-hari{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
-.pd-hari.on{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.pd-minggu{display:grid;gap:6px;margin-top:12px}
+.pd-hari{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card)}
+.pd-hari.on{border:2px solid var(--ink);background:#fffbe6}
 .pd-hn{font-size:12px;font-weight:800;color:var(--tc);text-transform:uppercase;letter-spacing:.05em}
-.pd-hari small{color:var(--soft);font-size:13px;flex:1}
-.pd-nota,.pd-kl{margin:14px 0 0;padding-left:18px;color:var(--soft)}
+.pd-ht b{margin-right:6px}.pd-ht small{color:var(--soft);font-size:13px}
+.pd-nota,.pd-kl{margin:12px 0 0;font-size:14px;padding-left:18px;color:var(--soft)}
 .pd-rbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pd-rb{padding:14px;border-radius:18px;border:2.5px solid var(--ink);background:var(--card)}
 .pd-rb.l{background:#eaf1ff}.pd-rb.p{background:#fdeaf4}
@@ -761,6 +761,7 @@ footer .harta:hover .hk-syiling{animation-duration:1.4s}
 .pd-lk button.ok span{background:var(--grn);color:#fff}
 .pd-nav{display:flex;gap:8px;margin-top:12px}.pd-nav button[disabled]{opacity:.4;cursor:default}
 .pd-siap{margin:10px 0 0;font-weight:700}.pd-kecil{margin:6px 0 0;font-size:13px;color:var(--soft)}
-@media(max-width:760px){.pd-minggu{grid-template-columns:1fr 1fr}.pd-rbs,.pd-hd,.pd-wa{grid-template-columns:1fr}}
+@container pd (max-width:600px){.pd-rbs,.pd-hd,.pd-wa{grid-template-columns:1fr}}
+@media(max-width:760px){.pd-rbs,.pd-hd,.pd-wa{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.pd-pn,.pd-hl,.pd-cur{animation:none}}
 footer .fcp{font-size:14px;color:#b9ae9f}
