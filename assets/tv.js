@@ -32,13 +32,13 @@ const PIMPINAN=[
  ["Puan Siti Sawiyah binti Abd Gani","Penyelaras PPKI","/gambar/pentadbir/ppki.webp"]];
 const ENROL={"Prasekolah":25,"1 Ibnu Sina":35,"2 Ibnu Bajjah":19,"2 Ibnu Nafis":19,"3 Ibnu Sirin":36,"4 Ibnu Khaldun":32,"5 Ibnu Arabi":17,"5 Ibnu Battuta":21,"6 Ibnu Rusyd":30,"PPKI Al-Farabi":9,"PPKI Al-Biruni":7};
 const GURU=21,AKP=4;
-const VISI="Pendidikan Berkualiti, Insan Terdidik, Negara Sejahtera";
-const MISI="Melestarikan Sistem Pendidikan Yang Berkualiti Untuk Membangunkan Potensi Individu Bagi Memenuhi Aspirasi Negara";
+const VISI="Pendidikan Bermutu, Insan Terdidik, Negara Sejahtera";
+const MISI="Melestarikan Sistem Pendidikan yang Bermutu untuk Membangunkan Potensi Individu bagi Memenuhi Aspirasi Negara";
 const FOTO_SEKOLAH=[["/gambar/sejarah/5.jpg","Pintu masuk sekolah hari ini"],["/gambar/sejarah/6.jpg","Bangunan utama SK Seri Mendapat"],["/gambar/sejarah/7.jpg","Laluan masuk yang berwarna-warni"],["/gambar/sejarah/8.jpg","Taman dan laluan berpagar"],["/gambar/sejarah/3.jpg","Bangunan lama bertulis Sek. Keb. Seri Mendapat"],["/gambar/sejarah/4.jpg","Blok lama dengan tiang bendera"]];
 
 const MODES={
- semua:{i:"📺",n:"Semua maklumat",d:"Pengumuman, acara, takwim, bengkel RBT, waktu solat, video TV PSS, pencapaian dan galeri. Sesuai untuk dewan atau bilik guru.",s:["sambut","berita","acara","solat","bengkel","pinjaman","takwim","video","program","pentadbir","visi","statistik","pencapaian","galeri","ikuti"],src:null},
- pintu:{i:"🏫",n:"Pintu masuk dan ibu bapa",d:"Pengumuman, acara, takwim, video TV PSS, pentadbir, visi dan misi, pencapaian dan galeri sekolah.",s:["sambut","berita","acara","takwim","video","pentadbir","visi","statistik","pencapaian","galeri","ikuti"],src:null},
+ semua:{i:"📺",n:"Semua maklumat",d:"Pengumuman, acara, takwim, bengkel RBT, waktu solat, video TV PSS, pencapaian dan galeri. Sesuai untuk dewan atau bilik guru.",s:["sambut","bertugas","berita","acara","solat","bengkel","pinjaman","takwim","video","program","pentadbir","visi","statistik","pencapaian","galeri","ikuti"],src:null},
+ pintu:{i:"🏫",n:"Pintu masuk dan ibu bapa",d:"Pengumuman, acara, takwim, video TV PSS, pentadbir, visi dan misi, pencapaian dan galeri sekolah.",s:["sambut","bertugas","berita","acara","takwim","video","pentadbir","visi","statistik","pencapaian","galeri","ikuti"],src:null},
  bengkel:{i:"🛠️",n:"Bengkel RBT",d:"Murid bertugas, tempahan bengkel hari ini, alatan yang sedang dipinjam dan aktiviti RBT.",s:["bengkel","pinjaman","acara","program","pencapaian","galeri"],src:"RBT"},
  matematik:{i:"π",n:"Panitia Matematik",d:"Aktiviti, program, pencapaian dan galeri Panitia Matematik.",s:["sambut","acara","program","pencapaian","galeri","ikuti"],src:"Matematik"},
  surau:{i:"🕌",n:"Surau",d:"Waktu solat Merlimau dengan kiraan ke waktu seterusnya, pengumuman dan acara sekolah.",s:["solat","berita","acara","solat","video"],src:null}};
@@ -138,6 +138,12 @@ S.takwim=()=>{const T=takwim();if(!T.length)return[];const t=now(),a0=T[0].a,b0=
 S.program=()=>{const L=[];const add=(d,s,c)=>rows(d.Program).forEach(r=>{if(g(r,"Nama program"))L.push({r,s,c})});PAN.forEach(p=>{if(ikut(p))add(DATA[p.k],p.s,p.c)});if(!L.length)return[];
  const rank=x=>/dibuka/i.test(g(x.r,"Status"))?0:/akan/i.test(g(x.r,"Status"))?1:2;L.sort((a,b)=>rank(a)-rank(b));
  return[{id:"program",t:"Program panitia",h:`<div class="st"><span class="kick"><i></i>Program ${SESI}</span><h1 class="h">Program ${M.src?"Panitia "+esc(M.src):"panitia"}</h1></div><div class="pg st">${L.slice(0,6).map(x=>`<div class="card"><span class="chip ${/dibuka/i.test(g(x.r,"Status"))?"g":x.c}">${esc(g(x.r,"Status")||x.s)}</span><b>${esc(g(x.r,"Nama program"))}</b><span>${esc(g(x.r,"Jadual"))}</span><span>${esc([M.src?"":x.s,g(x.r,"Penyelaras")?"Penyelaras: "+g(x.r,"Penyelaras"):""].filter(Boolean).join(" · "))}</span></div>`).join("")}</div>`}]};
+/* Guru bertugas minggu ini (data rasmi 2027, assets/data-2027.js) */
+S.bertugas=()=>{const D=window.SKSM27;if(!D)return[];const h=iso(now());let k=-1;D.minggu.forEach((m,i)=>{if(m[1]<=h)k=i});
+ if(k<0)k=0;else{const e=new Date(D.minggu[k][1]);e.setDate(e.getDate()+6);if(h>iso(e)){const nx=D.minggu.findIndex(x=>x[1]>h);if(nx<0)return[];k=nx}}
+ const m=D.minggu[k];if(!m[2])return[];const ahli=D.kump[String(m[2])]||[];const a=new Date(m[1]),b=new Date(m[1]);b.setDate(b.getDate()+4);
+ const bila=h<m[1]?"Minggu depan":"Minggu ini";
+ return[{id:"bertugas",t:"Guru bertugas",h:`<div class="st"><span class="kick"><i></i>Guru bertugas · ${bila}</span><h1 class="h">Minggu ${m[0]}, Kumpulan ${m[2]}<small>${tgl(a)} hingga ${tgl(b)} ${SESI}</small></h1></div><div class="pg st">${ahli.map(n=>`<div class="card"><b>${esc(n)}</b><span>Guru bertugas</span></div>`).join("")}</div>`}]};
 S.pentadbir=()=>[{id:"pentadbir",t:"Pentadbir",h:`<div class="st"><span class="kick"><i></i>Barisan pentadbir</span><h1 class="h">Pentadbir SK Seri Mendapat</h1></div><div class="crew st">${PIMPINAN.map(p=>`<div class="pp${p[3]?" lead":""}"><div class="ph"><img src="${p[2]}" alt=""></div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join("")}</div>`}];
 S.visi=()=>[{id:"visi",t:"Visi & misi",h:`<div class="st"><span class="kick"><i></i>Moto sekolah</span><h1 class="h">Rajin Usaha.</h1></div><div class="vm st"><div class="card"><span>Visi</span><p>${VISI}</p></div><div class="card"><span>Misi</span><p>${MISI}</p></div><div class="gbx card"><img src="/gambar/pentadbir/gb.webp" alt=""><div><b>Hajah Khairani binti Salim</b><span>Guru Besar SK Seri Mendapat</span></div></div></div>`}];
 S.statistik=()=>{const v=Object.values(ENROL),mx=Math.max(...v),tot=v.reduce((a,b)=>a+b,0);

@@ -72,15 +72,15 @@ const D0={
   kurikulum:{nama:"Kurikulum",unit:"Kurikulum",kru:["pkhem","gb","pkp","pkk","ppki"]},
   kokurikulum:{nama:"Kokurikulum",unit:"Kokurikulum",kru:["pkhem","pkp","pkk","gb","ppki"]}
  },
- KELAS:["Prasekolah","1 Ibnu Sina","2 Ibnu Bajjah","2 Ibnu Nafis","3 Ibnu Sirin","4 Ibnu Khaldun","5 Ibnu Arabi","5 Ibnu Battuta","6 Ibnu Rusyd","PPKI Al-Farabi","PPKI Al-Biruni"],
+ KELAS:["Prasekolah","1 Ibnu Sina","1 Ibnu Nafis","2 Ibnu Bajjah","3 Ibnu Sirin","4 Ibnu Khaldun","5 Ibnu Battuta","6 Ibnu Arabi","6 Ibnu Rusyd","PPKI Al-Farabi","PPKI Al-Biruni"],
  ENROL:{"Prasekolah":25,"1 Ibnu Sina":35,"2 Ibnu Bajjah":19,"2 Ibnu Nafis":19,"3 Ibnu Sirin":36,"4 Ibnu Khaldun":32,"5 Ibnu Arabi":17,"5 Ibnu Battuta":21,"6 Ibnu Rusyd":30,"PPKI Al-Farabi":9,"PPKI Al-Biruni":7},
  HADIR_LEWAT:"08:00",
  UNIT:{
   "Unit Beruniform":{c:"u-uniform",w:"#5b40c4",u:[["Tunas Kadet Remaja Sekolah","shield","TKRS",[15,15,6,"",36]],["Pergerakan Puteri Islam Malaysia","emblem","Puteri Islam",[5,13,17,"",35]],["Pengakap","scout","Pengakap",[12,9,9,"",37]]]},
-  "Kelab & Persatuan":{c:"u-kelab",w:"#4a74cc",u:[["Persatuan Bahasa Melayu","book","Bahasa Melayu",[3,7,5,3,18]],["Persatuan Agama Islam","heart","Agama Islam",[7,5,4,2,18]],["Persatuan Bahasa Inggeris","books","Bahasa Inggeris",[5,6,7,0,18]],["Kelab Pencegahan Jenayah (KPJ)","badge","Pencegahan Jenayah",[7,6,4,0,17]],["Kelab Kesenian","drum","Kesenian",[5,5,6,2,18]],["Kelab STEM & Doktor Muda","medic","STEM & Doktor Muda",[4,8,6,0,18]]]},
-  "Sukan & Permainan (contoh)":{c:"u-sukan",w:"#d9634f",u:[["Bola Sepak","soccer","Bola Sepak"],["Bola Jaring","net","Bola Jaring"],["Kelab Catur","chess","Kelab Catur"]]}
+  "Kelab & Persatuan":{c:"u-kelab",w:"#4a74cc",u:[["Kelab Bahasa","book","Bahasa"],["Kelab STEM & Doktor Muda","medic","STEM & Doktor Muda"],["Kelab Alam Sekitar","bulb","Alam Sekitar"],["Kelab Pencegahan Jenayah (KPJ)","badge","Pencegahan Jenayah"],["Kelab Pendidikan Islam","heart","Pendidikan Islam"]]},
+  "Sukan & Permainan":{c:"u-sukan",w:"#d9634f",u:[["Bola Tampar","ball","Bola Tampar"],["Bola Jaring","net","Bola Jaring"],["Catur dan Stacking","chess","Catur dan Stacking"]]}
  },
- RUMAH:[["Hijau","hh"],["Biru","hb"],["Merah","hm"],["Kuning","hk"]],
+ RUMAH:[["Merah","hm"],["Biru","hb"],["Kuning","hk"]],
  PANITIA:[["Matematik","/matematik/","π","MathSemenda"],["Reka Bentuk dan Teknologi","/rbt/","⚙","RBT Semenda"],["Bahasa Melayu"],["Bahasa Inggeris"],["Sains"],["Pendidikan Islam"],["Pendidikan Moral"],["Sejarah"],["Pendidikan Jasmani dan Kesihatan"],["Pendidikan Seni Visual"],["Muzik"],["Bahasa Arab"]],
  /* Peta: koordinat dalam kotak 600 x 380. Susun atur ini CONTOH, bukan pelan sebenar. */
  PETA:[
@@ -430,15 +430,21 @@ const yes=v=>/^ya$/i.test(String(v||"").trim());
 const rows=t=>(DEF[t]||[]).slice(1).filter(r=>r&&r.some(c=>String(c??"").trim()));
 const eg=r=>yes(r)?'<span class="eg">Dalam kemas kini</span>':"";
 const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+/* Data rasmi 2027 (assets/data-2027.js) menggantikan baris contoh dalam Sheet */
+const R27=window.SKSM27;
+const CONTOH_ACARA=/^(Hari pertama persekolahan|Klinik Matematik bermula|Cuti Penggal 1|Bengkel Bantu Anak di Rumah|Bulan Matematik|Hari Pameran RBT)$/i;
+const BLN3=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
+const tk=s=>{const[y,m,d]=s.split("-").map(Number);return d+" "+BLN3[m-1]};
 function render(){
- const B=rows("Berita");
+ const B=rows("Berita").filter(r=>!(R27&&/^Mesyuarat Agung PIBG$/i.test(String(r[2]).trim())&&/23 Jan/.test(r[0])));
  set("notice-t",B.length?esc(B[B.length-1][2])+" "+eg(B[B.length-1][5])+' <a href="#berita">Baca</a>':"Tiada pengumuman baharu.");
  set("news",B.slice().reverse().map(r=>`<article class="card soft"><span class="d">${esc(r[0])}</span><span class="chip">${esc(r[1])}</span><h3>${esc(r[2])} ${eg(r[5])}</h3><p style="color:var(--soft);margin:0">${esc(r[3])}</p>${hrefOk(r[4])?`<a href="${hrefOk(r[4])}" style="font-weight:800;color:var(--tc);margin-top:auto">Baca lanjut →</a>`:""}</article>`).join(""));
  const T=rows("Takwim"),tot=T.reduce((a,r)=>a+(+r[3]||0),0)||365;
  set("year",T.map(r=>{const c=/cuti/i.test(r[0]);return`<div class="${c?"c":"s"}" style="width:${(+r[3]||0)/tot*100}%" title="${esc(r[0])}: ${esc(r[1])} hingga ${esc(r[2])}">${c?"":esc(String(r[0]).replace(/Penggal\s*/i,"P"))}</div>`}).join(""));
  set("terms",T.map(r=>`<li><span class="dt">${esc(r[1])}</span><span>${esc(r[0])}<span class="sub">Hingga ${esc(r[2])} · ${esc(r[3])} hari</span></span></li>`).join(""));
- set("events",rows("Acara").map(r=>`<li><span class="dt">${esc(r[0])}</span><span>${esc(r[1])}<span class="sub">${esc(r[2])}</span></span></li>`).join(""));
- set("pibg",rows("IbuBapa").map(r=>`<div class="card soft"><div style="width:44px;height:44px;border-radius:12px;background:var(--yel);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:10px">${esc(r[0])}</div><h3>${esc(r[1])} ${eg(r[3])}</h3><ul style="margin:8px 0 0;padding-left:18px;color:var(--soft)">${String(r[2]||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""));
+ const hariIni=today(),rasmi=R27?R27.acara.filter(a=>(a[1]||a[0])>=hariIni&&!/^Perjumpaan Kokurikulum|^Badan Beruniform|^Kelab dan Persatuan/.test(a[2])).slice(0,10).map(a=>[a[1]&&a[1]!==a[0]?tk(a[0])+" hingga "+tk(a[1]):tk(a[0]),a[2],a[3]]):[];
+ set("events",rasmi.concat(rows("Acara").filter(r=>!R27||!CONTOH_ACARA.test(String(r[1]).trim()))).map(r=>`<li><span class="dt">${esc(r[0])}</span><span>${esc(r[1])}<span class="sub">${esc(r[2])}</span></span></li>`).join(""));
+ set("pibg",rows("IbuBapa").map(r=>R27&&/^Waktu persekolahan$/i.test(String(r[1]).trim())?[r[0],r[1],"Isnin hingga Khamis: 7.30 pagi hingga 1.05 tengah hari (Tahap 1) atau 1.35 petang (Tahap 2);Jumaat: 7.30 pagi hingga 12.05 tengah hari;Rehat: 10.15 pagi (Isnin hingga Khamis) dan 9.45 pagi (Jumaat)","TIDAK"]:r).map(r=>`<div class="card soft"><div style="width:44px;height:44px;border-radius:12px;background:var(--yel);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:10px">${esc(r[0])}</div><h3>${esc(r[1])} ${eg(r[3])}</h3><ul style="margin:8px 0 0;padding-left:18px;color:var(--soft)">${String(r[2]||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""));
  set("faq",rows("Soalan").map(r=>`<details><summary>${esc(r[0])}</summary><p style="color:var(--soft)">${esc(r[1])}</p></details>`).join(""));
  set("wins",rows("Pencapaian").map(r=>{const g=img(r[0]);return`<div class="card soft" style="padding:12px">${g?`<img src="${g}" alt="${esc(r[1])}" style="aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:14px">`:'<div class="ph">Gambar pencapaian</div>'}<div style="padding:10px 6px 4px"><h3 class="${g?"":"blank"}">${esc(r[1])}${g?"":' <span class="eg">Dalam kemas kini</span>'}</h3><span class="${g?"":"blank"}">${esc(r[2])} · ${esc(r[3])}</span></div></div>`}).join(""));
  const P=rows("Pautan"),cls={facebook:["fb","f"],tiktok:["tt","♪"],youtube:["yt","▶"]};
@@ -458,7 +464,8 @@ async function load(){
 const GAMBAR=[["/gambar/sejarah/3.jpg","Bangunan lama bertulis Sek. Keb. Seri Mendapat"],["/gambar/sejarah/4.jpg","Blok lama dengan tiang bendera"],["/gambar/sejarah/2.jpg","Taman sekolah pada zaman dahulu"],["/gambar/sejarah/1.jpg","Bangunan baharu semasa dibina"],["/gambar/sejarah/5.jpg","Pintu masuk sekolah hari ini"],["/gambar/sejarah/6.jpg","Bangunan utama SK Seri Mendapat"],["/gambar/sejarah/7.jpg","Laluan masuk yang berwarna-warni"],["/gambar/sejarah/8.jpg","Taman dan laluan berpagar"]];
 const LAGU=C.LAGU_SENARAI||[
  {id:"sekolah",nama:"Lagu SK Seri Mendapat",audio:"/media/lagu-sksm.m4a",slides:GAMBAR.map(g=>g[0]),
-  lirik:[[10,"SKSM mahligai ilmu"],[14,"melahirkan anak warisan"],[18,"indah tersergam namamu tercipta"],[23,"mengharumkan negara tercinta"],[27,"namamu tercipta di puncak jaya"],[31,"kami tetap sayang padamu"],[35,""],[44,"SKSM mahligai ilmu"],[48,"Rajin Usaha pastikan jaya"],[53,"Sekolah Kebangsaan Seri Mendapat"],[57,"gemilang dalam segala bidang"],[62,"namamu tercipta di puncak jaya"],[66,"kami tetap sayang padamu"],[71,""]]},
+  lirik:[[10,"SKSM mahligai ilmu"],[14,"melahirkan anak warisan"],[18,"indah tersergam namamu tercipta"],[23,"mengharumkan negara tercinta"],[27,"namamu tercipta di puncak jaya"],[31,"kami tetap sayang padamu"],[35,""],[44,"SKSM mahligai ilmu"],[48,"Rajin Usaha pastikan jaya"],[53,"Sekolah Kebangsaan Seri Mendapat"],[57,"gemilang dalam segala bidang"],[62,"namamu tercipta di puncak jaya"],[66,"kami tetap sayang padamu"],[71,""]],
+  namaEN:"Versi Bahasa Inggeris: SKSM A Home Of Virtue",lirikEN:["SKSM a home of virtue","Producing a new generation","Magnificently establishing the name","Proudly presenting our nation","Your name been created on the top of the world","Our love will always for you","","SKSM a home of virtue","Lift up the work, strived for success","Sekolah Kebangsaan Seri Mendapat","Excellent in every field of life","Your name been created on the top of the world","Our love will always for you"]},
  {id:"negaraku",nama:"Negaraku",video:"/media/negaraku.mp4",poster:"/media/negaraku.jpg",nota:"Muzik tanpa vokal, lirik dipaparkan dalam video."},
  {id:"melaka",nama:"Lagu Negeri Melaka",video:"/media/melaka-maju-jaya.mp4",poster:"/media/melaka-maju-jaya.jpg",nota:"Melaka Maju Jaya, lirik dipaparkan dalam video."}
 ];
@@ -480,7 +487,7 @@ function pasang(L){
  }
  LR.style.columns="";
  P.innerHTML=`<div class="slides">${L.slides.map((s,i)=>`<img src="${esc(s)}" alt="" loading="lazy" class="${i?"":"on"}">`).join("")}</div><span class="tt0">${esc(L.nama)}</span><div class="ly" id="ly"></div><button type="button" class="play" aria-label="Main lagu sekolah">▶</button><div class="bar"><button type="button" aria-label="Main atau henti">▶</button><input type="range" min="0" max="100" value="0" step="0.1" aria-label="Kedudukan lagu"><span>0:00</span></div>`;
- LR.innerHTML=L.lirik.filter(x=>x[1]).map(x=>`<p data-t="${x[0]}">${esc(x[1])}</p>`).join("")+`<p class="blank" style="font-size:13px;margin-top:8px">Lirik seperti dalam video lagu sekolah.</p>`;
+ LR.innerHTML=L.lirik.filter(x=>x[1]).map(x=>`<p data-t="${x[0]}">${esc(x[1])}</p>`).join("")+`<p class="blank" style="font-size:13px;margin-top:8px">Lirik seperti dalam video lagu sekolah.</p>`+(L.lirikEN?`<details class="alu" style="break-inside:avoid"><summary>${esc(L.namaEN)}</summary>${L.lirikEN.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join("")}</details>`:"");
  const a=new Audio();a.preload="none";a.src=L.audio;
  const big=$(".play",P),sm=$(".bar button",P),rg=$(".bar input",P),tm=$(".bar span",P),ly=$("#ly"),sl=$$(".slides img",P);
  let cur=-1,slide=0;
@@ -547,6 +554,7 @@ function init(){
  $$(".tabbar .arw").forEach(b=>b.onclick=()=>{const i=(ids.indexOf(TAB)+ +b.dataset.step+ids.length)%ids.length;setTab(ids[i]);{const tb=$(".tabs"),bt=$(`.tabs [data-tab="${ids[i]}"]`);if(tb&&bt)tb.scrollTo?.({left:bt.offsetLeft-(tb.clientWidth-bt.offsetWidth)/2,behavior:"smooth"})}});
  const tt=$("#totop");tt.onclick=()=>scrollTo({top:0,behavior:"smooth"});addEventListener("scroll",()=>tt.classList.toggle("on",scrollY>700),{passive:true});
  $$("[data-ic]").forEach(e=>e.outerHTML=ic(e.dataset.ic));
+ {const bn=$$(".bnav a");if(bn.length){const sec=["minggu","takwim","peta"].map(id=>document.getElementById(id)).filter(Boolean);addEventListener("scroll",()=>{let on=bn[0];sec.forEach(s=>{const r=s.getBoundingClientRect();if(r.top<innerHeight*.4&&r.bottom>innerHeight*.2)on=bn.find(a=>a.getAttribute("href")==="#"+s.id)||on});bn.forEach(a=>a.classList.toggle("on",a===on))},{passive:true})}}
  render();load();peta();lagu();perkataan();kira();sejarah();reveal();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

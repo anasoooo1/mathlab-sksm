@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jadual Waktu 2027 · SK Seri Mendapat</title>
+<meta name="description" content="Jadual waktu kelas dan jadual waktu guru SK Seri Mendapat sesi akademik 2027. Tekan kelas atau nama guru untuk lihat jadual, dan waktu sekarang ditanda.">
+<link rel="icon" type="image/png" href="/gambar/logo.png">
+<link rel="apple-touch-icon" href="/gambar/ikon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/jadual.css?v=20270102a">
+</head>
+<body>
+<nav class="jt">
+ <div class="jw">
+  <a class="jl" href="/"><img src="/gambar/logo.png" alt=""><span>SK Seri Mendapat<small>Jadual waktu 2027</small></span></a>
+  <a class="jb" href="/">‹ Laman utama</a>
+ </div>
+</nav>
+
+<header class="jh">
+ <div class="jw">
+  <span class="kick">Sesi akademik 2027 · Edisi 1, Januari 2027</span>
+  <h1>Jadual waktu<span class="dot">.</span></h1>
+  <p class="lead">Pilih kelas atau nama guru. Waktu sekarang ditanda kuning, dan setiap petak boleh ditekan untuk butiran.</p>
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="mode" role="tablist" aria-label="Jenis jadual">
+   <button type="button" role="tab" data-mode="kelas" aria-selected="true">Jadual kelas</button>
+   <button type="button" role="tab" data-mode="guru" aria-selected="false">Jadual guru</button>
+  </div>
+ </div>
+</header>
+
+<main class="jw">
+ <section class="pick" id="pick-kelas" aria-label="Pilih kelas"></section>
+ <section class="pick" id="pick-guru" aria-label="Pilih guru" hidden>
+  <div class="cari"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="cari-guru" type="search" placeholder="Cari nama guru" autocomplete="off" aria-label="Cari nama guru"></div>
+  <div class="gl" id="guru-list"></div>
+ </section>
+
+ <section class="card" id="kad">
+  <div class="kh">
+   <div><span class="kick" id="k-jenis">Jadual kelas</span><h2 id="k-nama">Pilih kelas</h2><p class="sub" id="k-sub"></p></div>
+   <div class="kb"><button type="button" class="btn ghost" id="b-kongsi">Kongsi</button><button type="button" class="btn ghost" id="b-cetak">Cetak</button></div>
+  </div>
+  <div class="live" id="live"></div>
+  <div class="days" role="tablist" aria-label="Hari" id="days"></div>
+  <div class="gridw"><div class="grid" id="grid"></div></div>
+  <ol class="list" id="list"></ol>
+  <div class="leg" id="leg"></div>
+ </section>
+
+ <p class="src">Sumber: Jadual Waktu Kelas dan Jadual Waktu Guru SK Seri Mendapat sesi akademik 2027, edisi 1 (terjana 29 Disember 2026), disemak oleh PK Pentadbiran dan disahkan oleh Guru Besar. Jika ada perbezaan, jadual bercetak yang terkini digunakan.</p>
+</main>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-h" hidden>
+ <div class="pbox"><button type="button" class="px" id="pop-x" aria-label="Tutup">×</button><span class="kick" id="pop-k"></span><h3 id="pop-h"></h3><dl id="pop-d"></dl></div>
+</div>
+
+<nav class="bnav" aria-label="Navigasi telefon">
+ <a href="/"><i aria-hidden="true">⌂</i>Utama</a>
+ <a href="/jadual/" aria-current="page"><i aria-hidden="true">▦</i>Jadual</a>
+ <a href="/#takwim"><i aria-hidden="true">◷</i>Takwim</a>
+ <a href="/#peta"><i aria-hidden="true">⌖</i>Peta</a>
+ <a href="/#hubungi"><i aria-hidden="true">☎</i>Hubungi</a>
+</nav>
+
+<script src="/assets/data-2027.js?v=20270102a"></script>
+<script src="/assets/jadual.js?v=20270102a"></script>
+<script src="/assets/pwa.js?v=20270102a" defer></script>
+</body>
+</html>

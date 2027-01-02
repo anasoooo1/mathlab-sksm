@@ -10,7 +10,8 @@
 <title>SK Seri Mendapat</title>
 <meta name="description" content="Laman rasmi Sekolah Kebangsaan Seri Mendapat, Merlimau, Melaka: pengumuman, takwim, sejarah, lagu sekolah, peta sekolah, ruang guru setiap unit dan ruang panitia.">
 <link rel="icon" type="image/png" href="/gambar/logo.png">
-<link rel="apple-touch-icon" href="/gambar/logo.png">
+<link rel="apple-touch-icon" href="/gambar/ikon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:title" content="SK Seri Mendapat">
 <meta property="og:description" content="Pengumuman, takwim, sejarah, lagu sekolah dan ruang guru SK Seri Mendapat, Merlimau, Melaka.">
 <meta property="og:image" content="https://skserimendapat.org/gambar/sejarah/6.jpg">
@@ -21,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/sekolah.css?v=20261229g">
+<link rel="stylesheet" href="/assets/sekolah.css?v=20270102a">
 </head>
 <body class="t-utama">
 <nav class="top">
@@ -33,9 +34,9 @@
    <button type="button" class="menub" id="menub" aria-expanded="false" aria-controls="menul" aria-label="Menu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span></button>
    <div class="links" id="menul">
     <div class="mg"><button type="button" class="mgh" aria-expanded="false">Tentang sekolah<span class="chev" aria-hidden="true">‹</span></button>
-     <div class="mgs"><a href="#tentang">Tentang sekolah</a><a href="#sejarah">Sejarah</a><a href="#visi">Visi &amp; Misi</a><a href="#peta">Peta sekolah</a><a href="#lagu">Lagu</a></div></div>
+     <div class="mgs"><a href="#tentang">Tentang sekolah</a><a href="#sejarah">Sejarah</a><a href="#visi">Visi &amp; Misi</a><a href="#peta">Peta sekolah</a><a href="#lagu">Lagu</a><a href="#kecemasan">Arahan kecemasan</a></div></div>
     <div class="mg"><button type="button" class="mgh" aria-expanded="false">Berita &amp; info<span class="chev" aria-hidden="true">‹</span></button>
-     <div class="mgs"><a href="#berita">Berita</a><a href="#takwim">Takwim</a><a href="#ibubapa">Ibu Bapa &amp; PIBG</a><a href="#hubungi">Hubungi</a></div></div>
+     <div class="mgs"><a href="#minggu">Guru bertugas</a><a href="/jadual/">Jadual waktu</a><a href="#berita">Berita</a><a href="#takwim">Takwim</a><a href="#ibubapa">Ibu Bapa &amp; PIBG</a><a href="#hubungi">Hubungi</a></div></div>
     <div class="mg"><button type="button" class="mgh" aria-expanded="false">Ruang guru<span class="chev" aria-hidden="true">‹</span></button>
      <div class="mgs"><button type="button" data-go-tab="hem">Unit HEM</button><button type="button" data-go-tab="kurikulum">Unit Kurikulum</button><button type="button" data-go-tab="kokurikulum">Unit Kokurikulum</button><button type="button" data-go-tab="pendkhas">Pendidikan Khas</button></div></div>
     <div class="mg"><button type="button" class="mgh" aria-expanded="false">Ruang panitia<span class="chev" aria-hidden="true">‹</span></button>
@@ -70,6 +71,7 @@
 
 <!-- ============ UTAMA ============ -->
 <main class="panel" data-panel="utama">
+<section id="minggu" aria-label="Guru bertugas dan takwim minggu ini"></section>
 <section class="band" style="padding-bottom:0">
  <div class="wrap">
   <p class="mini">Ikuti SK Seri Mendapat</p>
@@ -99,14 +101,15 @@
   <div class="grid2">
    <div class="yr"><span class="kick">Sejarah sekolah</span><b id="hyr">Dulu</b><img id="himg" src="/gambar/sejarah/3.jpg" alt="" loading="lazy"></div>
    <ol id="hlist">
-    <li data-yr="Dulu" data-img="/gambar/sejarah/3.jpg"><small>PERMULAAN <span class="eg">Dalam kemas kini</span></small><h3>Bangunan asal sekolah</h3><p>Gambar lama menunjukkan bangunan dengan papan nama Sek. Keb. Seri Mendapat. Tahun penubuhan dan kisah awal sekolah akan diisi oleh pihak sekolah.</p></li>
-    <li data-yr="Dulu" data-img="/gambar/sejarah/4.jpg"><small>BLOK LAMA <span class="eg">Dalam kemas kini</span></small><h3>Dataran dan tiang bendera</h3><p>Blok lama dengan tiga tiang bendera di hadapan, tempat perhimpunan pagi murid pada zaman itu.</p></li>
-    <li data-yr="Bina" data-img="/gambar/sejarah/1.jpg"><small>PEMBANGUNAN <span class="eg">Dalam kemas kini</span></small><h3>Bangunan baharu didirikan</h3><p>Bangunan sekolah baharu dibina untuk menampung bilangan murid. Tarikh sebenar pembinaan perlu disahkan.</p></li>
-    <li data-yr="2009" data-img="/gambar/sejarah/2.jpg"><small>2009</small><h3>219 murid dan 23 guru</h3><p>Pada tahun 2009, sekolah mempunyai 219 murid (121 lelaki dan 98 perempuan) serta 23 orang guru.</p></li>
-    <li data-yr="Kini" data-img="/gambar/sejarah/5.jpg"><small>HARI INI</small><h3>SKSM mahligai ilmu</h3><p>Pada Mac 2026, sekolah mempunyai 250 murid dalam 11 kelas termasuk Prasekolah dan PPKI, 21 guru dan 4 AKP, dengan laman panitia dalam talian dan Bengkel RBT untuk pembelajaran amali.</p></li>
+    <li data-yr="1959" data-img="/gambar/sejarah/3.jpg"><small>11 JANUARI 1959</small><h3>Dibina secara gotong-royong</h3><p>Penduduk kampung diketuai allahyarham Datuk Sidang Ibrahim bin Hj. Md Zin dan Penghulu Md Natar bin Mohd Ghani membina sebuah bangunan kayu beratap rumbia dengan 2 bilik darjah. Sekolah bermula dengan 40 murid (21 lelaki, 19 perempuan) dan 2 guru: Guru Besar Cikgu Md Dom bin Abdullah dan Cikgu Abd Manan bin Abdul Hamid.</p></li>
+    <li data-yr="1969" data-img="/gambar/sejarah/4.jpg"><small>1969</small><h3>Bangunan separuh kekal</h3><p>Bangunan baharu JKR 1188 didirikan dengan 2 bilik darjah, pejabat, stor dan kantin. Dari 1969 hingga 1987 sekolah hanya ada Tahun 1 hingga 4, dan murid Tahun 5 dan 6 belajar di SK Merlimau.</p></li>
+    <li data-yr="1988" data-img="/gambar/sejarah/2.jpg"><small>1988 HINGGA 1989</small><h3>Lima blok dan murid bertambah</h3><p>Pada 1988 sekolah mempunyai 5 blok, dan penduduk kampung menyerahkan sebuah masjid lama kepada sekolah. Pada 1989 murid bertambah kepada 250 orang selepas SK Lancang ditutup.</p></li>
+    <li data-yr="2003" data-img="/gambar/sejarah/1.jpg"><small>2002 HINGGA 2003</small><h3>Bangunan tiga tingkat</h3><p>JPN Melaka merobohkan 3 bangunan lama dan membina sebuah blok 3 tingkat serta sebuah blok 2 tingkat. Bangunan siap pada Mac 2003 dan diserahkan pada April 2003. Kelas Prasekolah dibuka pada tahun yang sama.</p></li>
+    <li data-yr="2013" data-img="/gambar/sejarah/2.jpg"><small>2005 HINGGA 2013</small><h3>Makmal komputer dan PIBG cemerlang</h3><p>Makmal komputer dibuka pada 2005, dan sekolah kini mempunyai 3 kelas PPKI. Pada 2013 PIBG SK Seri Mendapat dinobatkan PIBG cemerlang PPD Jasin, mara ke peringkat negeri dan mewakili Melaka ke peringkat kebangsaan.</p></li>
+    <li data-yr="Kini" data-img="/gambar/sejarah/5.jpg"><small>2027</small><h3>SKSM mahligai ilmu</h3><p>Sekolah terletak kira-kira 42 km dari Bandar Melaka dan 12 km dari Jasin dan Merlimau, di Kampung Semujuk berhampiran tanah rancangan FELCRA. Hari ini ada 11 kelas dari Prasekolah hingga Tahun 6 termasuk PPKI, dengan laman panitia dalam talian dan Bengkel RBT.</p></li>
    </ol>
   </div>
-  <p class="src">Gambar diambil daripada video lagu sekolah. Tarikh dan kisah sebenar akan diisi oleh pihak sekolah.</p>
+  <p class="src">Kisah daripada Buku Pengurusan Sekolah 2027. Gambar diambil daripada video lagu sekolah.</p>
   <h3 style="color:#fff;margin-top:40px">Galeri dulu dan kini</h3>
   <div class="dulu" id="dulu"></div>
  </div>
@@ -137,13 +140,20 @@
  <div class="wrap">
   <span class="kick">Moto sekolah</span>
   <h2 class="big reveal">Rajin Usaha<span class="dot">.</span></h2>
+  <div class="aspi reveal" aria-label="Aspirasi murid"><span>Beradab</span><span>Berilmu</span><span>Berkemahiran</span><span>Berdaya tahan</span><span>Berkeyakinan</span></div>
   <div class="vm2">
-   <div class="reveal"><small>Visi</small><p>Pendidikan Berkualiti, Insan Terdidik, Negara Sejahtera</p></div>
-   <div class="reveal"><small>Misi</small><p>Melestarikan Sistem Pendidikan Yang Berkualiti Untuk Membangunkan Potensi Individu Bagi Memenuhi Aspirasi Negara</p></div>
+   <div class="reveal"><small>Visi</small><p>Pendidikan Bermutu, Insan Terdidik, Negara Sejahtera</p></div>
+   <div class="reveal"><small>Misi</small><p>Melestarikan Sistem Pendidikan yang Bermutu untuk Membangunkan Potensi Individu bagi Memenuhi Aspirasi Negara</p></div>
   </div>
   <div class="soft" style="margin-top:18px;padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
    <div class="gbfoto"><img src="/gambar/pentadbir/gb.webp" alt="Hajah Khairani binti Salim, Guru Besar" loading="lazy"></div>
-   <div style="flex:1;min-width:220px"><span class="kick">Guru Besar</span><b>Hajah Khairani binti Salim</b><p class="blank" style="margin:4px 0 0">Kata aluan ringkas Guru Besar akan diletakkan di sini. <span class="eg">Dalam kemas kini</span></p></div>
+   <div style="flex:1;min-width:220px"><span class="kick">Guru Besar</span><b>Hajah Khairani binti Salim</b><p style="margin:4px 0 0">Melangkah ke tahun 2027, marilah kita memperbaharui tekad untuk membawa SK Seri Mendapat ke tahap kecemerlangan yang lebih tinggi, selaras dengan Rancangan Pendidikan Malaysia 2026 hingga 2035 dan Kurikulum Persekolahan 2027.</p><span class="tag27">Sepakat membina kecemerlangan, bersama membentuk masa depan</span>
+    <details class="alu"><summary>Baca kata alu-aluan penuh</summary>
+     <p>Assalamualaikum warahmatullahi wabarakatuh dan salam sejahtera. Alhamdulillah, setinggi-tinggi kesyukuran ke hadrat Allah SWT kerana dengan izin dan rahmat-Nya, kita terus diberikan kekuatan untuk melaksanakan amanah pendidikan dan melangkah ke tahun 2027.</p>
+     <p>Saya ingin merakamkan setinggi-tinggi penghargaan dan ucapan terima kasih kepada seluruh warga SK Seri Mendapat atas komitmen, pengorbanan, kerjasama dan dedikasi sepanjang tahun 2026. Tahun 2026 telah melakarkan pelbagai kejayaan yang membanggakan apabila murid, guru dan sekolah berjaya mengharumkan nama SK Seri Mendapat di peringkat daerah, negeri, kebangsaan dan antarabangsa. Tahniah dan syabas kepada seluruh warga sekolah.</p>
+     <p>Aspirasi kita bukan sekadar melahirkan murid yang cemerlang dalam akademik, tetapi membentuk generasi yang beradab, berilmu, berkemahiran, berdaya tahan dan berkeyakinan. Saya berharap seluruh warga sekolah terus mengamalkan budaya kerja berpasukan, integriti, profesionalisme dan sikap saling menyokong.</p>
+     <p>Marilah kita melangkah bersama dengan satu tekad, satu semangat dan satu matlamat. Kejayaan semalam menjadi inspirasi, cabaran hari ini menjadi kekuatan dan harapan esok menjadi dorongan untuk kita terus maju. Semoga tahun 2027 menjadi tahun yang lebih gemilang buat SK Seri Mendapat.</p>
+    </details></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><span class="chip">Kod sekolah MBA1027</span><span class="chip">PPD Jasin</span><span class="chip">DUN Sungai Rambai</span><span class="chip">Parlimen Jasin</span></div>
   </div>
  </div>
@@ -179,6 +189,8 @@
   <p class="lead">Semua yang ibu bapa perlu tahu, di satu tempat.</p>
   <div class="grid" id="pibg"></div>
   <div class="faq" id="faq" style="margin-top:16px"></div>
+  <div class="card soft piagam reveal"><span class="kick">Piagam pelanggan</span><h3>Janji kami kepada ibu bapa dan masyarakat</h3><p style="margin:6px 0 0;color:var(--soft)">Kami warga SK Seri Mendapat dengan ini berjanji akan:</p>
+   <ol><li>Menyampaikan maklumat tertentu yang diperlukan dengan cepat dan tepat.</li><li>Memastikan kanak-kanak berumur 6 tahun ke atas mendapat pelajaran bermula pada hari pertama persekolahan.</li><li>Menyediakan kemudahan fizikal, peralatan dan bahan sokongan pengajaran dan pembelajaran yang mencukupi.</li><li>Meningkatkan tahap disiplin, kebersihan, kesihatan dan keselamatan di sekolah.</li><li>Meningkatkan permuafakatan dan penglibatan masyarakat dalam urusan pelajaran sepanjang masa.</li><li>Bersedia menerima segala teguran dan saranan yang membina bagi peningkatan kualiti pelajaran.</li></ol></div>
  </div>
 </section>
 
@@ -202,6 +214,8 @@
    <div class="blds" id="blds"></div>
   </div>
  </div>
+<div class="wrap"><div class="kecemasan reveal" id="kecemasan"><span class="kick" style="color:#a83a27">Keselamatan</span><h3>Arahan semasa berlaku kecemasan</h3><p class="tanda">Tanda kecemasan: loceng dibunyikan berpanjangan selama beberapa minit.</p>
+   <ol><li>Dengar arahan guru yang berada di dalam kelas.</li><li>Jangan cemas. Hentikan semua aktiviti.</li><li>Tutup semua suis elektrik, tingkap dan pintu.</li><li>Tinggalkan beg dan barang di bilik darjah, kecuali dompet dan kad pengenalan.</li><li>Berbaris segera di luar bilik darjah. Guru mengiringi murid ke tempat berkumpul.</li><li>Berjalan dengan pantas mengikut laluan kecemasan ke tempat berkumpul.</li><li>Ikut laluan yang paling dekat ke tempat berkumpul.</li><li>Jika laluan itu tidak selamat, guna laluan pilihan kedua yang paling hampir.</li><li>Jangan berlari, menjerit, membuat bising atau kelam-kabut.</li><li>Jangan masuk semula ke kelas untuk mengambil barang yang tertinggal.</li><li>Murid yang berada di luar kelas terus ke tempat berkumpul.</li></ol></div></div>
 </section>
 
 <section class="band" id="lagu" style="padding-top:0">
@@ -220,13 +234,13 @@
   <h2>Setiap panitia, lamannya sendiri<span class="dot">.</span></h2>
   <p class="lead">Program, takwim, galeri, OPR serta DSKP dan RPT ada dalam laman masing-masing.</p>
   <div class="grid">
-   <a class="pan m" href="/matematik/"><span class="sym" aria-hidden="true">π</span><h3>Matematik</h3><span class="br">MathSemenda</span><p>Klinik, cabaran mingguan, skuad pertandingan dan bahan mengajar Tahun 1 hingga 6.</p><span class="go">Masuk →</span></a>
-   <a class="pan r" href="/rbt/"><span class="sym" aria-hidden="true">⚙</span><h3>Reka Bentuk dan Teknologi</h3><span class="br">RBT Semenda</span><p>Projek amali, Bengkel RBT, pinjaman alatan dan hari pameran Tahun 4 hingga 6.</p><span class="go">Masuk →</span></a>
-   <a class="pan b" href="/bahasa/"><span class="sym" aria-hidden="true">Aa</span><h3>Bahasa Melayu dan Bahasa Inggeris</h3><span class="br">Bahasa Semenda</span><p>NILAM, bimbingan literasi, English Week, pidato dan Bulan Bahasa Tahun 1 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="go">Masuk →</span></a>
-   <a class="pan p" href="/pjk/"><span class="sym" aria-hidden="true">⚽</span><h3>Pendidikan Jasmani dan Kesihatan</h3><span class="br">PJK Semenda</span><p>SEGAK, Kejohanan Sukan Tahunan, senam pagi dan Minggu Kesihatan Tahun 1 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="go">Masuk →</span></a>
-   <a class="pan s" href="/sejarah/"><span class="sym" aria-hidden="true">⌛</span><h3>Sejarah</h3><span class="br">Sejarah Semenda</span><p>Bulan Kemerdekaan, lawatan muzium, kuiz dan pameran warisan Tahun 4 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="go">Masuk →</span></a>
-   <a class="pan mz" href="/muzik/"><span class="sym" aria-hidden="true">♪</span><h3>Pendidikan Muzik</h3><span class="br">Muzik Semenda</span><p>Kelas rekoder, koir, kompang, pertandingan lagu patriotik dan konsert Tahun 1 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="go">Masuk →</span></a>
-   <a class="pan pi" href="/pendidikan-islam/"><span class="sym" aria-hidden="true">☪</span><h3>Pendidikan Islam</h3><span class="br">Pendidikan Islam Semenda</span><p>Khatam al-Quran, Jawi, Kem Bestari Solat, tilawah dan sambutan hari kebesaran Islam. <span class="eg">Dalam kemas kini</span></p><span class="go">Masuk →</span></a>
+   <a class="pan m" href="/matematik/"><span class="sym" aria-hidden="true">π</span><h3>Matematik</h3><span class="br">MathSemenda</span><p>Klinik, cabaran mingguan, skuad pertandingan dan bahan mengajar Tahun 1 hingga 6.</p><span class="kp">Ketua panitia: En. Muhammad Anas bin Nazmi</span><span class="go">Masuk →</span></a>
+   <a class="pan r" href="/rbt/"><span class="sym" aria-hidden="true">⚙</span><h3>Reka Bentuk dan Teknologi</h3><span class="br">RBT Semenda</span><p>Projek amali, Bengkel RBT, pinjaman alatan dan hari pameran Tahun 4 hingga 6.</p><span class="kp">Ketua panitia: En. Muhammad Anas bin Nazmi</span><span class="go">Masuk →</span></a>
+   <a class="pan b" href="/bahasa/"><span class="sym" aria-hidden="true">Aa</span><h3>Bahasa Melayu dan Bahasa Inggeris</h3><span class="br">Bahasa Semenda</span><p>NILAM, bimbingan literasi, English Week, pidato dan Bulan Bahasa Tahun 1 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="kp">Ketua panitia: Pn. Norhaniza (BM) dan Pn. Haslina (BI)</span><span class="go">Masuk →</span></a>
+   <a class="pan p" href="/pjk/"><span class="sym" aria-hidden="true">⚽</span><h3>Pendidikan Jasmani dan Kesihatan</h3><span class="br">PJK Semenda</span><p>SEGAK, Kejohanan Sukan Tahunan, senam pagi dan Minggu Kesihatan Tahun 1 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="kp">Ketua panitia: Pn. Nur Amalina binti Abd Razak</span><span class="go">Masuk →</span></a>
+   <a class="pan s" href="/sejarah/"><span class="sym" aria-hidden="true">⌛</span><h3>Sejarah</h3><span class="br">Sejarah Semenda</span><p>Bulan Kemerdekaan, lawatan muzium, kuiz dan pameran warisan Tahun 4 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="kp">Ketua panitia: Cik Nurul Hidayah binti Kamal</span><span class="go">Masuk →</span></a>
+   <a class="pan mz" href="/muzik/"><span class="sym" aria-hidden="true">♪</span><h3>Pendidikan Muzik</h3><span class="br">Muzik Semenda</span><p>Kelas rekoder, koir, kompang, pertandingan lagu patriotik dan konsert Tahun 1 hingga 6. <span class="eg">Dalam kemas kini</span></p><span class="kp">Ketua panitia: Pn. Zaiton binti Abu Bakar</span><span class="go">Masuk →</span></a>
+   <a class="pan pi" href="/pendidikan-islam/"><span class="sym" aria-hidden="true">☪</span><h3>Pendidikan Islam</h3><span class="br">Pendidikan Islam Semenda</span><p>Khatam al-Quran, Jawi, Kem Bestari Solat, tilawah dan sambutan hari kebesaran Islam. <span class="eg">Dalam kemas kini</span></p><span class="kp">Ketua panitia: En. Mohd Khairudin bin Hashim</span><span class="go">Masuk →</span></a>
    <a class="pan tv" href="/tv/"><span class="sym" aria-hidden="true">📺</span><h3>Paparan TV sekolah</h3><span class="br">Untuk skrin di sekolah</span><p>Buka di TV sekolah. Slaid bertukar sendiri dengan pengumuman, acara, tempahan bengkel dan banyak lagi.</p><span class="go">Buka →</span></a>
    <div class="soon"><div><h3 style="color:var(--ink)">Panitia lain <span class="eg">Dalam kemas kini</span></h3><p style="margin:6px 0 0">Sains, Bahasa Arab dan lain-lain akan ditambah.</p></div></div>
   </div>
@@ -247,7 +261,7 @@
   <div class="con reveal" style="margin-top:24px">
    <a class="cc a" href="https://www.google.com/maps/search/?api=1&amp;query=SK+Seri+Mendapat+Merlimau+Melaka" style="text-decoration:none" rel="noopener"><span data-ic="pin"></span><small>Alamat</small><b>Kampung Seri Mendapat, 77300 Merlimau, Melaka</b><span class="btn">Buka Google Maps →</span></a>
    <a class="cc t" href="tel:+6062633672" style="text-decoration:none"><span data-ic="phone"></span><small>Telefon</small><b>06-263 3672</b><span class="btn">Telefon sekarang →</span></a>
-   <a class="cc e" href="mailto:mba1027@moe.edu.my" style="text-decoration:none"><span data-ic="mail"></span><small>Emel rasmi</small><b>mba1027@moe.edu.my <span class="eg">perlu disahkan</span></b><span class="btn">Hantar emel →</span></a>
+   <a class="cc e" href="mailto:mba1027@moe.edu.my" style="text-decoration:none"><span data-ic="mail"></span><small>Emel rasmi</small><b>mba1027@moe.edu.my</b><span class="btn">Hantar emel →</span></a>
   </div>
   <p class="mini">Ikuti kami</p>
   <div class="socl" id="socl"></div>
@@ -257,7 +271,7 @@
 <footer>
  <div class="wrap">
   <span class="fl"><img src="/gambar/logo.png" alt="">Sekolah Kebangsaan Seri Mendapat</span>
-  <span>Merlimau, Melaka · Rajin Usaha · <a href="/matematik/">Panitia Matematik</a> · <a href="/rbt/">Panitia RBT</a> · <a href="/bahasa/">Panitia Bahasa</a> · <a href="/pjk/">Panitia PJK</a> · <a href="/sejarah/">Panitia Sejarah</a> · <a href="/muzik/">Panitia Muzik</a> · <a href="/pendidikan-islam/">Panitia Pendidikan Islam</a> · <a href="/tv/">📺 Paparan TV</a></span>
+  <span>Merlimau, Melaka · Rajin Usaha · <a href="/matematik/">Panitia Matematik</a> · <a href="/rbt/">Panitia RBT</a> · <a href="/bahasa/">Panitia Bahasa</a> · <a href="/pjk/">Panitia PJK</a> · <a href="/sejarah/">Panitia Sejarah</a> · <a href="/muzik/">Panitia Muzik</a> · <a href="/pendidikan-islam/">Panitia Pendidikan Islam</a> · <a href="/jadual/">Jadual waktu</a> · <a href="/tv/">📺 Paparan TV</a></span>
  </div>
 </footer>
 
@@ -304,6 +318,16 @@ window.SEKOLAH={
  }
 };
 </script>
-<script src="/assets/sekolah.js?v=20261229g"></script>
+<nav class="bnav" aria-label="Navigasi telefon">
+ <a href="#top" class="on"><i aria-hidden="true">⌂</i>Utama</a>
+ <a href="/jadual/"><i aria-hidden="true">▦</i>Jadual</a>
+ <a href="#minggu"><i aria-hidden="true">☆</i>Bertugas</a>
+ <a href="#takwim"><i aria-hidden="true">◷</i>Takwim</a>
+ <a href="#peta"><i aria-hidden="true">⌖</i>Peta</a>
+</nav>
+<script src="/assets/data-2027.js?v=20270102a"></script>
+<script src="/assets/sekolah.js?v=20270102a"></script>
+<script src="/assets/minggu.js?v=20270102a"></script>
+<script src="/assets/pwa.js?v=20270102a" defer></script>
 </body>
 </html>
