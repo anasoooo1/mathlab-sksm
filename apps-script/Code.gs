@@ -52,7 +52,7 @@ function sediakanPanitia() {
     const c = HUB[p], tajuk = c.jenama + " SK Seri Mendapat · Kandungan Laman 2027";
     let id = props.getProperty("HUB_" + p), s = null;
     if (id) { try { s = SpreadsheetApp.openById(id); } catch (e) { s = null; } }
-    if (!s) { const it = DriveApp.getFilesByName(tajuk); s = it.hasNext() ? SpreadsheetApp.open(it.next()) : SpreadsheetApp.create(tajuk); }
+    if (!s) { const it = DriveApp.getFilesByName(tajuk); s = it.hasNext() ? SpreadsheetApp.open(it.next()) : SpreadsheetApp.create(tajuk); letak_(DriveApp.getFileById(s.getId()), "sheet"); }
     props.setProperty("HUB_" + p, s.getId());
     SS = s; HUB_P = p;
     let t = s.getSheetByName("Tetapan");
@@ -155,6 +155,8 @@ function onOpen() {
     .addItem("Papan saya: hidupkan peringatan e-mel", "hidupkanPeringatan")
     .addItem("Papan saya: hentikan peringatan e-mel", "hentikanPeringatan")
     .addItem("Papan saya: masukkan tarikh penting ke Google Calendar", "tarikhKeKalendar")
+    .addSeparator()
+    .addItem("Susun fail laman dalam Drive", "susunDrive")
     .addToUi();
 }
 
@@ -212,6 +214,7 @@ function folder_(kind) {
   const id = props.getProperty(key);
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   const f = DriveApp.createFolder(info_().jenama + " " + (kind === "gambar" ? "Gambar" : "Sumber"));
+  letak_(f, "gambar");
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   props.setProperty(key, f.getId());
   return f;
@@ -767,7 +770,8 @@ function drafRph_(r) {
 const NAMA_RPH_SAYA = "SKSM RPH Anas 2027 (peribadi, jangan kongsi).json";
 function failRph_() {
   const it = DriveApp.getFilesByName(NAMA_RPH_SAYA);
-  return it.hasNext() ? it.next() : DriveApp.createFile(NAMA_RPH_SAYA, "{}", "application/json");
+  if (it.hasNext()) return it.next();
+  const f = DriveApp.createFile(NAMA_RPH_SAYA, "{}", "application/json"); letak_(f, "sulit"); return f;
 }
 function rphSimpan_(r) {
   const tarikh = String(r.tarikh || "");
@@ -876,6 +880,7 @@ function folderPbd_() {
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   const it = DriveApp.getFoldersByName(NAMA_FOLDER_PBD);
   const f = it.hasNext() ? it.next() : DriveApp.createFolder(NAMA_FOLDER_PBD);
+  letak_(f, "sulit");
   f.setDescription("Rekod perkembangan murid guru SK Seri Mendapat. Sulit: jangan kongsi folder ini.");
   props.setProperty("PBD_FOLDER", f.getId());
   return f;
@@ -969,4 +974,68 @@ function pbd_(b, who) {
     f.setContent(JSON.stringify(data));
     return { ok: true, msg: "Disimpan.", data: data };
   } finally { lock.releaseLock(); }
+}
+
+
+/* ---------- Susun Drive ----------
+   Semua fail laman disimpan dalam satu folder induk "SKSM Laman Sekolah 2027" dengan subfolder.
+   Memindah fail tidak mengubah ID, pautan atau perkongsian, jadi laman terus berfungsi. */
+const DRIVE_INDUK = "1HdhbGmOTrS1cCYQkKi7jAmPNjLQrQVR-";
+const DRIVE_SUB = {
+  sheet: "1G5kGVElYwUkuMFyZT-SdVj0T3EeSNhvT",   // 1 Sheet kandungan laman
+  gambar: "13ZTwuDJmZmHYvy_IwUjd62GcPwhshrwe",  // 2 Gambar dan fail dimuat naik
+  sulit: "1R5fQ-Li5p4Q8vS7a8AxtGt4gmuOlSM0-",   // 3 Sulit (jangan kongsi)
+  panitia: "1LTnumlamp_9f2Ne463xCGYVV8mVDuOeJ", // 4 Fail panitia
+  arkib: "1Kco-e75688fOaeV_9CDpSQpCYwlg5I5W"    // 9 Arkib (versi lama)
+};
+function subDrive_(k) { try { return DriveApp.getFolderById(DRIVE_SUB[k]); } catch (e) { return null; } }
+// Letak fail atau folder baharu terus ke subfolder yang betul. Senyap jika folder induk tiada.
+function letak_(item, k) { const f = subDrive_(k); if (f && item) { try { item.moveTo(f); } catch (e) {} } }
+const SUSUN_DRIVE = {
+  sheet: ["14ZOBspBJpthL_yGGKnh3xnCln9J8NlYwn3l9lR61xzU", "1aW8_cb254qBK10UWzHZlgOP9AnsLEMhQsRQez51Ur20",
+    "1uaTbA7mx9YMhzYf58j1kBHIsHdi71-mEF1RnLx_xdE0", "12zXwkMj50mNcDR-GwuyCFKqb2r-P1Igu1SxaGX3v9bo",
+    "1buhMEkyJGBuSoybff3kj8Nzw36kKypOCnlDC5PmqJl4", "1G5OHxUo8Q6GRDgzkeaE_I02oAtbgZ6bIV2V4n-XgfaU",
+    "1WBCVGbZBo6sry9HH8obM3p5aCnVou4RlD6COnalv33c", "1W-nUJ-vNvYiQ9kgEw2NGGRkAUPWH6lLQ7jgdGdhjT4k"],
+  gambar: ["1cYq_stY1eYgbLusOyw7hHoFXgSnWNBwl", "1Lpg8DwrQXtyApf7yMbQPcMmEaALSaDaA", "1VB9QGtQQNxYqHYWjeSDoYY5NAe87a1A_",
+    "1dEfKRHewK_UyFXJxcwKBJ1a0jfMyT2M3", "1hSpjKJTNaR4EuMAuBY2zt-xTtIldcXEj", "1CaEoU53m1kUxytHSyGd7iI7MuU6OEyg6",
+    "1JRZb4RN-7-zQIL5BqhN7WfwVt8_I3CaC", "1UVr79evVf_6nyYzYM_3gfxonklD-fit7", "1xlJLwgrINCz09sSQw93t5uzFHknFtRDs",
+    "1NhGqLJFwViv_CU7RlkHMA3fyWnPR1jDs", "1K96HYp3OBXGwAqgXS4wAgVBrBubV-k5g", "1prv4fMiJgbuW3YMB-BohJgBU-mm3clLJ",
+    "194Bj2FfVPmiCIsCycRPcnWhJNnC04XzH", "1MFO17LC4RJ7SB0LJZRE23APaGyKGI-8x", "11VaGVSlR8xQYSD4qxbK2q7dcCBu8H2b1",
+    "1BVhOImKAyn28-jwFmV8iYBgg4kHctwat"],
+  sulit: ["1BSKsvDDyFYPgwgf4sUt0WUH21K3CATCt", "1cOwgWLV5yRjYFONBcax8kcRSn2H8XiOV",
+    "1BLmrxgaOe2O75vt03TdAkqAIqdKT7JbY", "1MHjPqb6sGIeC_F9ZofTyt4by0hjoUVqw"],
+  panitia: ["1esV9npfWYT6HM8QIezjzkL6ioV3w7yD8"],
+  arkib: ["1yaaI3dOvbv3KR4p7nsjLoKlgUauIeOIqDeJeNHv6542lNbxZZIfuhAid", "1iD8JDHslLwBvn_nnVXAf7YizjRYRjqDtn06eUi1NJcU",
+    "1ZYoMfkwDPAbhyXqiPCtz33PChLwU4YpZxYH4V2cQkCs", "1nM6-4Hj6sjCi6YVeVjzi7G-twvqmWYABD5Gw8P7tMC0",
+    "1msFfEYZV40Zfghb8KF27JA4mqoXp40yQvlonmjP2R7k", "1w4ug6m5TPDZr94ja--3CSc-_1U2xkhnAxMCdbfusxNg",
+    "1ES2XSECrHw7CY2AdIYtFzVNkBFYVtFSix6VndtzFuwk", "1F48H20pCJyPglZwvtEcYn5syBK3smvVgIbXa4ADaf98",
+    "1lOis4bnX_4WHTbAK1ddmZvgaP0F451ntEMP4NKJ43sU", "1CKNybGvaCfogeD_JzU2EKaRJpsBdN6HGfkNP3YvygGc",
+    "1VHjDFp0JkPIn3wOYz9U2HjaTr1whzvusecQ3ZpU-FdE", "1kTwZx8rmd_gbxxpawS6ae0v6dd--YBc5OOmL5p07WV0",
+    "1xzDzDg--RMlh6RDhU1iMJcPSO8XHujUYPIro8vU7DTo", "1jha4BX8dAskK_0hJvCKlgdB-Zm6HLm05_G2VK1juF_0",
+    "1IqLlehFWOO4Ct3rgvDsdTKcGrJGyPdIjX21a2FhYs6c", "1PcChsftITFyg58ckOfsbUdkFAXXO5rbUnSqgZzV_pGw",
+    "1w51JVIpcran4OAZ3hLU57ETZAuUWNQEax7vi4UtpGQQ"]
+};
+function susunDrive() {
+  const ui = SpreadsheetApp.getUi();
+  let induk = null;
+  try { induk = DriveApp.getFolderById(DRIVE_INDUK); } catch (e) {}
+  if (!induk) { ui.alert("Folder \"SKSM Laman Sekolah 2027\" tidak dijumpai dalam Drive."); return; }
+  let pindah = 0, sudah = 0, gagal = 0;
+  Object.keys(SUSUN_DRIVE).forEach(function (k) {
+    const tuju = subDrive_(k);
+    if (!tuju) { gagal += SUSUN_DRIVE[k].length; return; }
+    SUSUN_DRIVE[k].forEach(function (id) {
+      let item = null;
+      try { item = DriveApp.getFolderById(id); } catch (e) { try { item = DriveApp.getFileById(id); } catch (e2) {} }
+      if (!item) { gagal++; return; }
+      try {
+        let di = false; const ps = item.getParents();
+        while (ps.hasNext()) if (ps.next().getId() === tuju.getId()) di = true;
+        if (di) { sudah++; return; }
+        item.moveTo(tuju); pindah++;
+      } catch (e) { gagal++; }
+    });
+  });
+  ui.alert("Drive disusun.\n\nDipindahkan: " + pindah + "\nSudah di tempatnya: " + sudah + (gagal ? "\nTidak dapat dipindah: " + gagal : "") +
+    "\n\nSemua fail laman kini dalam folder \"SKSM Laman Sekolah 2027\". Pautan dan perkongsian tidak berubah.");
 }
