@@ -145,7 +145,7 @@ box.innerHTML=`<div class="mk-bual" role="status" aria-live="polite"></div><div 
 const fig=box.querySelector(".mk-fig"),bual=box.querySelector(".mk-bual"),panel=box.querySelector(".mk-panel"),kecil=box.querySelector(".mk-kecil");
 function simpan(){try{localStorage.setItem(KS,JSON.stringify({id}))}catch(e){}}
 function lukis(){box.setAttribute("data-m",m);fig.innerHTML=svg(id,m);kecil.innerHTML=svg(id,"gembira");if(!panel.hidden)lukisPanel()}
-function cakap(teks,lama){const f=F[id];bual.innerHTML=`<small>${f.nama}</small>${teks}`;bual.classList.add("on");clearTimeout(tBual);tBual=setTimeout(()=>bual.classList.remove("on"),lama||3600)}
+function cakap(teks,lama){if(!panel.hidden)return;const f=F[id];bual.innerHTML=`<small>${f.nama}</small>${teks}`;bual.classList.add("on");clearTimeout(tBual);tBual=setTimeout(()=>bual.classList.remove("on"),lama||3600)}
 function ayat(){const a=F[id].ayat[m];return a[Math.floor(Math.random()*a.length)]}
 function rasa(x,senyap,tetap){m=x;lukis();if(!senyap)cakap(ayat());if(tetap)kunciRasa=Date.now()+20000}
 function lukisPanel(){
@@ -154,22 +154,22 @@ function lukisPanel(){
  <p class="mk-ciri"><b>${f.nama}</b>: ${f.ciri}.</p><h4>Perasaan</h4><div class="mk-rasa">${MOOD.map(x=>`<button type="button" data-m="${x}" aria-pressed="${x===m}">${MLABEL[x]}</button>`).join("")}</div>
  <div class="mk-bawah"><button type="button" data-a="sorok">Sorokkan</button><button type="button" data-a="tutup">Tutup</button></div>`;
 }
-function bukaPanel(v){panel.hidden=!v;fig.setAttribute("aria-expanded",String(v));if(v)lukisPanel()}
+function bukaPanel(v){panel.hidden=!v;if(v){bual.classList.remove("on");clearTimeout(tBual)}fig.setAttribute("aria-expanded",String(v));if(v)lukisPanel()}
 fig.addEventListener("click",()=>{
  const now=Date.now();cucuk=cucuk.filter(t=>now-t<1500);cucuk.push(now);
  if(cucuk.length>=4){cucuk=[];bukaPanel(false);rasa("marah",false,true);return}
  if(m==="mengantuk"){rasa("terkejut");setTimeout(()=>rasa("gembira",true),1400);return}
- bukaPanel(panel.hidden);if(!panel.hidden)cakap(ayat(),2600);
+ bukaPanel(panel.hidden);if(panel.hidden)cakap(ayat(),2600);
 });
 panel.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
- if(b.dataset.id){id=b.dataset.id;simpan();lukis();cakap("Hai! Saya "+F[id].nama+". "+ayat(),4000)}
- else if(b.dataset.m){rasa(b.dataset.m,false,true)}
+ if(b.dataset.id){id=b.dataset.id;simpan();lukis()}
+ else if(b.dataset.m){rasa(b.dataset.m,true,true)}
  else if(b.dataset.a==="sorok"){bukaPanel(false);box.classList.add("sorok");try{localStorage.setItem(HS,"1")}catch(e){}}
- else if(b.dataset.a==="tutup")bukaPanel(false);
+ else if(b.dataset.a==="tutup"){bukaPanel(false);cakap((m==="gembira"?"Hai! Saya "+F[id].nama+". ":"")+ayat(),4000)}
 });
 kecil.addEventListener("click",()=>{box.classList.remove("sorok");try{localStorage.removeItem(HS)}catch(e){}rasa("gembira")});
-document.addEventListener("click",e=>{if(!box.contains(e.target)&&!panel.hidden)bukaPanel(false)});
+document.addEventListener("click",e=>{if(!box.contains(e.target)&&!panel.hidden){bukaPanel(false);cakap(ayat(),3000)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)bukaPanel(false)});
 // Mata ikut kursor
 let raf=0;document.addEventListener("pointermove",e=>{if(raf||m==="mengantuk"||box.classList.contains("sorok"))return;raf=requestAnimationFrame(()=>{raf=0;const r=fig.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1;const a=fig.querySelector(".mk-anak");if(a)a.style.transform=`translate(${(dx/d*2.6).toFixed(2)}px,${(dy/d*2.6).toFixed(2)}px)`});segar()},{passive:true});
