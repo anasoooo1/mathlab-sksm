@@ -95,3 +95,36 @@ details.mo .ck{padding-bottom:10px}
 .pl a::after{content:"→"}
 .sync{font-size:13px;color:var(--soft);margin:12px 0 0;min-height:18px}
 @media print{nav.st,.gate,.more,.chips{display:none}.blk{break-inside:avoid}}
+.rphbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rphbar input{border:2px solid var(--ink);border-radius:12px;padding:7px 10px;background:#fff}
+.rphbar b{font-weight:800;margin-left:4px}
+.rphbar .sp{flex:1}
+.rphbar .sb.ghost{padding:7px 12px}
+details.rphw{margin:6px 0 12px;border:1px dashed var(--line);border-radius:16px;padding:8px 12px;background:#fbf7ef}
+details.rphw summary{cursor:pointer;font-weight:800}
+.rw{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.rw div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.rw .rk{font-size:13px;color:var(--soft);font-weight:600}
+.rw .rm{font-weight:700;font-size:14px}
+.rw .rs{font-size:13px;color:var(--soft)}
+article.rph{border:2px solid var(--ink);border-radius:18px;padding:14px;margin-top:14px;background:#fff}
+article.rph header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+article.rph h3{font-size:18px;font-weight:800;margin:2px 0 6px}
+.rt2{font-size:13px;font-weight:700;color:var(--soft)}
+.rb{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:#efe7d8;margin-right:6px}
+.rb.ok{background:var(--kelas);color:#fff}
+.ra{display:flex;gap:6px;flex-wrap:wrap}
+.ra .sb.ghost{font-size:13px;padding:5px 10px}
+.rn{background:#fff7e0;border-radius:12px;padding:8px 12px;font-size:14px;margin:10px 0 0}
+.rf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:760px){.rf{grid-template-columns:1fr}}
+.rf label{display:flex;flex-direction:column;gap:3px}
+.rf label span{font-size:12px;font-weight:800;color:var(--soft)}
+.rf textarea{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:14px/1.45 inherit;font-family:inherit;resize:vertical;background:#fffdf8}
+.rf textarea:focus{outline:2px solid var(--yel);border-color:var(--ink)}
+.au{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.au div{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff}
+.au b{display:block;margin-bottom:4px}
+.au span{font-size:14px;color:var(--soft)}
+.au .on{color:var(--kelas);font-weight:800}
+.au .off{color:var(--tc);font-weight:800}

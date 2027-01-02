@@ -10,7 +10,7 @@ const BLNP=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","Septe
 const HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
 const KW={"Sukan":"var(--sukan)","Panitia":"var(--panitia)","Kelas":"var(--kelas)","Kelab & lain-lain":"var(--kelab)"};
 const KS="sksm-kod-saya";
-let P=null,J=null,TANDA={},TAPIS="",kod="",semua=false;
+let PER=false,P=null,J=null,TANDA={},TAPIS="",kod="",semua=false;
 
 const hariIni=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const tgl=s=>{if(!s)return null;const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -40,8 +40,10 @@ async function buka(k,senyap){
   P=j.data||{};J=j.jadual||null;
   let lokal={};try{lokal=JSON.parse(localStorage.getItem("sksm-saya-tanda")||"{}")}catch(e){}
   TANDA=Object.assign({},lokal,j.tanda||{});
+  PER=!!j.peringatan;
   $("#gate").hidden=true;$("#papan").hidden=false;$("#keluar").hidden=false;m.textContent="";
   lukis();
+  if(window.RPH&&J)RPH.init({panggil:o=>panggil(Object.assign({action:"saya",kod},o)),J,D});
  }catch(e){m.textContent="Tidak dapat menghubungi perkhidmatan sekolah. Cuba lagi.";}
  finally{$("#g-ok").disabled=false}
 }
@@ -105,7 +107,7 @@ function lukis(){
  const mb=$("#f-more");mb.hidden=F.length<=5;mb.textContent=semua?"Tunjuk 5 sahaja":"Lihat semua "+F.length+" perkara";
 
  // Kelas hari ini
- kelas();
+ kelas();auto();
 
  // Perlu disahkan
  const B=P.belum||[];
@@ -137,6 +139,14 @@ function lukis(){
  $("#pautan").innerHTML=(P.pautan||[]).filter(p=>/^(https:\/\/|\/)/.test(p[1])).map(p=>`<a href="${esc(p[1])}" ${/^https/.test(p[1])?'target="_blank" rel="noopener"':""}>${esc(p[0])}</a>`).join("");
 }
 
+function auto(){
+ $("#auto").innerHTML=[
+  ["Peringatan e-mel",PER?'<span class="on">Hidup.</span> E-mel sekitar 6 pagi pada hari yang ada kerja, dan ringkasan minggu setiap Ahad.':'<span class="off">Belum hidup.</span> Dalam Sheet sekolah, pilih menu skrip dan tekan "Papan saya: hidupkan peringatan e-mel".'],
+  ["Google Calendar","Tarikh bertulisan tebal boleh dimasukkan ke kalendar cikgu sekali tekan: menu skrip Sheet sekolah, \"Papan saya: masukkan tarikh penting ke Google Calendar\"."],
+  ["Tanda siap","Disimpan dalam skrip sekolah, jadi sama di Mac dan telefon."],
+  ["RPH","Cadangan isi diambil daripada RPT mengikut minggu dan jadual cikgu. RPH yang disimpan masuk ke fail peribadi dalam Drive cikgu."]
+ ].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+}
 function kelas(){
  const box=$("#kelas");
  if(!J||!J.h){box.innerHTML='<li class="empty" style="display:block">Jadual belum tersedia.</li>';return}

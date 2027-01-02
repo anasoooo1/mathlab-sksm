@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/saya.css?v=20270102a">
+<link rel="stylesheet" href="/assets/saya.css?v=20270102b">
 </head>
 <body>
 <nav class="st">
@@ -55,6 +55,27 @@
    </section>
   </div>
 
+  <section class="blk" id="b-rph" hidden>
+   <div class="bh"><h2>Pembina RPH</h2><span class="sub">Cadangan isi daripada RPT, ikut jadual cikgu</span></div>
+   <div class="rphbar">
+    <button type="button" class="sb ghost" id="rph-prev" aria-label="Hari sekolah sebelum">‹</button>
+    <input type="date" id="rph-tarikh" min="2027-01-04" max="2027-12-03" aria-label="Tarikh RPH">
+    <button type="button" class="sb ghost" id="rph-next" aria-label="Hari sekolah seterusnya">›</button>
+    <b id="rph-hari"></b>
+    <span class="sp"></span>
+    <button type="button" class="sb" id="rph-simpan">Simpan</button>
+    <button type="button" class="sb ghost" id="rph-cetak">Cetak / PDF</button>
+   </div>
+   <p class="msg" id="rph-msg" aria-live="polite"></p>
+   <details class="rphw" open><summary>Cadangan RPT minggu ini</summary><div class="rw" id="rph-minggu"></div></details>
+   <div id="rph-kad"></div>
+  </section>
+
+  <section class="blk" id="b-auto">
+   <div class="bh"><h2>Automasi</h2></div>
+   <div class="au" id="auto"></div>
+  </section>
+
   <section class="blk" id="b-tindih">
    <div class="bh"><h2>Pertindihan akan datang</h2><span class="sub">Dengan cadangan</span></div>
    <div class="td" id="tindih"></div>
@@ -87,6 +108,8 @@
 </main>
 
 <script src="/assets/data-2027.js?v=20270102g"></script>
-<script src="/assets/saya.js?v=20270102a"></script>
+<script src="/assets/rph.js?v=20270102a"></script>
+<script src="/assets/saya.js?v=20270102b"></script>
+<script src="/assets/maskot.js?v=20270102a" defer></script>
 </body>
 </html>

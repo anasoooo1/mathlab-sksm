@@ -151,6 +151,10 @@ function onOpen() {
     .addItem("3. Uji AI untuk draf OPR", "ujiAI")
     .addItem("4. Sediakan alatan bengkel (QR)", "sediakanAlatan")
     .addItem("5. Sediakan 5 laman panitia baharu (Sheet sekolah)", "sediakanPanitia")
+    .addSeparator()
+    .addItem("Papan saya: hidupkan peringatan e-mel", "hidupkanPeringatan")
+    .addItem("Papan saya: hentikan peringatan e-mel", "hentikanPeringatan")
+    .addItem("Papan saya: masukkan tarikh penting ke Google Calendar", "tarikhKeKalendar")
     .addToUi();
 }
 
@@ -662,12 +666,15 @@ function postSekolah_(b) {
         props.setProperty("SAYA_TANDA", JSON.stringify(bersih));
         return { ok: true, msg: "Disimpan." };
       }
+      if (b.rph && typeof b.rph === "object") return drafRph_(b.rph);
+      if (b.rphSimpan && typeof b.rphSimpan === "object") return rphSimpan_(b.rphSimpan);
+      if (b.rphBaca && typeof b.rphBaca === "object") return rphBaca_(b.rphBaca);
       const f = failNama_(FAIL_PAPAN_SAYA, NAMA_PAPAN_SAYA);
       if (!f) throw new Error("Fail papan peribadi tidak dijumpai dalam Drive.");
       let jadual = null;
       const fj = failNama_(FAIL_JADUAL_GURU, NAMA_JADUAL_GURU);
       if (fj) { try { (JSON.parse(fj.getBlob().getDataAsString("UTF-8")).guru || []).forEach(function (g) { if (pemilikPapan_(g.n)) jadual = g; }); } catch (e) {} }
-      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")), jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}") };
+      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")), jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}"), peringatan: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "peringatanHarian"; }) };
     }
     if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
     if (b.action === "jadualGuru") {
@@ -724,4 +731,127 @@ function bolehLaman_(who) {
   const h = lajur_(sh), iL = h.findIndex(function (x) { return /kemas kini laman/i.test(x); });
   if (iL < 0) return true;
   return sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getDisplayValues().some(function (r) { return String(r[0]).trim() === who && /^ya$/i.test(String(r[iL]).trim()); });
+}
+
+
+// ---------- Papan saya: RPH dengan AI, peringatan e-mel dan Google Calendar ----------
+function drafRph_(r) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty("GEMINI_KEY");
+  if (!key) return { ok: false, nokey: true, error: "Kunci AI (GEMINI_KEY) belum diset." };
+  const model = props.getProperty("GEMINI_MODEL") || "gemini-flash-latest";
+  const info = ["Mata pelajaran: " + t_(r.subjek, 60), "Kelas: " + t_(r.kelas, 60), "Masa: " + t_(r.masa, 60), "Minggu RPT: " + t_(r.minggu, 30),
+    "Tema/tajuk: " + t_(r.tema, 200), "Standard kandungan: " + t_(r.sk, 300), "Standard pembelajaran: " + t_(r.sp, 800),
+    "Objektif asal RPT: " + t_(r.obj, 800), "Cadangan aktiviti RPT: " + t_(r.akt, 2500), "Catatan guru: " + t_(r.nota, 600)].join("\n");
+  const prompt = "Anda membantu guru sekolah rendah di Malaysia menyediakan Rancangan Pengajaran Harian (RPH) dalam Bahasa Melayu yang ringkas dan praktikal untuk satu waktu PdP.\n" +
+    "Gunakan hanya maklumat di bawah. Jangan reka nama murid, markah atau tarikh.\n\n" + info + "\n\n" +
+    "Pulangkan JSON dengan kunci: objektif (1 hingga 2 objektif bernombor bermula 'Pada akhir PdP, murid dapat:'), kriteria (kriteria kejayaan ringkas bermula 'Murid berjaya jika'), " +
+    "aktiviti (set induksi, 3 langkah aktiviti utama dan penutup, setiap satu satu baris bernombor, sesuai dengan masa), bbm (bahan bantu mengajar, dipisah koma), emk (1 hingga 2 elemen merentas kurikulum), " +
+    "pbd (kaedah pentaksiran ringkas), refleksi (templat refleksi dengan ruang ___ untuk bilangan murid).";
+  const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.5 } })
+  });
+  if (res.getResponseCode() !== 200) return { ok: false, error: "AI tidak dapat menjana RPH sekarang (kod " + res.getResponseCode() + ")." };
+  const j = JSON.parse(res.getContentText());
+  const part = (((j.candidates || [])[0] || {}).content || {}).parts;
+  let d = {};
+  try { d = JSON.parse((part && part[0] && part[0].text) || "{}"); } catch (e) { return { ok: false, error: "AI memulangkan jawapan yang tidak lengkap. Cuba lagi." }; }
+  const out = {};
+  ["objektif", "kriteria", "aktiviti", "bbm", "emk", "pbd", "refleksi"].forEach(function (k) { out[k] = t_(Array.isArray(d[k]) ? d[k].join("\n") : d[k], 2500); });
+  return { ok: true, rph: out };
+}
+
+// RPH disimpan dalam satu fail JSON peribadi di Drive pemilik skrip, satu kunci setiap tarikh.
+const NAMA_RPH_SAYA = "SKSM RPH Anas 2027 (peribadi, jangan kongsi).json";
+function failRph_() {
+  const it = DriveApp.getFilesByName(NAMA_RPH_SAYA);
+  return it.hasNext() ? it.next() : DriveApp.createFile(NAMA_RPH_SAYA, "{}", "application/json");
+}
+function rphSimpan_(r) {
+  const tarikh = String(r.tarikh || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error("Tarikh RPH tidak sah.");
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const f = failRph_(); let semua = {};
+    try { semua = JSON.parse(f.getBlob().getDataAsString("UTF-8") || "{}"); } catch (e) {}
+    const hari = {};
+    Object.keys(r.data || {}).slice(0, 12).forEach(function (k) {
+      if (!/^[A-Za-z0-9_.-]{1,40}$/.test(k)) return;
+      const src = r.data[k] || {}, o = {};
+      Object.keys(src).slice(0, 20).forEach(function (f2) { if (/^[a-z]{1,12}$/.test(f2)) o[f2] = t_(src[f2], 3000); });
+      hari[k] = o;
+    });
+    if (Object.keys(hari).length) semua[tarikh] = hari; else delete semua[tarikh];
+    f.setContent(JSON.stringify(semua));
+    return { ok: true, msg: "RPH disimpan." };
+  } finally { lock.releaseLock(); }
+}
+function rphBaca_(r) {
+  const dari = String(r.dari || ""), hingga = String(r.hingga || dari);
+  let semua = {};
+  try { semua = JSON.parse(failRph_().getBlob().getDataAsString("UTF-8") || "{}"); } catch (e) {}
+  const out = {};
+  Object.keys(semua).forEach(function (k) { if (k >= dari && k <= hingga) out[k] = semua[k]; });
+  return { ok: true, rph: out };
+}
+
+function papanSaya_() {
+  const f = failNama_(FAIL_PAPAN_SAYA, NAMA_PAPAN_SAYA);
+  if (!f) throw new Error("Fail papan peribadi tidak dijumpai dalam Drive.");
+  return JSON.parse(f.getBlob().getDataAsString("UTF-8"));
+}
+function tarikhKL_(d) { return Utilities.formatDate(d || new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd"); }
+function tambahHari_(iso, n) { const p = iso.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2] + n, 12); return Utilities.formatDate(d, "Asia/Kuala_Lumpur", "yyyy-MM-dd"); }
+function tarikhCantik_(iso) { const p = iso.split("-"); return +p[2] + " " + ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogos","Sep","Okt","Nov","Dis"][+p[1] - 1]; }
+
+// Dijalankan oleh pencetus masa setiap pagi. E-mel pergi kepada pemilik skrip sahaja.
+function peringatanHarian() {
+  const P = papanSaya_();
+  const tanda = JSON.parse(PropertiesService.getScriptProperties().getProperty("SAYA_TANDA") || "{}");
+  const kini = tarikhKL_(), esok = tambahHari_(kini, 1), minggu = tambahHari_(kini, 7);
+  const ahad = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "u") === "7";
+  const buka = (P.tugas || []).filter(function (x) { return x.d && !tanda[x.id] && !/Rehat\.$/.test(x.t); });
+  const hariIni = buka.filter(function (x) { return x.d <= kini && (x.e || x.d) >= kini; });
+  const esokL = buka.filter(function (x) { return x.d === esok; });
+  const depan = buka.filter(function (x) { return x.d > esok && x.d <= minggu; });
+  const lepas = buka.filter(function (x) { return (x.e || x.d) < kini && (x.e || x.d) >= tambahHari_(kini, -14); });
+  if (!ahad && !hariIni.length && !esokL.length && !lepas.length) return; // hari tenang, tiada e-mel
+  const baris = function (x) { return "- " + (x.d ? tarikhCantik_(x.d) + (x.e && x.e !== x.d ? " hingga " + tarikhCantik_(x.e) : "") + ": " : "") + x.t + " (" + x.k + ")"; };
+  let txt = "Cikgu Anas,\n\n";
+  if (hariIni.length) txt += "Hari ini:\n" + hariIni.map(baris).join("\n") + "\n\n";
+  if (esokL.length) txt += "Esok:\n" + esokL.map(baris).join("\n") + "\n\n";
+  if (lepas.length) txt += "Sudah lepas tetapi belum ditanda siap:\n" + lepas.map(baris).join("\n") + "\n\n";
+  if (ahad && depan.length) txt += "Minggu ini:\n" + depan.map(baris).join("\n") + "\n\nJangan lupa siapkan RPH minggu ini di papan saya.\n\n";
+  txt += "Tanda siap dan bina RPH di https://skserimendapat.org/saya/\n";
+  const n = hariIni.length + esokL.length;
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (ahad ? "Papan kerja: minggu ini" : "Papan kerja: " + n + " perkara hari ini dan esok"), txt);
+}
+function hidupkanPeringatan() {
+  hentikanPeringatan_(true);
+  ScriptApp.newTrigger("peringatanHarian").timeBased().everyDays(1).atHour(6).inTimezone("Asia/Kuala_Lumpur").create();
+  tunjuk_("Peringatan dihidupkan. E-mel akan dihantar ke " + Session.getEffectiveUser().getEmail() + " sekitar 6 pagi pada hari yang ada kerja, dan ringkasan minggu setiap Ahad.");
+}
+function hentikanPeringatan_(senyap) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "peringatanHarian") ScriptApp.deleteTrigger(t); });
+  if (!senyap) tunjuk_("Peringatan e-mel dihentikan.");
+}
+function hentikanPeringatan() { hentikanPeringatan_(false); }
+function tarikhKeKalendar() {
+  const P = papanSaya_(), cal = CalendarApp.getDefaultCalendar(), tanda = "[papan-saya-2027]";
+  const ada = {};
+  cal.getEvents(new Date(2027, 0, 1), new Date(2028, 0, 1), { search: tanda }).forEach(function (e) { ada[e.getTitle() + "|" + tarikhKL_(e.getAllDayStartDate())] = 1; });
+  let n = 0;
+  (P.tugas || []).forEach(function (x) {
+    if (!x.s || !x.d) return;
+    const tajuk = x.t.replace(/ \(.*\)$/, "");
+    if (ada[tajuk + "|" + x.d]) return;
+    const p = x.d.split("-"), a = new Date(+p[0], +p[1] - 1, +p[2]);
+    let e;
+    if (x.e && x.e !== x.d) { const q = x.e.split("-"); e = cal.createAllDayEvent(tajuk, a, new Date(+q[0], +q[1] - 1, +q[2] + 1)); }
+    else e = cal.createAllDayEvent(tajuk, a);
+    e.setDescription(x.k + " " + tanda);
+    n++;
+  });
+  tunjuk_(n + " tarikh penting dimasukkan ke Google Calendar anda. Tarikh yang sudah ada tidak ditambah semula.");
 }

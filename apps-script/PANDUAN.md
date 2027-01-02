@@ -54,3 +54,5 @@ Jadual guru disimpan dalam fail peribadi "SKSM jadual guru 2027 (sulit, jangan k
 - Kandungan disimpan dalam fail Drive peribadi "SKSM papan peribadi Anas 2027 (peribadi, jangan kongsi).json". Jangan kongsi fail ini.
 - Tanda siap disimpan dalam skrip (Script properties, SAYA_TANDA), jadi sama di telefon dan komputer.
 - Perlu Code.gs versi 2 Jan atau lebih baharu dalam Sheet sekolah, dengan deploy versi baharu.
+- Pembina RPH di /saya/: cadangan isi daripada RPT 2027 (assets/rpt-2027.js) ikut minggu dan jadual. RPH disimpan dalam fail Drive peribadi "SKSM RPH Anas 2027 (peribadi, jangan kongsi).json" (dicipta sendiri oleh skrip). Butang AI guna GEMINI_KEY.
+- Menu skrip Sheet sekolah: "Papan saya: hidupkan peringatan e-mel" (e-mel sekitar 6 pagi pada hari yang ada kerja, ringkasan setiap Ahad), "hentikan peringatan e-mel", dan "masukkan tarikh penting ke Google Calendar".
