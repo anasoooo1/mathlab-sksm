@@ -21,12 +21,12 @@ const T_P=["pakaian","👕","Pakaian ikut hari"],T_R=[["rambut","✂️","Peratu
 const TAB=PAKAIAN_SAH?[T_P,...T_R]:[...T_R,T_P];
 let tab=TAB[0][0],langkah=0;
 function pakaian(){
- if(!PAKAIAN_SAH)return `<div class="pd-kini"><span class="pd-lbl">Sesi 2027</span><b>Jadual pakaian ikut hari</b><span class="eg">Dalam kemas kini</span></div><p style="margin:12px 0 0">Jadual pakaian murid bagi sesi 2027 akan dipaparkan di sini sebaik sahaja dimaklumkan oleh pihak sekolah.</p><ul class="pd-nota"><li>Semua murid dibenarkan memakai pakaian sukan sepanjang tempoh jadual ini berkuat kuasa.</li><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`;
+ if(!PAKAIAN_SAH)return `<div class="pd-kini"><span class="pd-lbl">Sesi 2027</span><b>Jadual pakaian ikut hari</b><span class="eg">Dalam kemas kini</span></div><p style="margin:12px 0 0">Jadual pakaian murid bagi sesi 2027 akan dipaparkan di sini sebaik sahaja dimaklumkan oleh pihak sekolah.</p><ul class="pd-nota"><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`;
  const d=hariIni(),sasar=d>=1&&d<=5?d:1,label=d>=1&&d<=5?"Hari ini · "+HN[d]:"Isnin depan";
  const p=PAKAIAN.find(x=>x.h===sasar);
  return `<div class="pd-kini"><span class="pd-lbl">${label}</span><b>${esc(p.t)}</b><span class="pd-sws">${sw(p.w)}</span></div>
  <div class="pd-minggu">${PAKAIAN.map(x=>`<div class="pd-hari${x.h===sasar?" on":""}"><span class="pd-hn">${HN[x.h]}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small><span class="pd-sws">${sw(x.w)}</span></div>`).join("")}</div>
- <ul class="pd-nota"><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`}
+ <ul class="pd-nota"><li>Semua murid dibenarkan memakai pakaian sukan sepanjang tempoh jadual ini berkuat kuasa.</li><li>💧 Bekalkan anak air minuman yang cukup setiap hari supaya tidak kekurangan air badan.</li></ul>`}
 function rambut(){
  const blok=(k,ic,t,ok,no)=>`<div class="pd-rb ${k}"><div class="pd-rbh"><span>${ic}</span><h3>${t}</h3></div>
   <ul class="pd-ok">${ok.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${no?`<p class="pd-nol">Contoh yang tidak dibenarkan</p><ul class="pd-no">${no.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`;
