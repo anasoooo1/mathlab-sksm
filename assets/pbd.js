@@ -73,7 +73,7 @@ async function masuk(k,senyap){
   simpanKod(k,$("#g-ingat").checked||!!(function(){try{return localStorage.getItem(KS)}catch(e){}})());
   $("#gate").hidden=true;$("#app").hidden=false;m.textContent="";
   $("#h-guru").textContent="Cikgu "+WHO;
-  pilihTab(kelasSaya().length?"utama":"tetapan");
+  const h0=(location.hash||"").slice(1);pilihTab(!kelasSaya().length?"tetapan":/^(tp|tugasan|projek|semua|catatan)$/.test(h0)?h0:"utama");
  }catch(e){kod="";m.textContent="Tidak dapat menghubungi perkhidmatan sekolah. Cuba lagi."}
  finally{$("#g-ok").disabled=false}
 }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/saya.css?v=20270102b">
+<link rel="stylesheet" href="/assets/saya.css?v=20270102d">
 </head>
 <body>
 <nav class="st">
@@ -31,89 +31,142 @@
  </section>
 
  <div id="papan" hidden>
-  <header class="hd">
-   <span class="kick" id="h-hari"></span>
-   <h1 id="h-sapa">Selamat datang<span class="dot">.</span></h1>
-   <p class="lead" id="h-mat"></p>
-   <div class="cd" id="cd"></div>
-  </header>
-
-  <section class="blk" id="b-fokus">
-   <div class="bh"><h2>Fokus sekarang</h2><span class="sub" id="f-sub"></span></div>
-   <ol class="fl" id="fokus"></ol>
-   <button type="button" class="more" id="f-more" hidden></button>
-  </section>
-
-  <div class="two">
-   <section class="blk" id="b-kelas">
-    <div class="bh"><h2 id="kl-h">Kelas hari ini</h2><a class="sub" href="/jadual/?guru=muhammad-anas-bin-nazmi">Jadual penuh</a></div>
-    <ol class="kl" id="kelas"></ol>
-   </section>
-   <section class="blk" id="b-belum">
-    <div class="bh"><h2>Perlu disahkan</h2><span class="sub" id="bl-sub"></span></div>
-    <ul class="ck" id="belum"></ul>
-   </section>
-  </div>
-
-  <section class="blk" id="b-pbd">
-   <div class="bh"><h2>Perkembangan murid</h2><a class="sub" href="/pbd/">Buka rekod TP, tugasan dan projek →</a></div>
-  </section>
-
-  <section class="blk" id="b-rph" hidden>
-   <div class="bh"><h2>Pembina RPH</h2><span class="sub">Cadangan isi daripada RPT, ikut jadual cikgu</span></div>
-   <div class="rphbar">
-    <button type="button" class="sb ghost" id="rph-prev" aria-label="Hari sekolah sebelum">‹</button>
-    <input type="date" id="rph-tarikh" min="2027-01-04" max="2027-12-03" aria-label="Tarikh RPH">
-    <button type="button" class="sb ghost" id="rph-next" aria-label="Hari sekolah seterusnya">›</button>
-    <b id="rph-hari"></b>
-    <span class="sp"></span>
-    <button type="button" class="sb" id="rph-simpan">Simpan</button>
-    <button type="button" class="sb ghost" id="rph-cetak">Cetak / PDF</button>
+  <div class="bunting" aria-hidden="true"></div>
+  <header class="hero">
+   <div class="idk">
+    <img src="/gambar/logo.png" alt="">
+    <div><b>Cikgu Anas</b><small>Papan kerja peribadi 2027</small></div>
+    <span class="tgl" id="h-hari"></span>
    </div>
-   <p class="msg" id="rph-msg" aria-live="polite"></p>
-   <details class="rphw" open><summary>Cadangan RPT minggu ini</summary><div class="rw" id="rph-minggu"></div></details>
-   <div id="rph-kad"></div>
-  </section>
+   <p class="bub" id="h-sapa" aria-live="polite">Selamat datang</p>
+   <div class="stage">
+    <div class="stk" id="stk" aria-hidden="true"></div>
+    <button type="button" class="nv kiri" id="dk-kiri" aria-label="Kad sebelum">‹</button>
+    <div class="deck" id="deck" role="group" aria-label="Pilih bahagian"></div>
+    <button type="button" class="nv kanan" id="dk-kanan" aria-label="Kad seterusnya">›</button>
+   </div>
+   <p class="lead" id="h-mat"></p>
+  </header>
+  <nav class="pills" id="pills" role="tablist" aria-label="Bahagian papan"></nav>
 
-  <section class="blk" id="b-auto">
-   <div class="bh"><h2>Automasi</h2></div>
-   <div class="au" id="auto"></div>
-  </section>
+  <div class="pn" data-p="hari" role="tabpanel">
+   <div class="ph"><span class="pe">☀️</span><div><h2>Hari ini</h2><p>Kelas, kiraan detik dan jalan pintas ke semua bahagian.</p></div></div>
+   <div class="cd" id="cd"></div>
+   <div class="two">
+    <section class="blk" id="b-kelas">
+     <div class="bh"><h2 id="kl-h">Kelas hari ini</h2><a class="sub" href="/jadual/?guru=muhammad-anas-bin-nazmi">Jadual penuh</a></div>
+     <ol class="kl" id="kelas"></ol>
+    </section>
+    <section class="blk">
+     <div class="bh"><h2>Akses pantas</h2></div>
+     <div class="ap" id="pantas"></div>
+    </section>
+   </div>
+  </div>
 
-  <section class="blk" id="b-tindih">
-   <div class="bh"><h2>Pertindihan akan datang</h2><span class="sub">Dengan cadangan</span></div>
-   <div class="td" id="tindih"></div>
-  </section>
-
-  <section class="blk">
-   <div class="bh"><h2>28 jawatan, 4 kelompok</h2><span class="sub">Tekan untuk tapis senarai tahunan</span></div>
-   <div class="kg" id="kelompok"></div>
-  </section>
-
-  <section class="blk" id="b-tahun">
-   <div class="bh"><h2>Senarai tahunan</h2><span class="sub" id="y-sub"></span></div>
-   <div class="chips" id="tapis" role="group" aria-label="Tapis kelompok"></div>
-   <div id="bulan"></div>
-   <p class="leg"><b>Tarikh tebal</b> daripada Buku Pengurusan Sekolah 2027. Yang lain ialah cadangan persediaan.</p>
-  </section>
-
-  <div class="two">
-   <section class="blk">
-    <div class="bh"><h2>Rutin mingguan</h2></div>
-    <dl class="rt" id="rutin"></dl>
+  <div class="pn" data-p="fokus" role="tabpanel" hidden>
+   <div class="ph"><span class="pe">🎯</span><div><h2>Fokus sekarang</h2><p>Yang paling dekat dahulu. Tandakan bila siap.</p></div></div>
+   <section class="blk" id="b-fokus">
+    <div class="bh"><h2>Kerja paling dekat</h2><span class="sub" id="f-sub"></span></div>
+    <ol class="fl" id="fokus"></ol>
+    <button type="button" class="more" id="f-more" hidden></button>
    </section>
-   <section class="blk">
-    <div class="bh"><h2>Pautan saya</h2></div>
-    <div class="pl" id="pautan"></div>
-    <p class="sync" id="sync"></p>
+   <div class="two">
+    <section class="blk" id="b-belum">
+     <div class="bh"><h2>Perlu disahkan</h2><span class="sub" id="bl-sub"></span></div>
+     <ul class="ck" id="belum"></ul>
+    </section>
+    <section class="blk" id="b-tindih">
+     <div class="bh"><h2>Pertindihan akan datang</h2><span class="sub">Dengan cadangan</span></div>
+     <div class="td" id="tindih"></div>
+    </section>
+   </div>
+  </div>
+
+  <div class="pn" data-p="rujukan" role="tabpanel" hidden>
+   <div class="ph"><span class="pe">📂</span><div><h2>Rujukan ikut jawatan</h2><p id="rj-sub">Folder contoh bagi setiap jawatan cikgu.</p></div></div>
+   <section class="blk" id="b-rujukan">
+    <div class="rjbar">
+     <input type="search" id="rj-cari" placeholder="Cari jawatan atau folder" aria-label="Cari jawatan atau folder">
+     <div class="chips" id="rj-tapis" role="group" aria-label="Tapis kelompok"></div>
+    </div>
+    <div class="rbaru" id="rj-baru" hidden></div>
+    <div class="rj" id="rujukan"></div>
+    <div class="rumum" id="rj-umum"></div>
+    <p class="leg" id="rj-nota"></p>
    </section>
   </div>
+
+  <div class="pn" data-p="rph" role="tabpanel" hidden>
+   <div class="ph"><span class="pe">📝</span><div><h2>Pembina RPH</h2><p>Cadangan isi daripada RPT, ikut jadual cikgu.</p></div></div>
+   <section class="blk" id="b-rph" hidden>
+    <div class="rphbar">
+     <button type="button" class="sb ghost" id="rph-prev" aria-label="Hari sekolah sebelum">‹</button>
+     <input type="date" id="rph-tarikh" min="2027-01-04" max="2027-12-03" aria-label="Tarikh RPH">
+     <button type="button" class="sb ghost" id="rph-next" aria-label="Hari sekolah seterusnya">›</button>
+     <b id="rph-hari"></b>
+     <span class="sp"></span>
+     <button type="button" class="sb" id="rph-simpan">Simpan</button>
+     <button type="button" class="sb ghost" id="rph-cetak">Cetak / PDF</button>
+    </div>
+    <p class="msg" id="rph-msg" aria-live="polite"></p>
+    <details class="rphw" open><summary>Cadangan RPT minggu ini</summary><div class="rw" id="rph-minggu"></div></details>
+    <div id="rph-kad"></div>
+   </section>
+   <p class="empty" id="rph-tiada">Pembina RPH perlukan jadual guru. Ia akan muncul di sini selepas jadual dimuatkan.</p>
+  </div>
+
+  <div class="pn" data-p="pbd" role="tabpanel" hidden>
+   <div class="ph"><span class="pe">🏆</span><div><h2>Perkembangan murid</h2><p>Rekod TP, tugasan, projek dan pelaporan keseluruhan.</p></div></div>
+   <section class="blk" id="b-pbd">
+    <div class="pbdg">
+     <a href="/pbd/#tp"><span>📊</span><b>Rekod TP</b><small>TP1 hingga TP6 bagi setiap SP</small></a>
+     <a href="/pbd/#tugasan"><span>✅</span><b>Tugasan</b><small>Lengkap, separa atau belum hantar</small></a>
+     <a href="/pbd/#projek"><span>🧪</span><b>Projek</b><small>Kumpulan, markah dan gambar</small></a>
+     <a href="/pbd/#semua"><span>📄</span><b>Keseluruhan</b><small>TP akhir, ulasan dan cetak PDF</small></a>
+    </div>
+    <p class="leg">Data murid disimpan dalam Drive peribadi, bukan dalam laman. Kod yang sama digunakan untuk masuk.</p>
+   </section>
+  </div>
+
+  <div class="pn" data-p="tahun" role="tabpanel" hidden>
+   <div class="ph"><span class="pe">🗓️</span><div><h2>Sepanjang tahun</h2><p>28 jawatan dalam 4 kelompok dan senarai kerja setiap bulan.</p></div></div>
+   <section class="blk">
+    <div class="bh"><h2>28 jawatan, 4 kelompok</h2><span class="sub">Tekan untuk tapis senarai tahunan</span></div>
+    <div class="kg" id="kelompok"></div>
+   </section>
+   <section class="blk" id="b-tahun">
+    <div class="bh"><h2>Senarai tahunan</h2><span class="sub" id="y-sub"></span></div>
+    <div class="chips" id="tapis" role="group" aria-label="Tapis kelompok"></div>
+    <div id="bulan"></div>
+    <p class="leg"><b>Tarikh tebal</b> daripada Buku Pengurusan Sekolah 2027. Yang lain ialah cadangan persediaan.</p>
+   </section>
+  </div>
+
+  <div class="pn" data-p="lain" role="tabpanel" hidden>
+   <div class="ph"><span class="pe">⚙️</span><div><h2>Automasi dan pautan</h2><p>Peringatan, rutin mingguan dan pautan kerja.</p></div></div>
+   <section class="blk" id="b-auto">
+    <div class="bh"><h2>Automasi</h2></div>
+    <div class="au" id="auto"></div>
+   </section>
+   <div class="two">
+    <section class="blk">
+     <div class="bh"><h2>Rutin mingguan</h2></div>
+     <dl class="rt" id="rutin"></dl>
+    </section>
+    <section class="blk">
+     <div class="bh"><h2>Pautan saya</h2></div>
+     <div class="pl" id="pautan"></div>
+    </section>
+   </div>
+  </div>
+  <p class="sync" id="sync"></p>
  </div>
 </main>
 
 <script src="/assets/data-2027.js?v=20270102g"></script>
 <script src="/assets/rph.js?v=20270102a"></script>
-<script src="/assets/saya.js?v=20270102c"></script>
+<script src="/assets/saya.js?v=20270102d"></script>
 <script src="/assets/maskot.js?v=20270102d" defer></script>
 </body>
 </html>
