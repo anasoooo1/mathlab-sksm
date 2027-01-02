@@ -439,7 +439,7 @@ function peta(){
  const tunjuk=(id,tetap)=>{const b=C.PETA.find(x=>x.id===id);if(!b||innerWidth<700)return;clearTimeout(popT);if(tetap)popPin=id;
   const bb=bbox(b),atas=(bb.y0+bb.y1)/2>.46;
   pop.style.setProperty("--w",b.w);pop.className="mpop "+(atas?"top":"bot")+(tetap?" pin":"");
-  pop.innerHTML=`<div class="ph"><b>${esc(b.nama)}</b><span class="tb">${b.tingkat.length} tingkat</span><small>${esc(b.ket)}</small>${tetap?`<button type="button" class="px" aria-label="Tutup">✕</button>`:""}</div><div class="plan">${b.tingkat.map((fl,i)=>[fl,i]).reverse().map(([[f,rs],i],j,a)=>`<div class="lv" style="--d:${(a.length-1-j)*90}ms"><span class="ln"><small>Tingkat</small>${i+1}</span><div class="rms">${rs.map(r=>tile(r)).join("")}</div></div>`).join("")}</div>`;
+  pop.innerHTML=`<div class="mph"><b>${esc(b.nama)}</b><span class="tb">${b.tingkat.length} tingkat</span><small>${esc(b.ket)}</small>${tetap?`<button type="button" class="px" aria-label="Tutup">✕</button>`:""}</div><div class="plan">${b.tingkat.map((fl,i)=>[fl,i]).reverse().map(([[f,rs],i],j,a)=>`<div class="lv" style="--d:${(a.length-1-j)*90}ms"><span class="ln"><small>Tingkat</small>${i+1}</span><div class="rms">${rs.map(r=>tile(r)).join("")}</div></div>`).join("")}</div>`;
   pop.hidden=false;requestAnimationFrame(()=>pop.classList.add("show"));
   const px=$(".px",pop);if(px)px.onclick=e=>{e.stopPropagation();sorok(1)}};
  const sorok=paksa=>{if(popPin&&!paksa)return;clearTimeout(popT);popT=setTimeout(()=>{popPin="";pop.classList.remove("show");pop.hidden=true},paksa?0:160)};
