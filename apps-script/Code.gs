@@ -120,6 +120,16 @@ const TABS_SEKOLAH = {
 // Fail jadual guru (peribadi, dalam Drive pemilik Sheet). Hanya dihantar kepada guru yang ada kod.
 const FAIL_JADUAL_GURU = "1MHjPqb6sGIeC_F9ZofTyt4by0hjoUVqw";
 const NAMA_JADUAL_GURU = "SKSM jadual guru 2027 (sulit, jangan kongsi).json";
+// Papan peribadi Cikgu Anas (/saya/). Kandungan dalam fail peribadi di Drive, hanya untuk kod pemiliknya.
+const FAIL_PAPAN_SAYA = "1BLmrxgaOe2O75vt03TdAkqAIqdKT7JbY";
+const NAMA_PAPAN_SAYA = "SKSM papan peribadi Anas 2027 (peribadi, jangan kongsi).json";
+function pemilikPapan_(who) { const n = String(who || "").toUpperCase(); return n.indexOf("ANAS") >= 0 && n.indexOf("NAZMI") >= 0; }
+function failNama_(id, nama) {
+  let f = null;
+  if (id) { try { f = DriveApp.getFileById(id); } catch (e) {} }
+  if (!f) { const it = DriveApp.getFilesByName(nama); if (it.hasNext()) f = it.next(); }
+  return f;
+}
 const sekolah_ = function () { return !HUB_P && info_().jenis === "sekolah"; };
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const DOC_TYPES = IMG_TYPES.concat([
@@ -641,6 +651,23 @@ function postSekolah_(b) {
         "Tema": t_(o.tema, 20), "Tetapan paparan": t_(o.tetapan, 400), "Dihantar oleh": who
       });
       return { ok: true, msg: "OPR siap.", id: id };
+    }
+    if (b.action === "saya") {
+      // Papan peribadi: hanya kod milik Muhammad Anas bin Nazmi. Guru lain tidak dapat apa-apa.
+      if (!pemilikPapan_(who)) throw new Error("Halaman ini peribadi.");
+      const props = PropertiesService.getScriptProperties();
+      if (b.tanda && typeof b.tanda === "object") {
+        const bersih = {};
+        Object.keys(b.tanda).slice(0, 400).forEach(function (k) { if (/^[a-z0-9]{1,8}$/.test(k) && b.tanda[k]) bersih[k] = 1; });
+        props.setProperty("SAYA_TANDA", JSON.stringify(bersih));
+        return { ok: true, msg: "Disimpan." };
+      }
+      const f = failNama_(FAIL_PAPAN_SAYA, NAMA_PAPAN_SAYA);
+      if (!f) throw new Error("Fail papan peribadi tidak dijumpai dalam Drive.");
+      let jadual = null;
+      const fj = failNama_(FAIL_JADUAL_GURU, NAMA_JADUAL_GURU);
+      if (fj) { try { (JSON.parse(fj.getBlob().getDataAsString("UTF-8")).guru || []).forEach(function (g) { if (pemilikPapan_(g.n)) jadual = g; }); } catch (e) {} }
+      return { ok: true, who: who, data: JSON.parse(f.getBlob().getDataAsString("UTF-8")), jadual: jadual, tanda: JSON.parse(props.getProperty("SAYA_TANDA") || "{}") };
     }
     if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
     if (b.action === "jadualGuru") {

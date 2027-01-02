@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Papan kerja saya</title>
+<link rel="icon" type="image/png" href="/gambar/logo.png">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/saya.css?v=20270102a">
+</head>
+<body>
+<nav class="st">
+ <div class="sw">
+  <a class="sl" href="/saya/"><img src="/gambar/logo.png" alt=""><span>Papan kerja saya<small>Peribadi · 2027</small></span></a>
+  <button type="button" class="sb ghost" id="keluar" hidden>Kunci</button>
+ </div>
+</nav>
+
+<main class="sw">
+ <section class="gate" id="gate">
+  <span class="kick">Peribadi</span>
+  <h1>Papan kerja saya<span class="dot">.</span></h1>
+  <p class="lead">Halaman ini hanya dibuka dengan kod guru pemiliknya. Kandungan disimpan dalam Drive peribadi, bukan dalam laman.</p>
+  <div class="gf"><input id="g-kod" type="password" autocomplete="off" placeholder="Kod guru" aria-label="Kod guru"><button type="button" class="sb" id="g-ok">Buka</button></div>
+  <label class="ingat"><input type="checkbox" id="g-ingat"> Ingat di peranti ini</label>
+  <p class="msg" id="g-msg" aria-live="polite"></p>
+ </section>
+
+ <div id="papan" hidden>
+  <header class="hd">
+   <span class="kick" id="h-hari"></span>
+   <h1 id="h-sapa">Selamat datang<span class="dot">.</span></h1>
+   <p class="lead" id="h-mat"></p>
+   <div class="cd" id="cd"></div>
+  </header>
+
+  <section class="blk" id="b-fokus">
+   <div class="bh"><h2>Fokus sekarang</h2><span class="sub" id="f-sub"></span></div>
+   <ol class="fl" id="fokus"></ol>
+   <button type="button" class="more" id="f-more" hidden></button>
+  </section>
+
+  <div class="two">
+   <section class="blk" id="b-kelas">
+    <div class="bh"><h2 id="kl-h">Kelas hari ini</h2><a class="sub" href="/jadual/?guru=muhammad-anas-bin-nazmi">Jadual penuh</a></div>
+    <ol class="kl" id="kelas"></ol>
+   </section>
+   <section class="blk" id="b-belum">
+    <div class="bh"><h2>Perlu disahkan</h2><span class="sub" id="bl-sub"></span></div>
+    <ul class="ck" id="belum"></ul>
+   </section>
+  </div>
+
+  <section class="blk" id="b-tindih">
+   <div class="bh"><h2>Pertindihan akan datang</h2><span class="sub">Dengan cadangan</span></div>
+   <div class="td" id="tindih"></div>
+  </section>
+
+  <section class="blk">
+   <div class="bh"><h2>28 jawatan, 4 kelompok</h2><span class="sub">Tekan untuk tapis senarai tahunan</span></div>
+   <div class="kg" id="kelompok"></div>
+  </section>
+
+  <section class="blk" id="b-tahun">
+   <div class="bh"><h2>Senarai tahunan</h2><span class="sub" id="y-sub"></span></div>
+   <div class="chips" id="tapis" role="group" aria-label="Tapis kelompok"></div>
+   <div id="bulan"></div>
+   <p class="leg"><b>Tarikh tebal</b> daripada Buku Pengurusan Sekolah 2027. Yang lain ialah cadangan persediaan.</p>
+  </section>
+
+  <div class="two">
+   <section class="blk">
+    <div class="bh"><h2>Rutin mingguan</h2></div>
+    <dl class="rt" id="rutin"></dl>
+   </section>
+   <section class="blk">
+    <div class="bh"><h2>Pautan saya</h2></div>
+    <div class="pl" id="pautan"></div>
+    <p class="sync" id="sync"></p>
+   </section>
+  </div>
+ </div>
+</main>
+
+<script src="/assets/data-2027.js?v=20270102g"></script>
+<script src="/assets/saya.js?v=20270102a"></script>
+</body>
+</html>

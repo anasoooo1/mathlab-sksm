@@ -48,3 +48,9 @@ Kod mengenal Sheet ini sebagai Sheet sekolah kerana ada tab IbuBapa.
 6. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Salin URL Web app dan beri kepada pentadbir laman.
 
 Jadual guru disimpan dalam fail peribadi "SKSM jadual guru 2027 (sulit, jangan kongsi).json" dalam Drive pemilik. Jangan kongsi fail itu.
+
+## Papan kerja peribadi (/saya/)
+- Halaman skserimendapat.org/saya/ hanya dibuka dengan kod guru sekolah milik Muhammad Anas bin Nazmi. Kod guru lain ditolak.
+- Kandungan disimpan dalam fail Drive peribadi "SKSM papan peribadi Anas 2027 (peribadi, jangan kongsi).json". Jangan kongsi fail ini.
+- Tanda siap disimpan dalam skrip (Script properties, SAYA_TANDA), jadi sama di telefon dan komputer.
+- Perlu Code.gs versi 2 Jan atau lebih baharu dalam Sheet sekolah, dengan deploy versi baharu.
