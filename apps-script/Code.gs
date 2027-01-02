@@ -24,8 +24,8 @@ const HUB_AHLI = {
   "bahasa": ["Norhaniza binti Ahmad", "Haslina binti Hassim", "Muhd Faiq bin Suhaimi", "Muhammad Nafie bin Wahid", "Nazlin binti Abdol Rais", "Norhanani binti Rahman", "Norhazlina binti Jus", "Nur Amalina binti Abd Razak", "Nurul Hidayah binti Kamal", "Siti Sawiyah", "Yuzana binti Md Yunus", "Zaiton binti Abu Bakar"],
   "pjk": ["Nur Amalina binti Abd Razak", "Muhammad Anas bin Nazmi", "Muhammad Nafie bin Wahid", "Muhd Faiq bin Suhaimi", "Nazlin binti Abdol Rais", "Nurul Hidayah binti Kamal", "Yuzana binti Md Yunus"],
   "sejarah": ["Nurul Hidayah binti Kamal", "Muhd Faiq bin Suhaimi"],
-  "muzik": ["Zaiton binti Abu Bakar"],
-  "pendidikan-islam": ["Mohd Khairudin bin Hashim", "Muzdalifah binti Muhammad Zain", "Nik Noraini binti Abdullah", "Khairani binti Salim"]
+  "muzik": ["Zaiton binti Abu Bakar", "Siti Sawiyah"],
+  "pendidikan-islam": ["Mohd Khairudin bin Hashim", "Jalilah binti Yusuf", "Muzdalifah binti Muhammad Zain", "Nik Noraini binti Abdullah", "Khairani binti Salim"]
 };
 const SEMUA_GURU = [
   ["Khairani binti Salim", "Guru Besar", "YA"], ["Maziah binti Mazlan", "PK Pentadbiran", "YA"], ["Norjarina binti Taijulddin", "PK Hal Ehwal Murid", "YA"],
@@ -112,7 +112,10 @@ const TABS_SEKOLAH = {
   Acara: ["Tarikh", "Acara", "Keterangan", "Dihantar oleh"],
   Pencapaian: ["Gambar", "Tajuk", "Peringkat", "Tahun", "Dihantar oleh"],
   Segera: ["Mesej", "Aktif", "Tamat", "Dihantar oleh"],
-  Video: ["Tajuk", "Pautan YouTube", "Saat", "Aktif", "Dihantar oleh"]
+  Video: ["Tajuk", "Pautan YouTube", "Saat", "Aktif", "Dihantar oleh"],
+  OPR: ["ID", "Dihantar", "Unit", "Nama program", "Tarikh", "Hari", "Masa", "Tempat", "Sasaran", "Peserta", "Anjuran",
+        "Objektif", "Aktiviti", "Hasil", "Kekuatan", "Kelemahan", "Penambahbaikan", "Rumusan", "Disediakan oleh", "Jawatan",
+        "Tarikh penyediaan", "Gambar", "Kapsyen", "Tema", "Tetapan paparan", "Dihantar oleh"]
 };
 // Fail jadual guru (peribadi, dalam Drive pemilik Sheet). Hanya dihantar kepada guru yang ada kod.
 const FAIL_JADUAL_GURU = "1MHjPqb6sGIeC_F9ZofTyt4by0hjoUVqw";
@@ -620,6 +623,25 @@ function postSekolah_(b) {
   const hari = function (v) { const iso = tarikhIso_(v); if (!iso) return t_(v, 40); const p = iso.split("-"); return +p[2] + " " + ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"][+p[1] - 1] + " " + p[0]; };
   try {
     if (b.action === "semak") return { ok: true, who: who, laman: bolehLaman_(who) };
+    if (b.action === "opr") {
+      // Semua guru yang ada kod sekolah boleh menghantar OPR unit dari Studio OPR laman utama.
+      const o = b.opr || {};
+      if (!t_(o.program)) throw new Error("Nama program diperlukan.");
+      const caps = Array.isArray(o.caps) ? o.caps : [];
+      const urls = (b.files || []).slice(0, 6).map(function (file) { return imgUrl_(save_(file, "gambar", IMG_TYPES, who)); });
+      const id = "OPR-" + Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyMMdd-HHmmss");
+      append_("OPR", {
+        "ID": id, "Dihantar": now, "Unit": t_(o.unit, 60) || t_(String(o.anjuran || "").replace(/^Unit\s+/i, ""), 60), "Nama program": t_(o.program, 150),
+        "Tarikh": t_(o.tarikh, 60), "Hari": t_(o.hari, 20), "Masa": t_(o.masa, 60), "Tempat": t_(o.tempat, 120), "Sasaran": t_(o.sasaran, 200),
+        "Peserta": t_(o.peserta, 60), "Anjuran": t_(o.anjuran, 120), "Objektif": t_(o.objektif, 1200), "Aktiviti": t_(o.aktiviti, 2000),
+        "Hasil": t_(o.hasil, 1200), "Kekuatan": t_(o.kekuatan, 800), "Kelemahan": t_(o.kelemahan, 800), "Penambahbaikan": t_(o.penambahbaikan, 800),
+        "Rumusan": t_(o.rumusan, 800), "Disediakan oleh": t_(o.nama, 120) || ("Cikgu " + who), "Jawatan": t_(o.jawatan, 80),
+        "Tarikh penyediaan": t_(o.tsedia, 40), "Gambar": urls.join(" ; "),
+        "Kapsyen": caps.slice(0, 6).map(function (c) { return t_(c, 120).replace(/\|/g, "/"); }).join(" | "),
+        "Tema": t_(o.tema, 20), "Tetapan paparan": t_(o.tetapan, 400), "Dihantar oleh": who
+      });
+      return { ok: true, msg: "OPR siap.", id: id };
+    }
     if (b.action !== "jadualGuru" && !bolehLaman_(who)) throw new Error("Kod anda belum dibenarkan mengemas kini laman sekolah. Minta pentadbir laman tanda YA dalam tab Pasukan.");
     if (b.action === "jadualGuru") {
       // Jadual guru disimpan dalam fail peribadi di Drive pemilik Sheet, bukan dalam laman awam.

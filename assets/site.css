@@ -551,3 +551,4 @@ body.ops-open{overflow:hidden}
 .tmlist{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .tmc{display:grid;gap:1px;background:#fff;border:2px solid var(--ink,#1a1a1a);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:left;box-shadow:0 3px 0 var(--ink,#1a1a1a)}
 .tmc small{font-weight:600;font-size:12px;opacity:.7}.tmc.kp{background:var(--yel,#ffd84d)}
+.ahli27{margin-top:18px;text-align:center}.ahli27>b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px}

@@ -348,13 +348,20 @@ const RUN={
   borang(body,"bertugas",spec,o=>{const L=ls("lap-bertugas",[]);L.unshift({...o,at:Date.now()});ss("lap-bertugas",L.slice(0,60));cetak(body,"Laporan Guru Bertugas",unit,spec,o).onclick=()=>RUN.bertugas(body,t,unit);app().scrollTop=0});
  },
  opr(body,t,unit){
-  const spec=[
-   {t:"Maklumat program",f:[{k:"program",l:"Nama program",r:1},{k:"anjuran",l:"Anjuran (unit, panitia atau kelab)",v:C.TAB[unit].unit,r:1},{k:"tarikh",l:"Tarikh",type:"date",v:today(),r:1},{k:"masa",l:"Masa",v:"8.00 pagi hingga 11.00 pagi"},{k:"tempat",l:"Tempat",r:1},{k:"sasaran",l:"Sasaran / peserta",hint:"Contoh: 45 murid Tahun 4 hingga 6",r:1}]},
-   {t:"Pelaksanaan",f:[{k:"objektif",l:"Objektif",type:"area",r:1},{k:"aktiviti",l:"Ringkasan aktiviti",type:"area",r:1},{k:"kekuatan",l:"Kekuatan",type:"area"},{k:"baiki",l:"Kelemahan dan penambahbaikan",type:"area"}]},
-   {t:"Gambar & pengesahan",f:[{k:"gambar",l:"Gambar program (sehingga 4)",type:"file",hint:"Pastikan ada kebenaran ibu bapa untuk gambar wajah murid."},{k:"oleh",l:"Disediakan oleh",r:1}]}
-  ];
-  body.innerHTML=banner(unit,t,"Isi butiran program dan dapatkan laporan satu halaman yang siap untuk dicetak atau disimpan sebagai PDF.")+demo+`<p class="blank noprint" style="font-size:14px">Panitia Matematik dan RBT juga ada OPR dengan draf AI dalam Ruang Guru masing-masing.</p>`;
-  borang(body,"opr-"+unit,spec,o=>{const L=ls("lap-opr",[]);L.unshift({program:o.program,tarikh:o.tarikh,unit,at:Date.now()});ss("lap-opr",L.slice(0,60));cetak(body,"One Page Report",unit,spec,o).onclick=()=>RUN.opr(body,t,unit);app().scrollTop=0});
+  const u=C.TAB[unit],ketua=C.PIMPINAN[u.kru[2]]||C.PIMPINAN.gb,api=API();
+  const cfg={id:"sekolah-"+unit,unit:u.unit,brand:"SK Seri Mendapat",panitia:"Unit "+u.unit,subjek:u.unit,apiUrl:api,kodSesi:"sksm-kod-sekolah",penyemak:(ketua.nama||"").replace(/^(Puan|Encik|Hajah|Haji|Cik)\s+/i,"").toUpperCase(),penyemakJ:ketua.jawatan||"Pentadbir",selepasHantar:()=>{load();setTimeout(()=>RUN.opr(body,t,unit),400)}};
+  const OPRS=()=>{const a=DEF.OPR||[];if(a.length<2)return[];const h=a[0].map(x=>String(x).trim());return a.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]]))).filter(o=>String(o["Nama program"]||"").trim()&&(!o.Unit||o.Unit===u.unit||o.Unit===unit)).reverse()};
+  const senarai=OPRS();
+  body.innerHTML=banner(unit,t,"Laporan satu muka surat A4 dengan pembantu AI, 6 tema warna, galeri gambar dan PDF sekali tekan.")+`
+  <div class="oprhome"><button type="button" class="btn tc" id="bukaops">Buka Studio OPR</button>
+  <ul class="oprf"><li><b>Jana draf dengan AI</b> daripada nama program dan catatan ringkas.</li><li><b>Tema dan gambar</b>: pilih warna, sehingga 6 gambar, susunan automatik.</li><li><b>PDF, PNG atau cetak</b> terus satu muka surat A4, tanpa tetapan pencetak.</li><li><b>Hantar ke laman</b> supaya tersimpan dalam senarai OPR unit ini.</li></ul>
+  <p class="blank" style="font-size:13px">${api?"AI dan Hantar memerlukan kod guru anda (diisi di bahagian Pengesahan).":"AI dan Hantar akan berfungsi selepas laman disambungkan ke Google Sheet sekolah. Cetak, PNG dan PDF sudah boleh digunakan."}</p></div>
+  <h3 style="margin:22px 0 8px">OPR unit ini</h3>${senarai.length?`<div class="oprlist">${senarai.map((o,i)=>`<button type="button" class="card soft oprit" data-i="${i}"><b>${esc(o["Nama program"])}</b><small>${esc([o.Tarikh,o["Disediakan oleh"]].filter(Boolean).join(" · "))}</small><span>Lihat / PDF →</span></button>`).join("")}</div>`:`<p class="blank">Belum ada OPR dihantar untuk unit ini.</p>`}`;
+  const muat=async()=>{const need=[];if(!document.querySelector('link[href^="/assets/opr.css"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="/assets/opr.css?v=20270102j";document.head.appendChild(l);const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;600;800&display=swap";document.head.appendChild(f)}
+   if(!window.OPRStudio)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/assets/opr.js?v=20270102j";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});return window.OPRStudio};
+  const bk=$("#bukaops",body);
+  bk.onclick=async()=>{bk.disabled=true;bk.textContent="Membuka…";try{(await muat()).buka(cfg)}catch(e){alert("Studio OPR tidak dapat dibuka. Semak sambungan internet dan cuba lagi.")}bk.disabled=false;bk.textContent="Buka Studio OPR"};
+  $$(".oprit",body).forEach(b=>b.onclick=async()=>{try{(await muat()).view(senarai[+b.dataset.i],cfg)}catch(e){}});
  },
  perjumpaan(body,t,unit,pre){
   const units=Object.values(C.UNIT).flatMap(g=>g.u.map(x=>x[0]));
@@ -423,11 +430,19 @@ const RUN={
 function peta(){
  const box=$("#map"),list=$("#blds");if(!box)return;
  const W=1270,H=854,rn=r=>Array.isArray(r)?r[0]:r,rt=r=>Array.isArray(r)?r[1]:"b";
- box.innerHTML=`<img class="udara" src="/gambar/peta/udara.webp" alt="Pandangan udara SK Seri Mendapat" width="${W}" height="${H}" loading="lazy"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bangunan sekolah">${C.PETA.map(b=>`<g class="bd" data-b="${b.id}" tabindex="0" role="button" aria-label="${esc(b.nama)}" style="--w:${b.w}">${[].concat(b.pts).map(q=>`<polygon points="${q}"/>`).join("")}</g>`).join("")}</svg>${C.PETA.map(b=>`<span class="mlab" data-b="${b.id}" style="left:${b.lx/W*100}%;top:${b.ly/H*100}%"><i style="background:${b.w}"></i>${esc(b.nama)}</span>`).join("")}<span class="mpin" hidden></span><span class="mcr">Imej © Google</span>`;
- const svg=$("svg",box),pin=$(".mpin",box);
+ box.innerHTML=`<img class="udara" src="/gambar/peta/udara.webp" alt="Pandangan udara SK Seri Mendapat" width="${W}" height="${H}" loading="lazy"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bangunan sekolah">${C.PETA.map(b=>`<g class="bd" data-b="${b.id}" tabindex="0" role="button" aria-label="${esc(b.nama)}" style="--w:${b.w}">${[].concat(b.pts).map(q=>`<polygon points="${q}"/>`).join("")}</g>`).join("")}</svg>${C.PETA.map(b=>`<span class="mlab" data-b="${b.id}" style="left:${b.lx/W*100}%;top:${b.ly/H*100}%"><i style="background:${b.w}"></i>${esc(b.nama)}</span>`).join("")}<span class="mpin" hidden></span><div class="mpop" hidden aria-live="polite"></div><span class="mcr">Imej © Google</span>`;
+ const svg=$("svg",box),pin=$(".mpin",box),pop=$(".mpop",box);let popT=0,popPin="";
  const tag=n=>`<em>${n} tingkat</em>`;
  const showList=()=>{list.classList.remove("open");list.innerHTML=`<span class="bh">Bangunan</span><div class="bgrid">`+C.PETA.map(b=>`<button type="button" data-b="${b.id}" style="--w:${b.w}"><i></i><span><b>${esc(b.nama)}</b><small>${esc(b.ket)}</small></span>${b.tingkat.length>1?tag(b.tingkat.length):""}</button>`).join("")+`</div>`;$$("button",list).forEach(x=>x.onclick=()=>pilih(x.dataset.b))};
  const tile=(r,hit)=>{const n=rn(r),t=rt(r),sz=Array.isArray(r)&&r[2]||1.5,sh=Array.isArray(r)&&r[3]||n;return`<span class="rm r-${t}${n===hit?" hit":""}${sz<=1?" nar":""}" style="flex:${sz} 1 ${Math.round(sz*44)}px" title="${esc(n)}">${esc(t==="l"?sh.toUpperCase():sh)}</span>`};
+ const bbox=b=>{const xy=[].concat(b.pts).join(" ").trim().split(/\s+/).map(q=>q.split(",").map(Number));const xs=xy.map(q=>q[0]),ys=xy.map(q=>q[1]);return{x0:Math.min(...xs)/W,x1:Math.max(...xs)/W,y0:Math.min(...ys)/H,y1:Math.max(...ys)/H}};
+ const tunjuk=(id,tetap)=>{const b=C.PETA.find(x=>x.id===id);if(!b||innerWidth<700)return;clearTimeout(popT);if(tetap)popPin=id;
+  const bb=bbox(b),atas=(bb.y0+bb.y1)/2>.46;
+  pop.style.setProperty("--w",b.w);pop.className="mpop "+(atas?"top":"bot")+(tetap?" pin":"");
+  pop.innerHTML=`<div class="ph"><b>${esc(b.nama)}</b><span class="tb">${b.tingkat.length} tingkat</span><small>${esc(b.ket)}</small>${tetap?`<button type="button" class="px" aria-label="Tutup">✕</button>`:""}</div><div class="plan">${b.tingkat.map((fl,i)=>[fl,i]).reverse().map(([[f,rs],i],j,a)=>`<div class="lv" style="--d:${(a.length-1-j)*90}ms"><span class="ln"><small>Tingkat</small>${i+1}</span><div class="rms">${rs.map(r=>tile(r)).join("")}</div></div>`).join("")}</div>`;
+  pop.hidden=false;requestAnimationFrame(()=>pop.classList.add("show"));
+  const px=$(".px",pop);if(px)px.onclick=e=>{e.stopPropagation();sorok(1)}};
+ const sorok=paksa=>{if(popPin&&!paksa)return;clearTimeout(popT);popT=setTimeout(()=>{popPin="";pop.classList.remove("show");pop.hidden=true},paksa?0:160)};
  const pilih=(id,hit,noScroll)=>{const b=C.PETA.find(x=>x.id===id);if(!b)return;
   $$(".bd",svg).forEach(x=>x.classList.toggle("on",x.dataset.b===id));$$(".mlab",box).forEach(x=>x.classList.toggle("on",x.dataset.b===id));
   pin.hidden=false;pin.style.left=b.lx/W*100+"%";pin.style.top=b.ly/H*100+"%";
@@ -438,9 +453,15 @@ function peta(){
   ${kelas.length?`<span class="bh">Kelas</span><div class="kls">${kelas.map(([k,t])=>`<span class="${k===hit?"hit":""}">${esc(k)}<em>T${t}</em></span>`).join("")}</div>`:""}
   <p class="lg"><span class="r-k">Kelas</span><span class="r-b">Bilik</span><span class="r-t">Tandas</span><span class="r-l">Tangga / laluan</span></p>
   <button type="button" class="back">← Semua bangunan</button>`;
-  $(".back",list).onclick=()=>{$$(".bd.on,.mlab.on",box).forEach(x=>x.classList.remove("on"));pin.hidden=true;showList()};
+  $(".back",list).onclick=()=>{$$(".bd.on,.mlab.on",box).forEach(x=>x.classList.remove("on"));pin.hidden=true;sorok(1);showList()};
   if(!noScroll&&hit)list.scrollIntoView?.({behavior:"smooth",block:"nearest"})};
- $$(".bd",svg).forEach(x=>{x.addEventListener("click",()=>pilih(x.dataset.b));x.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pilih(x.dataset.b)}});if(matchMedia("(hover:hover)").matches)x.addEventListener("mouseenter",()=>pilih(x.dataset.b,null,1))});
+ const hover=matchMedia("(hover:hover)").matches;
+ $$(".bd",svg).forEach(x=>{const id=x.dataset.b;
+  x.addEventListener("click",e=>{e.stopPropagation();pilih(id);if(innerWidth<700)list.scrollIntoView?.({behavior:"smooth",block:"start"});else tunjuk(id,1)});
+  x.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pilih(id);tunjuk(id,1)}else if(e.key==="Escape")sorok(1)});
+  if(hover){x.addEventListener("mouseenter",()=>{pilih(id,null,1);if(popPin!==id){popPin="";tunjuk(id)}});x.addEventListener("mouseleave",()=>sorok())}});
+ box.addEventListener("click",e=>{if(!e.target.closest(".bd,.mpop"))sorok(1)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")sorok(1)});
  showList();
  const idx=C.PETA.flatMap(b=>b.tingkat.flatMap(([f,rs],i)=>rs.filter(r=>rt(r)!=="l").map(r=>({r:rn(r),b:b.id,bn:b.nama,f:"Tingkat "+(i+1)}))));
  const inp=$("#cari"),sg=$("#sugg");let sel=-1,res=[];
