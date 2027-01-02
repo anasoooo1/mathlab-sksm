@@ -707,8 +707,10 @@ footer .harta:hover .hk-syiling{animation-duration:1.4s}
 @keyframes kibarLorek{0%,100%{opacity:0}25%{opacity:.1}75%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bld .kbj,.bld .kbl{animation:none}}
 /* Panduan murid (assets/panduan.js) */
-.pd{margin-top:18px;padding:18px}
+.mgk{display:grid;gap:18px;min-width:0}
+.pd{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;min-width:0;scroll-margin-top:90px}
 .pd>h3{margin:2px 0 12px}
+#ibubapa .pd{margin-top:18px}
 .pd-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .pd-tabs::-webkit-scrollbar{display:none}
 .pd-tabs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:var(--card);font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s,background .15s}

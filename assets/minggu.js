@@ -31,6 +31,7 @@ function lukis(){
  /* hari dalam minggu */
  const hari=HN.map((n,i)=>{const h=tambah(mula,i),cu=cutiPada(h),ev=D.acara.filter(a=>h>=a[0]&&h<=(a[1]||a[0]));
   return{n,h,cu,ev}});
+ const pd=document.getElementById("panduan");if(pd)pd.remove();
  el.innerHTML=`<div class="wrap">
  <div class="mgg">
   <div class="gb">
@@ -41,12 +42,13 @@ function lukis(){
    :`<p class="gbs">Tiada kumpulan bertugas${cm?` · ${esc(cm[2])}`:""}</p><p class="gbn">Minggu ini ada cuti perayaan, jadi jadual guru bertugas tidak ditetapkan dalam buku pengurusan.</p>`}
    <div class="gbnav"><button type="button" data-d="-1" ${idx?"":"disabled"} aria-label="Minggu sebelum">‹</button><button type="button" data-d="0">Minggu ini</button><button type="button" data-d="1" ${idx<D.minggu.length-1?"":"disabled"} aria-label="Minggu seterusnya">›</button></div>
   </div>
-  <div class="tm">
+  <div class="mgk"><div class="tm">
    <div class="tmh"><div><span class="kick">Takwim minggu ini</span><h3>Minggu ${m[0]} di sekolah<span class="dot">.</span></h3></div><a class="btn ghost" href="/jadual/">Jadual waktu</a></div>
    <div class="tmd">${hari.map(x=>`<div class="tmx${x.h===HARI_INI?" kini":""}${x.cu.length?" cuti":""}"><b>${x.n}<small>${cantik(x.h)}</small></b>${x.cu.map(c=>`<span class="ev" style="--u:${UNITW.Cuti}">${esc(c[2])}</span>`).join("")}${x.ev.map(a=>`<span class="ev" style="--u:${UNITW[a[3]]||"#6b6257"}"><em>${esc(a[3])}</em>${esc(a[2])}</span>`).join("")}${!x.cu.length&&!x.ev.length?'<span class="nil">Tiada acara</span>':""}</div>`).join("")}</div>
    <div class="tml">${Object.entries(UNITW).filter(([u])=>u!=="Cuti").map(([u,w])=>`<span style="--u:${w}">${u}</span>`).join("")}</div>
-  </div>
+  </div><div class="pd-slot"></div></div>
  </div></div>`;
+ if(pd)el.querySelector(".pd-slot").appendChild(pd);
  el.querySelectorAll(".gbnav button").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;idx=d?Math.max(0,Math.min(D.minggu.length-1,idx+d)):indeksMinggu(HARI_INI);lukis()});
 }
 lukis();
